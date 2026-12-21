@@ -9,237 +9,292 @@ import {
   UploadFile,
   Field,
   describe,
-  png,
   Tabs,
 } from "./ui";
-import { contrast, palette, rgb } from "./colour";
-const sets = [
-  ["#ad3d2b", "#f49a65", "#f5e8ce", "#313832", "#aaba96"],
-  ["#183f38", "#d4f46f", "#e6ede0", "#314842", "#30ae82"],
-  ["#3b32a1", "#d5c6f8", "#f8d151", "#1b1d36", "#ec749f"],
-];
-const starter = {
-  brand: "Solera",
-  tagline: "Objects for slow mornings.",
-  notes:
-    "Give the symbol one full petal of space. Use the full wordmark on light backgrounds. Keep the original proportions and avoid outlines.",
-  font: "Georgia",
-  colors: sets[0],
-};
-const fonts = [
-  "Georgia",
-  "Space Grotesk Variable",
-  "DM Sans Variable",
-  "Arial",
-  "Courier New",
-];
-type Identity = typeof starter;
-function paint(
-  c: HTMLCanvasElement,
-  s: Identity,
-  logo: HTMLCanvasElement | null,
-  sheet: number,
-) {
-  c.width = 1800;
-  c.height = 1272;
-  const g = c.getContext("2d")!;
-  g.scale(2, 2);
-  const { colors: v, brand: name, tagline, notes, font } = s,
-    fg = contrast(v[0]);
-  const rect = (x: number, y: number, w: number, h: number, color: string) => {
-    g.fillStyle = color;
-    g.fillRect(x, y, w, h);
-  };
-  function draw(
-    content: string,
-    x: number,
-    y: number,
-    size: number,
-    colour: string,
-    max = 800,
-    family = "DM Sans Variable",
-    weight = 500,
-  ) {
-    g.fillStyle = colour;
-    g.font = weight + " " + size + 'px "' + family + '", sans-serif';
-    g.fillText(content, x, y, max);
+import { hex } from "./colour";
+import {
+  starter,
+  fonts,
+  roles,
+  sets,
+  custom,
+  sheets,
+  parseProject,
+  projectText,
+  paletteExport,
+  swapPrimary,
+  type Project,
+} from "./model";
+import {
+  dataURL,
+  loadFace,
+  restore,
+  sampleColors,
+  type Session,
+} from "./assets";
+import { paint } from "./paint";
+const draftKey = "brandos.draft.v1";
+const fontFiles = ".ttf,.otf,.woff,.woff2";
+function Swatch({
+  color,
+  index,
+  update,
+  promote,
+}: {
+  color: string;
+  index: number;
+  update: (v: string) => void;
+  promote: () => void;
+}) {
+  const [draft, change] = useState<string | null>(null);
+  const value = draft ?? color;
+  const role = roles[index];
+  function apply() {
+    const next = hex(value);
+    change(null);
+    if (next && next !== color) update(next);
   }
-  function symbol(cx: number, cy: number, size: number, col: string) {
-    if (logo) {
-      const k = size / Math.max(logo.width, logo.height);
-      g.drawImage(
-        logo,
-        cx - (logo.width * k) / 2,
-        cy - (logo.height * k) / 2,
-        logo.width * k,
-        logo.height * k,
-      );
-      return;
-    }
-    g.save();
-    g.translate(cx, cy);
-    g.fillStyle = col;
-    for (let i = 0; i < 12; i++) {
-      g.rotate(Math.PI / 6);
-      g.beginPath();
-      g.ellipse(size * 0.29, 0, size * 0.21, size * 0.068, 0, 0, 2 * Math.PI);
-      g.fill();
-    }
-    g.restore();
-  }
-  rect(0, 0, 900, 636, "#fffcf6");
-  draw(name, 34, 39, 20, "#171719", 380, font, 700);
-  draw(
-    "IDENTITY GUIDELINES     /     0" + (sheet + 1),
-    662,
-    38,
-    12,
-    "#363530",
-    204,
-    "Courier New",
-    700,
+  return (
+    <div className="brand-color">
+      <input
+        type="color"
+        aria-label={"Swatch " + (index + 1)}
+        value={color}
+        onChange={(e) => {
+          change(null);
+          update(e.target.value);
+        }}
+      />
+      <Field label={role}>
+        <input
+          aria-label={role}
+          className="field"
+          dir="ltr"
+          maxLength={7}
+          value={value}
+          onChange={(e) => change(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.currentTarget.blur();
+            if (e.key === "Escape") change(null);
+          }}
+          onBlur={apply}
+          aria-invalid={!hex(value)}
+        />
+        {!hex(value) && <small role="alert">Use #RGB or #RRGGBB</small>}
+      </Field>
+      <button
+        className="btn"
+        type="button"
+        disabled={!index}
+        aria-label={"Make " + role + " primary"}
+        onClick={promote}
+      >
+        {index ? "Swap ↑" : "Main"}
+      </button>
+    </div>
   );
-  if (!sheet) {
-    rect(30, 65, 840, 298, v[0]);
-    symbol(191, 214, 201, v[2]);
-    draw(name, 343, 218, 88, fg, 476, font, 650);
-    draw(tagline, 349, 273, 21, fg, 460);
-    draw(
-      "01    BRAND PALETTE",
-      32,
-      405,
-      13,
-      "#303030",
-      290,
-      "Courier New",
-      700,
-    );
-    v.forEach((c, i) => {
-      const x = 30 + i * 168;
-      rect(x, 425, 168, 123, c);
-      draw(
-        c.toUpperCase(),
-        x + 13,
-        528,
-        16,
-        contrast(c),
-        140,
-        "Courier New",
-        700,
-      );
-      draw(
-        ["Primary", "Accent", "Light", "Ink", "Support"][i],
-        x + 2,
-        577,
-        15,
-        "#292929",
-        153,
-        "DM Sans Variable",
-        700,
-      );
-      draw(
-        "RGB  " + rgb(c).join("  "),
-        x + 2,
-        601,
-        12,
-        "#494949",
-        156,
-        "Courier New",
-      );
-    });
-  } else {
-    rect(30, 64, 405, 182, "#f0eae0");
-    rect(447, 64, 423, 182, "#171c25");
-    symbol(232, 154, 135, v[0]);
-    symbol(657, 154, 135, v[2]);
-    draw("02    LOGO USAGE", 31, 286, 13, "#303030", 600, "Courier New", 700);
-    let line = "",
-      y = 320;
-    g.font = '500 18px "DM Sans Variable"';
-    for (const ch of notes) {
-      if (g.measureText(line + ch).width > 812 || ch === "\n") {
-        draw(line, 32, y, 18, "#303030");
-        y += 23;
-        line = "";
-      }
-      if (ch !== "\n") line += ch;
-    }
-    draw(line, 32, y, 18, "#303030");
-    rect(32, 432, 836, 1, "#bcb9b2");
-    draw("03    TYPOGRAPHY", 32, 469, 13, "#303030", 600, "Courier New", 700);
-    draw("Aa", 31, 586, 118, v[0], 209, font, 700);
-    draw(font, 256, 512, 25, "#242424", 570, font, 700);
-    draw("ABCDEFGHIJKLMNOPQRSTUVWXYZ", 256, 553, 24, "#242424", 580, font);
-    draw(
-      "abcdefghijklmnopqrstuvwxyz 0123456789",
-      256,
-      587,
-      23,
-      "#242424",
-      580,
-      font,
-    );
-  }
 }
+
 export default function Brand() {
-  const [s, set] = useState(starter),
-    [logo, put] = useState<HTMLCanvasElement | null>(null),
-    [tab, select] = useState("Identity"),
+  const [session, setSession] = useState<Session>({ project: starter });
+  const [tab, select] = useState(sheets[0]),
     [error, tell] = useState(""),
-    [busy, work] = useState(false);
+    [busy, work] = useState(false),
+    [zoomed, zoom] = useState(false);
+  const [status, setStatus] = useState("");
   const c = useRef<HTMLCanvasElement>(null);
-  const edit = (patch: Partial<Identity>) => set((p) => ({ ...p, ...patch }));
+  const { project: s, image: logo = null } = session;
+  const undo = useRef<Session[]>([]),
+    redo = useRef<Session[]>([]);
+  const revision = useRef(0);
+  function commit(next: Session) {
+    revision.current++;
+    undo.current = [...undo.current.slice(-19), session];
+    redo.current = [];
+    setSession(next);
+    tell("");
+  }
+  function edit(patch: Partial<Project>) {
+    commit({ ...session, project: { ...s, ...patch } });
+  }
+  function history(back: boolean) {
+    const [from, to] = back
+      ? [undo.current, redo.current]
+      : [redo.current, undo.current];
+    const next = from.pop();
+    if (next) {
+      revision.current++;
+      to.push(session);
+      setSession(next);
+      tell("");
+    }
+  }
   useEffect(() => {
+    const id = revision.current;
+    let live = true;
+    try {
+      const text = localStorage.getItem(draftKey);
+      if (text)
+        void restore(parseProject(text))
+          .then((next) => {
+            if (live && revision.current === id) {
+              setSession(next);
+              setStatus("Draft restored");
+            }
+          })
+          .catch(() => {
+            if (live) tell("Could not restore this draft.");
+          });
+    } catch {
+      setStatus("Draft unavailable");
+    }
+    return () => {
+      live = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (!revision.current) return;
+    const persist = () => {
+      try {
+        if (s === starter) {
+          localStorage.removeItem(draftKey);
+          setStatus("");
+        } else {
+          localStorage.setItem(draftKey, projectText(s));
+          setStatus("Draft saved on this device");
+        }
+      } catch {
+        setStatus("Draft unavailable. Save a project file.");
+      }
+    };
+    const timer = setTimeout(persist, 250);
+    window.addEventListener("pagehide", persist);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("pagehide", persist);
+    };
+  }, [s]);
+  useEffect(() => {
+    const face = session.fontFace;
+    if (face) document.fonts.add(face);
     let live = true;
     function render() {
       if (live && c.current)
-        paint(c.current, s, logo, tab === "Identity" ? 0 : 1);
+        paint(c.current, s, logo, sheets.indexOf(tab), face?.family);
     }
     render();
     void document.fonts.ready.then(render);
     return () => {
       live = false;
+      if (face) document.fonts.delete(face);
     };
-  }, [s, logo, tab]);
-  async function open(file: File) {
-    try {
-      const img = await imageFile(file, 1200);
-      const colors = palette(
-        img.getContext("2d")!.getImageData(0, 0, img.width, img.height).data,
-      );
-      put(img);
-      edit({ colors, brand: file.name.replace(/\.[^.]*$/, "").slice(0, 36) });
-      tell("");
-    } catch (e) {
-      tell(describe(e));
-    }
-  }
+  }, [s, logo, session.fontFace, tab]);
   async function book() {
     work(true);
+    tell("");
     try {
       const { PDFDocument } = await import("pdf-lib");
       const doc = await PDFDocument.create();
       doc.setTitle(s.brand + " • Brand guidelines");
       await document.fonts.ready;
-      for (let i = 0; i < 2; i++) {
+      for (let i = 0; i < sheets.length; i++) {
         const el = document.createElement("canvas");
-        paint(el, s, logo, i);
+        paint(el, s, logo, i, session.fontFace?.family);
         const art = await doc.embedPng(el.toDataURL());
         doc
           .addPage([900, 636])
           .drawImage(art, { x: 0, y: 0, width: 900, height: 636 });
       }
-      save(await doc.save(), "brand-guidelines.pdf", "application/pdf");
+      save(
+        await doc.save({ useObjectStreams: false }),
+        "brand-guidelines.pdf",
+        "application/pdf",
+      );
     } catch (e) {
       tell(describe(e));
     } finally {
       work(false);
     }
   }
+
+  async function open(file: File) {
+    const id = ++revision.current;
+    try {
+      let next: Session;
+      if (/\.json$/i.test(file.name) || file.type === "application/json") {
+        if (file.size > 16e6)
+          throw Error("Choose a valid BrandOS project file.");
+        next = await restore(parseProject(await file.text()));
+      } else if (/\.(ttf|otf|woff2?)$/i.test(file.name)) {
+        if (file.size > 4e6)
+          throw Error("Use a TTF, OTF, WOFF or WOFF2 file under 4 MB.");
+        const face = {
+          name: file.name.slice(0, 70),
+          data: (await dataURL(file)).split(",")[1],
+        };
+        next = {
+          ...session,
+          project: { ...s, font: custom, face },
+          fontFace: await loadFace(face),
+        };
+      } else {
+        const image = await imageFile(file, 1200);
+        const colors = sampleColors(image);
+        next = {
+          ...session,
+          image,
+          project: {
+            ...s,
+            colors,
+            logo: image.toDataURL(),
+            brand:
+              s.brand === starter.brand
+                ? file.name.replace(/\.[^.]*$/, "").slice(0, 36)
+                : s.brand,
+            notes:
+              s.notes === starter.notes
+                ? "Keep the original proportions and leave clear space around the logo."
+                : s.notes,
+            tagline: s.tagline === starter.tagline ? "" : s.tagline,
+          },
+        };
+      }
+      if (id === revision.current) {
+        commit(next);
+        select(sheets[0]);
+      }
+    } catch (e) {
+      if (id === revision.current) tell(describe(e));
+    }
+  }
+  async function pagePNG() {
+    try {
+      await document.fonts.ready;
+      const canvas = document.createElement("canvas");
+      paint(canvas, s, logo, sheets.indexOf(tab), session.fontFace?.family);
+      canvas.toBlob((blob) =>
+        blob
+          ? save(blob, "brand-" + tab + ".png")
+          : tell("Could not create the PNG."),
+      );
+    } catch (e) {
+      tell(describe(e));
+    }
+  }
+  const typeOptions = (
+    <>
+      {fonts.map((f) => (
+        <option key={f} value={f}>
+          {f}
+        </option>
+      ))}
+      {s.face && <option translate="no" value={custom}>{s.face.name}</option>}
+    </>
+  );
   return (
     <Work
       title="Visual identity"
-      subtitle="Build a two-page brand guide around your logo."
+      subtitle="Build a four-page brand guide around your logo."
       actions={
         <>
           <UploadFile label="Open logo" onFile={open} accept={images} />
@@ -249,8 +304,8 @@ export default function Brand() {
         </>
       }
       reset={() => {
-        set(starter);
-        put(null);
+        commit({ project: starter });
+        zoom(false);
         select("Identity");
         tell("");
       }}
@@ -260,53 +315,93 @@ export default function Brand() {
       <div className="bench-grid">
         <div className="stack panel">
           <div className="row bench-space">
-            <Tabs
-              active={tab}
-              choose={select}
-              items={["Identity", "Usage & type"]}
-            />
+            <Tabs active={tab} choose={select} items={sheets} />
             <button
               type="button"
               className="btn"
-              onClick={() => {
-                if (c.current) png(c.current, "brand-" + tab);
-              }}
+              aria-pressed={zoomed}
+              onClick={() => zoom(!zoomed)}
             >
-              Save page as PNG
+              Zoom
             </button>
           </div>
-          <div className="bench-stage">
-            <canvas ref={c} aria-label="Brand guidelines preview" />
+          <div
+            className="bench-stage"
+            data-zoomed={zoomed}
+            tabIndex={zoomed ? 0 : undefined}
+          >
+            <canvas
+              width={1800}
+              height={1272}
+              ref={c}
+              aria-label="Brand guidelines preview"
+            />
           </div>
-          <div className="row bench-space">
-            <p className="muted">
-              Drag a logo here to sample colours and generate supporting shades.
-            </p>
+          <div className="row">
+            <button
+              type="button"
+              className="btn"
+              disabled={!undo.current.length}
+              onClick={() => history(true)}
+            >
+              Undo
+            </button>
+            <button
+              type="button"
+              className="btn"
+              disabled={!redo.current.length}
+              onClick={() => history(false)}
+            >
+              Redo
+            </button>
+            <button type="button" className="btn" onClick={pagePNG}>
+              Save page as PNG
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() =>
+                save(paletteExport(s, true), "palette.css", "text/css")
+              }
+            >
+              Export CSS
+            </button>
             <button
               type="button"
               className="btn"
               onClick={() =>
                 save(
-                  ":root {\n" +
-                    s.colors
-                      .map(
-                        (color, i) =>
-                          "  --brand-" +
-                          ["primary", "accent", "light", "ink", "support"][i] +
-                          ": " +
-                          color +
-                          ";",
-                      )
-                      .join("\n") +
-                    "\n}",
-                  "palette.css",
-                  "text/css",
+                  paletteExport(s, false),
+                  "palette.json",
+                  "application/json",
                 )
               }
             >
-              Export CSS
+              Palette JSON
             </button>
           </div>
+          <div className="row">
+            <button
+              type="button"
+              className="btn"
+              onClick={() =>
+                save(projectText(s), "brand-project.json", "application/json")
+              }
+            >
+              Save project
+            </button>
+            <UploadFile
+              label="Open project"
+              accept=".json,application/json"
+              onFile={open}
+            />
+            <span className="muted" role="status">
+              {status}
+            </span>
+          </div>
+          <p className="muted">
+            Drag a logo here to sample colours and generate supporting shades.
+          </p>
         </div>
         <aside className="panel stack bench-tools">
           <span className="eyebrow">Brand details</span>
@@ -332,11 +427,52 @@ export default function Brand() {
               value={s.font}
               onChange={(e) => edit({ font: e.target.value })}
             >
-              {fonts.map((f) => (
-                <option key={f}>{f}</option>
+              {typeOptions}
+            </select>
+          </Field>
+          <Field label="Display weight">
+            <select
+              className="field"
+              value={s.weight}
+              onChange={(e) => edit({ weight: Number(e.target.value) })}
+            >
+              {[400, 500, 600, 700, 800].map((w) => (
+                <option key={w}>{w}</option>
               ))}
             </select>
           </Field>
+          <Field label="Body typeface">
+            <select
+              className="field"
+              value={s.body}
+              onChange={(e) => edit({ body: e.target.value })}
+            >
+              {typeOptions}
+            </select>
+          </Field>
+          <UploadFile label="Upload font" accept={fontFiles} onFile={open} />
+          <small className="muted">
+            TTF, OTF, WOFF or WOFF2 up to 4 MB. Project files include the font.
+          </small>
+          {s.face && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() =>
+                commit({
+                  image: session.image,
+                  project: {
+                    ...s,
+                    face: null,
+                    font: s.font === custom ? starter.font : s.font,
+                    body: s.body === custom ? starter.body : s.body,
+                  },
+                })
+              }
+            >
+              Remove font
+            </button>
+          )}
           <hr />
           <div className="row bench-space">
             <h2>Palette</h2>
@@ -345,48 +481,42 @@ export default function Brand() {
               className="btn"
               onClick={() =>
                 edit({
-                  colors: sets[(sets.indexOf(s.colors) + 1) % sets.length],
+                  colors:
+                    sets[
+                      (sets.findIndex((a) => a.join() === s.colors.join()) +
+                        1) %
+                        sets.length
+                    ],
                 })
               }
             >
               Next preset
             </button>
           </div>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(5,1fr)",
-              gap: 5,
-            }}
-          >
+          <div className="stack brand-palette">
             {s.colors.map((color, i) => (
-              <label
-                key={i}
-                style={{
-                  cursor: "pointer",
-                  borderRadius: 8,
-                  background: color,
-                  overflow: "hidden",
-                  height: 60,
-                  border: "1px solid var(--line)",
-                }}
-              >
-                <input
-                  type="color"
-                  style={{ opacity: 0, width: "100%", height: "100%" }}
-                  aria-label={"Swatch " + (i + 1)}
-                  value={color}
-                  onChange={(e) =>
-                    edit({
-                      colors: s.colors.map((c, j) =>
-                        j === i ? e.target.value : c,
-                      ),
-                    })
-                  }
-                />
-              </label>
+              <Swatch
+                key={roles[i]}
+                color={color}
+                index={i}
+                update={(v) =>
+                  edit({
+                    colors: s.colors.map((old, j) => (j === i ? v : old)),
+                  })
+                }
+                promote={() => edit({ colors: swapPrimary(s.colors, i) })}
+              />
             ))}
           </div>
+          {logo && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => edit({ colors: sampleColors(logo) })}
+            >
+              Resample logo
+            </button>
+          )}
           <Field label="Logo usage">
             <textarea
               className="field"
@@ -394,13 +524,20 @@ export default function Brand() {
               maxLength={200}
               value={s.notes}
               onFocus={() => select("Usage & type")}
-              onChange={(e) =>
-                edit({ notes: e.target.value.replace(/\s+/g, " ") })
-              }
+              onChange={(e) => edit({ notes: e.target.value })}
             />
           </Field>
           {logo && (
-            <button type="button" className="btn" onClick={() => put(null)}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() =>
+                commit({
+                  project: { ...s, logo: null },
+                  fontFace: session.fontFace,
+                })
+              }
+            >
               Use sample symbol
             </button>
           )}
