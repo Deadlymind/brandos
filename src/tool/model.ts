@@ -1,4 +1,5 @@
 import { hex, rgb } from "./colour";
+import { ToolError } from "./errors";
 
 export const sets = [
   ["#ad3d2b", "#f49a65", "#f5e8ce", "#313832", "#aaba96"],
@@ -49,7 +50,7 @@ export function projectText(s: Project) {
   return JSON.stringify({ format: "brandos", version: 1, ...s });
 }
 export function parseProject(text: string): Project {
-  const invalid = Error("Choose a valid BrandOS project file.");
+  const invalid = new ToolError("Choose a valid BrandOS project file.");
   if (text.length > 16e6) throw invalid;
   let obj: Project & { format: unknown; version: unknown };
   try {
@@ -100,10 +101,14 @@ export function parseProject(text: string): Project {
     face: face ? { name: face.name, data: face.data } : null,
   };
 }
-export function paletteExport(s: Project, css: boolean) {
+export function paletteExport(
+  s: Project,
+  css: boolean,
+  label: (role: string) => string = (role) => role,
+) {
   const colors = s.colors.map((c, i) => ({
     name: "brand-" + roles[i].toLowerCase(),
-    label: roles[i],
+    label: label(roles[i]),
     hex: c,
     rgb: rgb(c),
   }));

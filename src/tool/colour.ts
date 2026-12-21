@@ -1,3 +1,5 @@
+import { ToolError } from "./errors";
+
 export const rgb = (hex: string) =>
   [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 function luminance(c: string) {
@@ -42,7 +44,7 @@ export function palette(data: Uint8ClampedArray) {
     if (colors.length === 5) break;
   }
   if (!colors.length)
-    throw Error("No visible colours. Choose a different image.");
+    throw new ToolError("No visible colours. Choose a different image.");
   if (colors[0].every((n) => n > 230) && colors.length > 1)
     colors.push(colors.shift()!);
   // Reject near duplicates when tinting a near-white or near-black mark.

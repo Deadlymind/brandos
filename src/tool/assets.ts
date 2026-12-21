@@ -1,9 +1,10 @@
 import { imageFile } from "./ui";
 import { palette } from "./colour";
 import type { Project } from "./model";
+import type { Editable } from "./sample";
+import { ToolError } from "./errors";
 
-export type Session = {
-  project: Project;
+export type Session = Editable & {
   image?: HTMLCanvasElement;
   fontFace?: FontFace;
 };
@@ -13,7 +14,7 @@ export function dataURL(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(Error("Unable to open this file."));
+    reader.onerror = () => reject(new ToolError("Unable to open this file."));
     reader.readAsDataURL(file);
   });
 }
@@ -25,7 +26,7 @@ export async function loadFace(face: NonNullable<Project["face"]>) {
       String.fromCharCode(...bytes.slice(0, 4)),
     )
   )
-    throw Error("Use a TTF, OTF, WOFF or WOFF2 file under 4 MB.");
+    throw new ToolError("Use a TTF, OTF, WOFF or WOFF2 file under 4 MB.");
   return new FontFace(
     "BrandOS-" + crypto.getRandomValues(new Uint32Array(1))[0],
     bytes,
@@ -39,7 +40,7 @@ export async function restore(project: Project): Promise<Session> {
     );
     const header = new DataView(bytes.buffer);
     if (header.getUint32(16) > 1200 || header.getUint32(20) > 1200)
-      throw Error("Invalid project logo.");
+      throw new ToolError("Invalid project logo.");
     result.image = await imageFile(
       new File([bytes], "logo.png", { type: "image/png" }),
       1200,

@@ -1,5 +1,7 @@
 "use client";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
+import { t } from "@/i18n";
+import { useLocale } from "@/use-locale";
 import {
   Work,
   Save,
@@ -8,7 +10,6 @@ import {
   imageFile,
   UploadFile,
   Field,
-  describe,
   Tabs,
 } from "./ui";
 import { hex } from "./colour";
@@ -32,8 +33,17 @@ import {
   sampleColors,
   type Session,
 } from "./assets";
-import { paint } from "./paint";
+import { guideFonts, guideText, paint } from "./paint";
+import { describe, ToolError } from "./errors";
+import {
+  displayedProject,
+  draftDefaults,
+  edited,
+  sample,
+  withLogo,
+} from "./sample";
 const draftKey = "brandos.draft.v1";
+const defaultsKey = draftKey + ".defaults";
 const fontFiles = ".ttf,.otf,.woff,.woff2";
 function Swatch({
   color,
@@ -58,7 +68,8 @@ function Swatch({
     <div className="brand-color">
       <input
         type="color"
-        aria-label={"Swatch " + (index + 1)}
+        translate="no"
+        aria-label={t("Swatch " + (index + 1))}
         value={color}
         onChange={(e) => {
           change(null);
@@ -67,7 +78,8 @@ function Swatch({
       />
       <Field label={role}>
         <input
-          aria-label={role}
+          translate="no"
+          aria-label={t(role)}
           className="field"
           dir="ltr"
           maxLength={7}
@@ -80,30 +92,40 @@ function Swatch({
           onBlur={apply}
           aria-invalid={!hex(value)}
         />
-        {!hex(value) && <small role="alert">Use #RGB or #RRGGBB</small>}
+        {!hex(value) && (
+          <small role="alert" translate="no">
+            {t("Use #RGB or #RRGGBB")}
+          </small>
+        )}
       </Field>
       <button
         className="btn"
         type="button"
         disabled={!index}
-        aria-label={"Make " + role + " primary"}
+        translate="no"
+        aria-label={t("Make " + role + " primary")}
         onClick={promote}
       >
-        {index ? "Swap ↑" : "Main"}
+        {index ? t("Swap ↑") : t("Main")}
       </button>
     </div>
   );
 }
 
 export default function Brand() {
-  const [session, setSession] = useState<Session>({ project: starter });
+  const lang = useLocale();
+  const [session, setSession] = useState<Session>(sample);
   const [tab, select] = useState(sheets[0]),
     [error, tell] = useState(""),
     [busy, work] = useState(false),
     [zoomed, zoom] = useState(false);
   const [status, setStatus] = useState("");
   const c = useRef<HTMLCanvasElement>(null);
-  const { project: s, image: logo = null } = session;
+  const { project, defaults, image: logo = null } = session;
+  const { copy, s } = useMemo(
+    () => ({ copy: guideText(lang), s: displayedProject(session, t) }),
+    [lang, session],
+  );
   const undo = useRef<Session[]>([]),
     redo = useRef<Session[]>([]);
   const revision = useRef(0);
@@ -115,7 +137,7 @@ export default function Brand() {
     tell("");
   }
   function edit(patch: Partial<Project>) {
-    commit({ ...session, project: { ...s, ...patch } });
+    commit(edited(session, patch));
   }
   function history(back: boolean) {
     const [from, to] = back
@@ -134,19 +156,26 @@ export default function Brand() {
     let live = true;
     try {
       const text = localStorage.getItem(draftKey);
-      if (text)
+      if (text) {
+        const marker = localStorage.getItem(defaultsKey);
         void restore(parseProject(text))
           .then((next) => {
             if (live && revision.current === id) {
-              setSession(next);
+              setSession({
+                ...next,
+                defaults: draftDefaults(next.project, marker),
+              });
               setStatus("Draft restored");
             }
           })
           .catch(() => {
-            if (live) tell("Could not restore this draft.");
+            if (live && revision.current === id)
+              tell("Could not restore this draft.");
           });
-    } catch {
-      setStatus("Draft unavailable");
+      }
+    } catch (e) {
+      if (e instanceof ToolError) tell("Could not restore this draft.");
+      else setStatus("Draft unavailable");
     }
     return () => {
       live = false;
@@ -156,11 +185,14 @@ export default function Brand() {
     if (!revision.current) return;
     const persist = () => {
       try {
-        if (s === starter) {
+        localStorage.removeItem(defaultsKey);
+        if (project === starter) {
           localStorage.removeItem(draftKey);
           setStatus("");
         } else {
-          localStorage.setItem(draftKey, projectText(s));
+          localStorage.setItem(draftKey, projectText(project));
+          if (defaults?.length)
+            localStorage.setItem(defaultsKey, defaults.join(","));
           setStatus("Draft saved on this device");
         }
       } catch {
@@ -173,33 +205,34 @@ export default function Brand() {
       clearTimeout(timer);
       window.removeEventListener("pagehide", persist);
     };
-  }, [s]);
+  }, [project, defaults]);
   useEffect(() => {
     const face = session.fontFace;
     if (face) document.fonts.add(face);
     let live = true;
     function render() {
       if (live && c.current)
-        paint(c.current, s, logo, sheets.indexOf(tab), face?.family);
+        paint(c.current, s, logo, sheets.indexOf(tab), copy, face?.family);
     }
     render();
-    void document.fonts.ready.then(render);
+    void guideFonts(s, copy).then(render);
     return () => {
       live = false;
       if (face) document.fonts.delete(face);
     };
-  }, [s, logo, session.fontFace, tab]);
+  }, [s, logo, session.fontFace, tab, copy]);
   async function book() {
     work(true);
     tell("");
     try {
       const { PDFDocument } = await import("pdf-lib");
       const doc = await PDFDocument.create();
-      doc.setTitle(s.brand + " • Brand guidelines");
-      await document.fonts.ready;
+      doc.setTitle(s.brand + " • " + copy.title);
+      doc.setLanguage(copy.lang);
+      await guideFonts(s, copy);
       for (let i = 0; i < sheets.length; i++) {
         const el = document.createElement("canvas");
-        paint(el, s, logo, i, session.fontFace?.family);
+        paint(el, s, logo, i, copy, session.fontFace?.family);
         const art = await doc.embedPng(el.toDataURL());
         doc
           .addPage([900, 636])
@@ -207,11 +240,11 @@ export default function Brand() {
       }
       save(
         await doc.save({ useObjectStreams: false }),
-        "brand-guidelines.pdf",
+        lang === "en" ? "brand-guidelines.pdf" : copy.title + ".pdf",
         "application/pdf",
       );
-    } catch (e) {
-      tell(describe(e));
+    } catch {
+      tell("Could not create the PDF.");
     } finally {
       work(false);
     }
@@ -223,18 +256,17 @@ export default function Brand() {
       let next: Session;
       if (/\.json$/i.test(file.name) || file.type === "application/json") {
         if (file.size > 16e6)
-          throw Error("Choose a valid BrandOS project file.");
+          throw new ToolError("Choose a valid BrandOS project file.");
         next = await restore(parseProject(await file.text()));
       } else if (/\.(ttf|otf|woff2?)$/i.test(file.name)) {
         if (file.size > 4e6)
-          throw Error("Use a TTF, OTF, WOFF or WOFF2 file under 4 MB.");
+          throw new ToolError("Use a TTF, OTF, WOFF or WOFF2 file under 4 MB.");
         const face = {
           name: file.name.slice(0, 70),
           data: (await dataURL(file)).split(",")[1],
         };
         next = {
-          ...session,
-          project: { ...s, font: custom, face },
+          ...edited(session, { font: custom, face }),
           fontFace: await loadFace(face),
         };
       } else {
@@ -243,20 +275,7 @@ export default function Brand() {
         next = {
           ...session,
           image,
-          project: {
-            ...s,
-            colors,
-            logo: image.toDataURL(),
-            brand:
-              s.brand === starter.brand
-                ? file.name.replace(/\.[^.]*$/, "").slice(0, 36)
-                : s.brand,
-            notes:
-              s.notes === starter.notes
-                ? "Keep the original proportions and leave clear space around the logo."
-                : s.notes,
-            tagline: s.tagline === starter.tagline ? "" : s.tagline,
-          },
+          ...withLogo(session, file.name, image.toDataURL(), colors),
         };
       }
       if (id === revision.current) {
@@ -269,26 +288,52 @@ export default function Brand() {
   }
   async function pagePNG() {
     try {
-      await document.fonts.ready;
+      const filename = (lang === "en" ? "brand-" + tab : t(tab)) + ".png";
+      await guideFonts(s, copy);
       const canvas = document.createElement("canvas");
-      paint(canvas, s, logo, sheets.indexOf(tab), session.fontFace?.family);
-      canvas.toBlob((blob) =>
-        blob
-          ? save(blob, "brand-" + tab + ".png")
-          : tell("Could not create the PNG."),
+      paint(canvas, s, logo, sheets.indexOf(tab), copy, session.fontFace?.family);
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve),
       );
-    } catch (e) {
-      tell(describe(e));
+      if (blob) save(blob, filename);
+      else tell("Could not create the PNG.");
+    } catch {
+      tell("Could not create the PNG.");
+    }
+  }
+  function download(kind: "css" | "palette" | "project") {
+    try {
+      if (kind === "project") {
+        save(
+          projectText(s),
+          lang === "en" ? "brand-project.json" : t("Brand project") + ".json",
+          "application/json",
+        );
+        return;
+      }
+      const name = lang === "en" ? "palette" : t("Palette");
+      const css = kind === "css";
+      save(
+        paletteExport(s, css, t),
+        name + (css ? ".css" : ".json"),
+        css ? "text/css" : "application/json",
+      );
+    } catch {
+      tell("Could not save this file.");
     }
   }
   const typeOptions = (
     <>
       {fonts.map((f) => (
-        <option key={f} value={f}>
+        <option key={f} value={f} translate="no">
           {f}
         </option>
       ))}
-      {s.face && <option translate="no" value={custom}>{s.face.name}</option>}
+      {s.face && (
+        <option translate="no" value={custom}>
+          {s.face.name || copy.customFont}
+        </option>
+      )}
     </>
   );
   return (
@@ -304,12 +349,12 @@ export default function Brand() {
         </>
       }
       reset={() => {
-        commit({ project: starter });
+        commit(sample);
         zoom(false);
         select("Identity");
         tell("");
       }}
-      error={error}
+      error={error ? t(error) : ""}
       onFile={open}
     >
       <div className="bench-grid">
@@ -334,7 +379,8 @@ export default function Brand() {
               width={1800}
               height={1272}
               ref={c}
-              aria-label="Brand guidelines preview"
+              translate="no"
+              aria-label={t("Brand guidelines preview")}
             />
           </div>
           <div className="row">
@@ -360,22 +406,14 @@ export default function Brand() {
             <button
               type="button"
               className="btn"
-              onClick={() =>
-                save(paletteExport(s, true), "palette.css", "text/css")
-              }
+              onClick={() => download("css")}
             >
               Export CSS
             </button>
             <button
               type="button"
               className="btn"
-              onClick={() =>
-                save(
-                  paletteExport(s, false),
-                  "palette.json",
-                  "application/json",
-                )
-              }
+              onClick={() => download("palette")}
             >
               Palette JSON
             </button>
@@ -384,9 +422,7 @@ export default function Brand() {
             <button
               type="button"
               className="btn"
-              onClick={() =>
-                save(projectText(s), "brand-project.json", "application/json")
-              }
+              onClick={() => download("project")}
             >
               Save project
             </button>
@@ -395,8 +431,8 @@ export default function Brand() {
               accept=".json,application/json"
               onFile={open}
             />
-            <span className="muted" role="status">
-              {status}
+            <span className="muted" role="status" translate="no">
+              {status ? t(status) : ""}
             </span>
           </div>
           <p className="muted">
@@ -408,6 +444,7 @@ export default function Brand() {
           <Field label="Brand name">
             <input
               className="field"
+              dir="auto"
               maxLength={36}
               value={s.brand}
               onChange={(e) => edit({ brand: e.target.value })}
@@ -416,6 +453,7 @@ export default function Brand() {
           <Field label="Tagline">
             <input
               className="field"
+              dir="auto"
               value={s.tagline}
               maxLength={66}
               onChange={(e) => edit({ tagline: e.target.value })}
@@ -461,8 +499,9 @@ export default function Brand() {
               onClick={() =>
                 commit({
                   image: session.image,
+                  defaults: session.defaults,
                   project: {
-                    ...s,
+                    ...project,
                     face: null,
                     font: s.font === custom ? starter.font : s.font,
                     body: s.body === custom ? starter.body : s.body,
@@ -520,6 +559,7 @@ export default function Brand() {
           <Field label="Logo usage">
             <textarea
               className="field"
+              dir="auto"
               rows={5}
               maxLength={200}
               value={s.notes}
@@ -532,10 +572,7 @@ export default function Brand() {
               type="button"
               className="btn"
               onClick={() =>
-                commit({
-                  project: { ...s, logo: null },
-                  fontFace: session.fontFace,
-                })
+                commit({ ...edited(session, { logo: null }), image: undefined })
               }
             >
               Use sample symbol
