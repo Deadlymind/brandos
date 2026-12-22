@@ -8,9 +8,9 @@ function trace(path: readonly Segment[]): Path2D {
   const outline = new Path2D();
   for (const one of path) {
     if (one.kind === "Z") outline.closePath();
+    else if (one.kind === "C") outline.bezierCurveTo(one.x1, one.y1, one.x2, one.y2, one.x, one.y);
     else if (one.kind === "M") outline.moveTo(one.x, one.y);
-    else if (one.kind === "L") outline.lineTo(one.x, one.y);
-    else outline.bezierCurveTo(one.x1, one.y1, one.x2, one.y2, one.x, one.y);
+    else outline.lineTo(one.x, one.y);
   }
   return outline;
 }
