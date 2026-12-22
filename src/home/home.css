@@ -144,7 +144,7 @@ body:has(.home) { --k-toast-bottom: 116px; }
   /* What the words and the bar leave of the window. The mark shares it with its clear space. */
   .hero-mark { --words: calc(568px + var(--high-letters, 0px)); --side: clamp(110px, (100svh - var(--words) - env(safe-area-inset-bottom)) / (var(--mark-high) + 2 * var(--mark-gap)), 62vw); }
   .pick { grid-template-columns: repeat(6, minmax(0, 48px)); justify-content: center; gap: 0; padding-inline: 12px; }
-  .pick-colour { grid-template-columns: repeat(8, minmax(0, 46px)); padding-inline: 8px; }
+  .pick-colour { grid-template-columns: repeat(8, minmax(0, 46px)); padding-inline: 4px; }
   .picker[data-open="mark"] #pick-mark, .picker[data-open="colour"] #pick-colour, .picker[data-open="type"] #pick-type { display: grid; }
   .choice-face, .pick-colour .choice-face { width: 100%; }
   /* The second line: something of one's own or the name of the choice, and the way into the editor. */

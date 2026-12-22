@@ -185,6 +185,8 @@ body:has(.workspace) { --k-toast-bottom: 112px; }
   .part h2 button { min-height: 52px; padding-block: 13px; }
   .part-body { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 18px 36px; align-items: start; }
   .tile-face { min-height: 50px; }
+  .colour-row { grid-template-columns: minmax(0, 1fr) 100px 44px; }
+  .colour-row .tool { width: 44px; }
   .output { position: sticky; bottom: 0; z-index: 6; display: grid; grid-template: "others kit" auto / auto minmax(0, 1fr); padding-block-end: env(safe-area-inset-bottom); background: var(--brand); }
   .others { grid-template-columns: repeat(2, minmax(86px, 20vw)); padding-inline-start: var(--notch); border: 0; border-block-start: 1px solid var(--line); background: var(--paper); }
   .others > button { flex-direction: column; gap: 3px; min-height: 66px; padding: 7px 2px; font-size: 0.875rem; text-align: center; }

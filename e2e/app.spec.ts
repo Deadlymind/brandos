@@ -607,6 +607,35 @@ test("a phone does the same job", async ({ browser, baseURL }) => {
   await context.close();
 });
 
+test("everything is large enough for a finger", async ({ page }) => {
+  test.setTimeout(90_000);
+  const tiny = () =>
+    page.locator("button, a, summary, select, textarea, input, .choice, .tile").evaluateAll((all) =>
+      (all as HTMLElement[]).flatMap((one) => {
+        const { width, height } = one.getBoundingClientRect();
+        // Links in a sentence are as high as their line, and a small box may have a large label.
+        if (!width || !one.checkVisibility({ visibilityProperty: true }) || one.closest(".skip, .spread, p") || one.matches("label input")) return [];
+        return width < 43.9 || height < 43.9 ? [`${one.title || one.getAttribute("aria-label") || one.textContent?.trim()}: ${Math.round(width)} by ${Math.round(height)}`] : [];
+      }),
+    );
+  for (const width of [390, 360]) {
+    await page.setViewportSize({ width, height: 780 });
+    await open(page, "/");
+    for (const name of ["Mark", "Colour", "Typeface"]) {
+      if (name !== "Mark") await page.locator(".picker-tabs").getByRole("button", { name }).click();
+      expect.soft(await tiny(), `${name}, ${width}`).toEqual([]);
+    }
+    for (const address of ["/guide/", "/faq/", "/privacy/", "/editor/"]) {
+      await open(page, address);
+      expect.soft(await tiny(), `${address}, ${width}`).toEqual([]);
+    }
+    for (const name of ["Name", "Colour", "Typography", "Voice", "At work"]) {
+      await part(page, name).click();
+      expect.soft(await tiny(), `${name}, ${width}`).toEqual([]);
+    }
+  }
+});
+
 test("words and buttons keep clear of a phone's camera and of the line at its bottom", async ({ page }) => {
   test.setTimeout(90_000);
   const client = await page.context().newCDPSession(page);
