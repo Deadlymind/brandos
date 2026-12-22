@@ -135,7 +135,7 @@ export function png(canvas: HTMLCanvasElement, name: string) {
 export const images = "image/png,image/jpeg,image/webp";
 export async function imageFile(file: File, limit = 2600) {
   if (!images.split(",").includes(file.type) || file.size > 32e6)
-    throw new ToolError("Use a PNG, JPG or WebP under 32 MB.");
+    throw new ToolError("Use a PNG, JPG or WebP file up to 32 MB.");
   const image = await createImageBitmap(file);
   try {
     const scale = Math.min(1, limit / Math.max(image.width, image.height));

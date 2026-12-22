@@ -26,7 +26,7 @@ export async function loadFace(face: NonNullable<Project["face"]>) {
       String.fromCharCode(...bytes.slice(0, 4)),
     )
   )
-    throw new ToolError("Use a TTF, OTF, WOFF or WOFF2 file under 4 MB.");
+    throw new ToolError("Use a TTF, OTF, WOFF or WOFF2 file up to 4 MB.");
   return new FontFace(
     "BrandOS-" + crypto.getRandomValues(new Uint32Array(1))[0],
     bytes,

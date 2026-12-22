@@ -103,7 +103,9 @@ function Swatch({
         type="button"
         disabled={!index}
         translate="no"
-        aria-label={t("Make " + role + " primary")}
+        aria-label={
+          index ? t("Make " + role + " primary") : t("Current primary colour")
+        }
         onClick={promote}
       >
         {index ? t("Swap ↑") : t("Main")}
@@ -260,7 +262,7 @@ export default function Brand() {
         next = await restore(parseProject(await file.text()));
       } else if (/\.(ttf|otf|woff2?)$/i.test(file.name)) {
         if (file.size > 4e6)
-          throw new ToolError("Use a TTF, OTF, WOFF or WOFF2 file under 4 MB.");
+          throw new ToolError("Use a TTF, OTF, WOFF or WOFF2 file up to 4 MB.");
         const face = {
           name: file.name.slice(0, 70),
           data: (await dataURL(file)).split(",")[1],
@@ -436,7 +438,7 @@ export default function Brand() {
             </span>
           </div>
           <p className="muted">
-            Drag a logo here to sample colours and generate supporting shades.
+            Drag your logo here to extract its colours and add matching shades.
           </p>
         </div>
         <aside className="panel stack bench-tools">
