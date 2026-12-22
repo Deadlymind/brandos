@@ -12,7 +12,7 @@ import { type Brand, first, type Texts, textsOf } from "./model";
 import { useUpload } from "./upload";
 
 export type Change = Partial<Brand> | ((brand: Brand) => Partial<Brand>);
-type Store = Omit<History<Brand>, "value" | "set"> & {
+type Store = Pick<History<Brand>, "undo" | "redo" | "canUndo" | "canRedo" | "reset"> & {
   brand: Brand;
   texts: Texts;
   /** Changes with the same label in quick succession are undone together. */
