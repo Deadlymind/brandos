@@ -2,16 +2,20 @@
 // The very large headings of the site. Where a language or a typeface needs
 // more room than there is, the heading gets smaller before a word is broken.
 import type { CSSProperties } from "react";
-import { fitType, roughWidth } from "@/brand/faces";
+import { fitType, lineOf, roughWidth } from "@/brand/faces";
 import { type Brand, displayFace } from "@/brand/model";
 import { useBrand } from "@/brand/state";
 import { t } from "@/i18n";
 import { useLocale } from "@/use-locale";
 
-/** How much of its full size a heading keeps, so that it fits on three lines. `room` is the width of its column in hundredths of the full size. */
+/**
+ * How much of its full size a heading keeps, so that it fits on three lines, and
+ * the distance between these that its letters need. `room` is the width of its
+ * column in hundredths of the full size.
+ */
 export function headSize(text: string, brand: Brand, room: number): CSSProperties {
   const face = displayFace(brand);
-  return { "--head": fitType(text, room / face.scale, 100, 3, face, 385 / face.scale) / 100 } as CSSProperties;
+  return { "--head": fitType(text, room / face.scale, 100, 3, face, 385 / face.scale) / 100, "--line-of": lineOf(text, face) } as CSSProperties;
 }
 
 /** The usual room is that of a narrow phone. On wide screens half of the page is as much. */

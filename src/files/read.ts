@@ -3,6 +3,7 @@
 // so that a file looks like the page on screen without a second layout engine.
 import { boxPath, chain, type Matrix, move, parsePath, scaleOf } from "./path";
 import { pixelsOf } from "./pictures";
+import { type Letter, runsOf } from "./runs";
 import type { Op, Pixels, Sheet, Tint, Word } from "./sheet";
 import { drawn, matrixOf, outlineOf, stored, tintOf } from "./svg";
 
@@ -137,10 +138,22 @@ class Reader {
     const { fontBoundingBoxAscent: ascent, fontBoundingBoxDescent: descent } = this.meter.measureText("x");
     const family = (style.fontFamily.match(/^\s*(?:"([^"]*)"|'([^']*)'|([^,]*))/)?.slice(1).find(Boolean) ?? "").trim();
     const weight = Number(style.fontWeight);
-    const spacing = (Number.parseFloat(style.letterSpacing) || 0) * this.unit;
-    let letters: { sign: string; left: number; right: number; top: number; bottom: number }[] = [];
-    const finish = () => {
-      if (!letters.length) return;
+    const signs: (Letter | null)[] = [];
+    let at = 0;
+    for (const sign of node.data) {
+      const start = at;
+      at += sign.length;
+      if (/\s/.test(sign)) {
+        signs.push(null);
+        continue;
+      }
+      range.setStart(node, start);
+      range.setEnd(node, at);
+      const { left, right, top, bottom } = range.getBoundingClientRect();
+      // Signs without a width only count inside of a word.
+      if (left < right || signs.at(-1)) signs.push({ sign, left, right, top, bottom });
+    }
+    for (const { letters, back, goesOn } of runsOf(signs)) {
       const left = Math.min(...letters.map((one) => one.left));
       const right = Math.max(...letters.map((one) => one.right));
       const { top, bottom } = letters[0];
@@ -160,28 +173,11 @@ class Reader {
         axes: style.fontVariationSettings,
         tint,
         font: (units) => setting.replace("100px", `${units}px`),
-        spacing,
+        back,
+        goesOn,
       };
       this.ops.push(word);
-      letters = [];
-    };
-    let at = 0;
-    for (const sign of node.data) {
-      const start = at;
-      at += sign.length;
-      if (/\s/.test(sign)) {
-        finish();
-        continue;
-      }
-      range.setStart(node, start);
-      range.setEnd(node, at);
-      const { left, right, top, bottom } = range.getBoundingClientRect();
-      if (left === right && !letters.length) continue;
-      // A word that is broken over two lines goes on as a new one.
-      if (letters.length && Math.abs(letters[0].top - top) > 1) finish();
-      letters.push({ sign, left, right, top, bottom });
     }
-    finish();
   }
 }
 

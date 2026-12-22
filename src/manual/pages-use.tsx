@@ -3,13 +3,13 @@
 // drawn flat and in proportion, from the mark, the colours and the words above.
 import type { CSSProperties, ReactNode } from "react";
 import { inkOn } from "@/brand/colour";
-import { t } from "@/i18n";
+import { rtl, t } from "@/i18n";
 import { large, Lockup, MarkIn, type PageProps, Sheet, TitleLine, u } from "./parts";
 
-/** A rectangle on the page, in units from the left and the top. */
+/** A rectangle on the page, in units from the top and from the side on which reading begins. */
 function Box({ x, y, width, height, colour, ink, radius = 0, className, style, children }: { x: number; y: number; width: number; height: number; colour?: string; ink?: string; radius?: number; className?: string; style?: CSSProperties; children?: ReactNode }) {
   return (
-    <div className={className} style={{ position: "absolute", left: u(x), top: u(y), width: u(width), height: u(height), background: colour, color: ink, borderRadius: radius ? u(radius) : undefined, ...style }}>
+    <div className={className} style={{ position: "absolute", insetInlineStart: u(x), top: u(y), width: u(width), height: u(height), background: colour, color: ink, borderRadius: radius ? u(radius) : undefined, ...style }}>
       {children}
     </div>
   );
@@ -22,7 +22,7 @@ export function Letterhead({ brand, texts }: PageProps) {
       <div className="pad over">
         <TitleLine brand={brand}>{t("On paper")}</TitleLine>
       </div>
-      <div role="img" aria-label={t("A letterhead with the mark in the upper left corner")}>
+      <div role="img" aria-label={t("A letterhead with the mark in the upper corner")}>
         <Box x={122} y={168} width={356} height={440} colour="#ffffff" ink={ink} className="letterhead">
           <Lockup brand={brand} texts={texts} height={34} width={190} tone="own" ink={ink} />
           <p className="address" translate="no" style={{ position: "absolute", insetInlineEnd: u(30), top: u(30) }}>
@@ -53,7 +53,7 @@ export function Stationery({ brand, texts }: PageProps) {
           <div style={{ position: "absolute", insetInlineStart: u(26), top: u(26), display: "flex" }}>
             <Lockup brand={brand} texts={texts} height={34} width={210} tone="own" ink={ink} />
           </div>
-          <p className="address" translate="no" style={{ position: "absolute", left: u(230), top: u(132) }}>
+          <p className="address" translate="no" style={{ position: "absolute", insetInlineStart: u(230), top: u(132) }}>
             {texts.address}
           </p>
           <Box x={404} y={26} width={44} height={54} colour="var(--c0)">
@@ -191,13 +191,16 @@ export function Street({ brand, texts }: PageProps) {
         <Box x={40} y={330} width={110} height={140} colour="var(--c1)" />
         <Box x={0} y={560} width={600} height={40} colour="var(--c3)" />
         <svg viewBox="0 0 600 600" className="whole" aria-hidden="true">
-          <path d="M196 330H466V544H196Z" fill="#ffffff" />
-          <path d="M466 372H530L576 452V544H466Z" fill="var(--c0)" />
-          <path d="M482 388H522L552 446H482Z" fill="var(--c2)" />
-          <path d="M196 520H576V544H196Z" fill="var(--c3)" />
-          <path d="M222 544a34 34 0 0 1 68 0ZM476 544a34 34 0 0 1 68 0Z" fill="var(--c3)" />
-          <path d="M232 544a24 24 0 1 0 48 0a24 24 0 1 0 -48 0ZM486 544a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z" fill="#141414" />
-          <path d="M246 544a10 10 0 1 0 20 0a10 10 0 1 0 -20 0ZM500 544a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z" fill="#ffffff" />
+          {/* It drives in the direction of reading. */}
+          <g transform={rtl() ? "matrix(-1 0 0 1 600 0)" : undefined}>
+            <path d="M196 330H466V544H196Z" fill="#ffffff" />
+            <path d="M466 372H530L576 452V544H466Z" fill="var(--c0)" />
+            <path d="M482 388H522L552 446H482Z" fill="var(--c2)" />
+            <path d="M196 520H576V544H196Z" fill="var(--c3)" />
+            <path d="M222 544a34 34 0 0 1 68 0ZM476 544a34 34 0 0 1 68 0Z" fill="var(--c3)" />
+            <path d="M232 544a24 24 0 1 0 48 0a24 24 0 1 0 -48 0ZM486 544a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z" fill="#141414" />
+            <path d="M246 544a10 10 0 1 0 20 0a10 10 0 1 0 -20 0ZM500 544a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z" fill="#ffffff" />
+          </g>
         </svg>
         <Box x={212} y={346} width={238} height={158} ink={ink} className="van-side">
           <Lockup brand={brand} texts={texts} height={64} width={226} tone="own" ink={ink} />

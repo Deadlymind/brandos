@@ -108,20 +108,23 @@ export const slug = (text: string): string =>
 
 export type Texts = { name: string; tagline: string; notes: string; words: string[]; write: string[]; avoid: string[]; web: string; address: string };
 
+/** What the visitor wrote. In names of files from a Mac the accents are signs of their own; here they become one with their letters. */
+const written = (text: string | null | undefined): string | undefined => text?.normalize("NFC");
+
 /** All words of the brand, with the sample's where the visitor has not written any. */
 export function textsOf(brand: Brand): Texts {
   const sample = brand.mark.kind === "sample" ? sampleOf(brand.mark.id) : undefined;
-  const name = brand.name ?? sample?.name ?? t("Your brand");
-  const said = brand.voice.map((text, index) => text ?? t(voice[index] ?? ""));
+  const name = written(brand.name) ?? sample?.name ?? t("Your brand");
+  const said = brand.voice.map((text, index) => written(text) ?? t(voice[index] ?? ""));
   return {
     name,
-    tagline: brand.tagline ?? (sample ? t(sample.tagline) : ""),
-    notes: brand.notes ?? t(notes),
+    tagline: written(brand.tagline) ?? (sample ? t(sample.tagline) : ""),
+    notes: written(brand.notes) ?? t(notes),
     words: said.slice(0, 3),
     write: said.slice(3, 6),
     avoid: said.slice(6, 9),
-    web: brand.web ?? `${slug(name).replaceAll("-", "") || "brand"}.example`,
-    address: brand.address ?? address,
+    web: written(brand.web) ?? `${slug(name).replaceAll("-", "") || "brand"}.example`,
+    address: written(brand.address) ?? address,
   };
 }
 

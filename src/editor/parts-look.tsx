@@ -64,6 +64,7 @@ function ColourRow({ at }: { at: number }) {
       </span>
       <input
         type="text"
+        dir="ltr"
         aria-label={role}
         value={written ?? colour}
         spellCheck={false}

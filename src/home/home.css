@@ -30,8 +30,10 @@ body:has(.home) .k-toasts { bottom: 116px; }
 /* The bar with the three choices: one line of labels, one line of controls. */
 .picker { --cell: clamp(34px, 3.05vw, 44px); position: fixed; z-index: 30; inset-inline: 0; bottom: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; height: var(--bar); padding: 12px var(--gutter) 16px; background: var(--paper); border-block-start: 1px solid var(--line); }
 .picker-tabs, .pick > .pick-name { display: none; }
-.pick { position: relative; display: flex; align-items: center; padding-block-start: 28px; }
-.pick legend { position: absolute; top: 0; inset-inline-start: 0; max-inline-size: calc(100% + 56px); overflow: hidden; line-height: 22px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.pick { position: relative; display: flex; flex: none; align-items: center; padding-block-start: 28px; }
+.pick legend { position: absolute; top: 0; inset-inline-start: 0; max-inline-size: 100%; overflow: hidden; line-height: 22px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+/* No label follows behind the last one. */
+#pick-type legend { max-inline-size: calc(100% + 56px); }
 .pick-name { margin-inline-start: 4px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .choice { position: relative; display: block; flex: none; cursor: pointer; }
 .choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -44,11 +46,14 @@ body:has(.home) .k-toasts { bottom: 116px; }
 .dark .pick-colour .choice-face { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 50%, transparent); }
 .pick-colour .choice input:checked + .choice-face, .pick .own-colour[data-chosen="true"] .choice-face { border-color: var(--ink); box-shadow: inset 0 0 0 3px var(--paper); }
 .own-colour .choice-face svg { width: 17px; height: 17px; }
-.own-logo { display: inline-flex; align-items: center; justify-content: center; gap: 8px; max-inline-size: 11em; height: 44px; margin-inline-start: 8px; padding: 0 11px; border: 1px solid var(--edge); line-height: 1.15; font-weight: 700; }
+.own-logo { display: inline-flex; align-items: center; justify-content: center; gap: 8px; max-inline-size: 11em; height: 44px; margin-inline-start: 8px; padding: 0 11px; border: 1px solid var(--edge); font-weight: 700; }
 .own-logo svg { flex: none; }
 .own-logo:hover, .own-logo[data-chosen="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-.picker-go { flex: none; min-height: 44px; white-space: nowrap; }
+/* The choices keep their size. Where the words are long, the buttons take a second line. */
+.picker-go { flex: 0 1 auto; min-inline-size: min-content; min-height: 44px; padding-block: 0; }
+.own-logo, .picker-go { line-height: 1.15 !important; }
 @media (min-width: 1024px) and (max-width: 1110px) {
+  .own-logo { max-inline-size: 8.5em; }
   .own-logo svg { display: none; }
 }
 
@@ -100,8 +105,8 @@ body:has(.home) .k-toasts { bottom: 116px; }
   .picker { display: block; height: calc(var(--bar) + env(safe-area-inset-bottom)); padding: 0; }
   .picker[data-open=""] { height: auto; padding-block-end: env(safe-area-inset-bottom); }
   .picker[data-open=""] .picker-go { display: none; }
-  .picker-tabs { display: grid; grid-template-columns: repeat(3, 1fr); }
-  .picker-tabs button { min-height: 50px; padding: 6px 8px; border-block-start: 3px solid transparent; font-weight: 700; text-align: center; }
+  .picker-tabs { display: grid; grid-template-columns: repeat(3, auto); }
+  .picker .picker-tabs button { overflow: hidden; min-height: 50px; text-overflow: ellipsis; white-space: nowrap; padding: 6px 8px; border-block-start: 3px solid transparent; font-weight: 700; text-align: center; }
   .picker-tabs button[aria-expanded="true"] { border-block-start-color: var(--ink); }
   .pick { display: none; gap: 4px; padding-block: 4px 0; padding-inline: var(--gutter) 200px; }
   .picker[data-open="mark"] #pick-mark, .picker[data-open="colour"] #pick-colour, .picker[data-open="type"] #pick-type { display: flex; }
@@ -134,7 +139,7 @@ body:has(.home) .k-toasts { bottom: 116px; }
   /* The second line: something of one's own or the name of the choice, and the way into the editor. */
   .pick > .own-logo, .pick > .pick-name { position: absolute; inset-inline-start: 12px; top: 52px; width: calc(50% - 16px); margin: 0; }
   .pick > .pick-name { display: grid; align-content: center; height: 44px; line-height: 1.2; overflow-wrap: anywhere; }
-  .picker-go { inset-inline-end: 12px; width: calc(50% - 16px); padding: 4px 10px; white-space: normal; }
+  .picker-go { inset-inline-end: 12px; width: calc(50% - 16px); padding: 0 10px; }
   .kit-head { grid-template-columns: 100%; }
   .kit-art { gap: 2.4cqi; grid-template: "x x round" "story post post" "story tube tube" "link link link" "face face face" "in in in" "icons five five" / minmax(0, 463.7fr) minmax(0, 244.3fr) minmax(0, 244fr); }
   html:has(.home) { scroll-padding-block-end: 178px; }

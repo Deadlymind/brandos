@@ -19,7 +19,7 @@ You bring a logo. BrandOS reads its colours, lays out 22 pages in the manner of 
 - **Single files.** Any spread as PNG or SVG, the PDF, the colour files, and a project file that opens on another computer.
 - **Send it on.** Hand the logo or the colours to another Loadout app without saving them first.
 
-Logos can be SVG, PNG, JPG, WebP, AVIF, GIF or BMP. Fonts can be TTF, OTF, WOFF or WOFF2. The site speaks 20 languages, has a light and a dark theme, works on phones and without a connection.
+Logos can be SVG, PNG, JPG, WebP, AVIF, GIF or BMP. Fonts can be TTF, OTF, WOFF or WOFF2. The site speaks 20 languages, and in Arabic and Urdu the guide and its files are laid out from right to left. It has a light and a dark theme, and works on phones and without a connection.
 
 ## Privacy
 

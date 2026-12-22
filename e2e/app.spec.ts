@@ -85,6 +85,18 @@ const crowded = (page: Page): Promise<string[]> =>
     return [...found];
   });
 
+/** Controls in the bar of the first page that lie on each other or stick out of it. */
+const piled = (page: Page): Promise<string[]> =>
+  page.locator(".picker").evaluate((bar) => {
+    const room = bar.getBoundingClientRect();
+    const all = [...bar.querySelectorAll<HTMLElement>(".picker-tabs button, legend, .choice, .own-logo, .pick > .pick-name, .picker-go")].map((one) => ({ name: one.title || one.textContent?.trim(), box: one.getBoundingClientRect(), full: one.scrollHeight > one.clientHeight + 2 && one.tagName !== "LEGEND" })).filter(({ box }) => box.width > 1);
+    return all.flatMap(({ name, box, full }, at) => {
+      const under = all.slice(at + 1).filter((other) => Math.min(box.right, other.box.right) - Math.max(box.left, other.box.left) > 1 && Math.min(box.bottom, other.box.bottom) - Math.max(box.top, other.box.top) > 1);
+      const outside = box.left < room.left - 0.5 || box.right > room.right + 0.5 || box.bottom > room.bottom + 0.5;
+      return [...(outside ? [`${name} sticks out`] : []), ...(full ? [`${name} is too full`] : []), ...under.map((other) => `${name} lies on ${other.name}`)];
+    });
+  });
+
 test("the first page puts on the visitor's brand and hands it to the editor", async ({ page }) => {
   const problems = watch(page);
   await open(page, "/");
@@ -228,6 +240,8 @@ test("everything can be changed on the page and in the column, and taken back", 
   await part(page, "Typography").click();
   await page.getByRole("radio", { name: "Oswald" }).check({ force: true });
   await expect(page.locator(".table")).toContainText("Oswald 700");
+  // The alphabet below the name is set in the typeface it speaks of.
+  for (const [at, family] of [/oswald/i, /dm.?sans/i].entries()) expect(await page.locator(".table .alphabet").nth(at).evaluate((letters) => getComputedStyle(letters).fontFamily.split(",")[0])).toMatch(family);
   await settle(page, 400);
   await shoot(page, "brandos-of-the-type");
   await give(page, samples.font());
@@ -552,7 +566,31 @@ test("every language finds its letters in the guide, and room for its titles", a
     await page.locator(".file-menu button").first().click();
   });
   keep("guide-ar.pdf", bytes);
-  expect((await PDFDocument.load(bytes, { updateMetadata: false })).getPageCount()).toBe(22);
+  const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
+  expect(pdf.getPageCount()).toBe(22);
+  // The letters of a word stand side by side, and a full stop that belongs at the other end does not pull them apart.
+  const texts = pdf.context.enumerateIndirectObjects().flatMap(([, object]) => (object instanceof PDFRawStream && !/\/(Type|Length1)/.test(object.dict.toString()) ? [Buffer.from(decodePDFRawStream(object).decode()).toString("latin1")] : []));
+  const shifts = texts.flatMap((text) => [...text.matchAll(/> (-?[\d.]+) </g)].map(([, by]) => Math.abs(Number(by))));
+  expect(shifts.length).toBeGreaterThan(100);
+  expect(Math.max(...shifts)).toBeLessThan(400);
+  // Colour values are not turned around.
+  const turned = await page.locator(".strip .values bdi").evaluateAll((values) =>
+    values.filter((value) => {
+      const [first, last] = [0, (value.textContent?.length ?? 1) - 1].map((at) => {
+        const range = document.createRange();
+        range.setStart(value.firstChild as Text, at);
+        range.setEnd(value.firstChild as Text, at + 1);
+        return range.getBoundingClientRect().left;
+      });
+      return first >= last;
+    }).map((value) => value.textContent),
+  );
+  expect(turned).toEqual([]);
+  await page.goto("/?lang=ar");
+  await page.waitForFunction(() => document.documentElement.lang === "ar");
+  await page.locator(".kit-room").evaluate((wall) => wall.scrollIntoView({ block: "start" }));
+  await settle(page, 400);
+  await shoot(page, "brandos-of-the-kit-ar");
 });
 
 /** A stand-in dictionary in which every text of this app is 40 % longer, because many languages need that much. */
@@ -581,6 +619,7 @@ test("there is room for words that are 40 % longer", async ({ page }) => {
     await settle(page, 400);
     expect.soft(await overflow(page), name).toEqual([]);
     expect.soft(await crowded(page), name).toEqual([]);
+    if (address === "/") expect.soft(await piled(page), name).toEqual([]);
     await shoot(page, `brandos-of-longer-${name}`);
   }
 });
@@ -612,6 +651,7 @@ test("looks right in other sizes and languages", async ({ page }) => {
     if (lang) await page.waitForFunction((wanted) => document.documentElement.lang === wanted, lang);
     await settle(page, 500);
     expect(await overflow(page), name).toEqual([]);
+    if (name.startsWith("home")) expect(await piled(page), name).toEqual([]);
     await shoot(page, `brandos-of-${name}`);
   }
   // The visitor's own words in a script with signs above and below the letters.

@@ -13,7 +13,7 @@ beforeAll(async () => {
 
 const red = { hex: "#d8101f", alpha: 1 };
 const dot: Pixels = { width: 2, height: 1, data: new Uint8ClampedArray([255, 0, 0, 255, 0, 0, 255, 128]) };
-const word = (text: string, more: Partial<Word> = {}): Word => ({ kind: "text", text, x: 30, y: 50, width: 100, above: 12, below: 4, size: 20, steps: [...text].map(() => 11), family: "Geist", weight: 400, axes: "normal", tint: red, font: (size) => `${size}px Geist`, spacing: 0, ...more });
+const word = (text: string, more: Partial<Word> = {}): Word => ({ kind: "text", text, x: 30, y: 50, width: 100, above: 12, below: 4, size: 20, steps: [...text].map(() => 11), family: "Geist", weight: 400, axes: "normal", tint: red, font: (size) => `${size}px Geist`, ...more });
 const sheet = (title: string, ...ops: Sheet["ops"]): Sheet => ({ title, width: 600, height: 600, ops });
 
 async function write(sheets: Sheet[], more: Partial<PdfOptions> = {}) {
@@ -50,6 +50,12 @@ test("letters stay letters: the font comes along and every sign can be copied", 
   expect(page).toContain("BT /F1 20 Tf 0.847 0.063 0.122 rg 1 0 0 -1 30 50 Tm");
   const map = contents.find((content) => content.includes("begincmap")) ?? "";
   for (const letter of ["C", "a", "f", "é"]) expect(map).toContain(`<${geist.glyph(letter).toString(16).padStart(4, "0")}> <${(letter.codePointAt(0) ?? 0).toString(16).padStart(4, "0")}>`);
+});
+
+test("words are kept apart when they are copied, and the parts of one word are not", async () => {
+  const space = `${geist.glyph(" ").toString(16).padStart(4, "0")}>] TJ`;
+  expect((await write([sheet("Mark", word("time"))])).page).toContain(space);
+  expect((await write([sheet("Mark", word("time", { goesOn: true }))])).page).not.toContain(space);
 });
 
 test("what a font cannot say is drawn as a picture", async () => {

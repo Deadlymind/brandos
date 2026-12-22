@@ -71,7 +71,11 @@ export function KitWall() {
       <div className="kit-list" translate="no">
         {folders.map((folder) => (
           <div key={folder.name}>
-            {folder.name ? <strong>{folder.name}/</strong> : null}
+            {folder.name ? (
+              <strong>
+                <bdi dir="ltr">{folder.name}/</bdi>
+              </strong>
+            ) : null}
             <ul>
               {folder.files.map((file) => (
                 <li key={file}>{file}</li>

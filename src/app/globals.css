@@ -60,7 +60,13 @@
 
 /* Letters that hold hands cannot be pushed together, and signs that fill a square only a little. */
 html:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="bn"]) { --display-tight: 0em !important; --high-letters: 62px; }
-html:is([lang="ja"], [lang="ko"], [lang="zh"]) { --display-tight: -0.02em !important; --display-low: 0.12em !important; }
+html[lang="vi"] { --high-letters: 30px; }
+html:is([lang="ja"], [lang="ko"], [lang="zh"]) { --display-tight: -0.02em !important; }
+/* The shared rules set these languages in the font of the device. Here the brand's
+   typeface stays, and "Loadout Script" lends only the letters it does not have. */
+html:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="bn"]) body { font-family: var(--body) !important; }
+html:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="bn"]) :is(h1, h2, h3, p, button, a, select, input, textarea, label, dt, dd, th, td) { font-family: inherit !important; }
+html:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="bn"]) :is(.display, .drawer nav a) { font-family: var(--display) !important; line-height: calc(var(--line-of, 1.3) * 1em) !important; }
 /* Korean words stay whole, and Japanese headings break between phrases. */
 html[lang="ko"] body { word-break: keep-all; }
 html[lang="ja"] .display { word-break: auto-phrase; }
@@ -87,7 +93,7 @@ h1, .display {
   font-size: calc(var(--large) * var(--display-scale) * var(--head, 1));
   font-weight: var(--display-weight);
   font-variation-settings: var(--display-axes);
-  line-height: calc(1em + var(--display-low));
+  line-height: max(1em + var(--display-low), var(--line-of, 1) * 1em);
   letter-spacing: var(--display-tight);
   padding-block-end: var(--display-low);
   text-wrap: balance;

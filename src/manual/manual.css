@@ -37,6 +37,12 @@
   overflow-wrap: break-word;
 }
 .sheet :is(p, h2, th, td, dt, dd) { font-family: inherit !important; line-height: inherit !important; letter-spacing: inherit; margin: 0; hyphens: manual !important; overflow-wrap: break-word; }
+/* The visitor's words may run the other way than the language of the page. They
+   stand on the side where the page begins all the same. */
+.sheet :is(p, h2, .large, .large > *, .pair-bands strong, .icon-name span, .browser span) { unicode-bidi: plaintext; text-align: -webkit-match-parent; }
+@supports (text-align: match-parent) {
+  .sheet :is(p, h2, .large, .large > *, .pair-bands strong) { text-align: match-parent; }
+}
 .sheet strong { font-weight: 700; }
 .sheet .large, .sheet .large * {
   font-family: var(--p-display) !important;
@@ -126,9 +132,9 @@
 /* Typography */
 .type-plate { display: grid; place-items: center; }
 .type-plate .large { padding: 0; line-height: 0.8 !important; text-box: trim-both cap alphabetic; white-space: nowrap; }
-.alphabet { margin-block-start: calc(12 * var(--u)) !important; overflow-wrap: anywhere; }
+.alphabet { margin-block-start: calc(12 * var(--u)) !important; }
 .alphabet > span { display: block; text-wrap: balance; }
-.alphabet-display { font-family: var(--p-display) !important; font-weight: var(--p-weight); font-variation-settings: var(--p-axes); }
+.sheet .alphabet-display { font-family: var(--p-display) !important; font-weight: var(--p-weight); font-variation-settings: var(--p-axes); }
 
 /* Voice */
 .on-ink .large .words, .on-ink .large span { display: block; }
@@ -165,7 +171,7 @@
 @media (max-width: 760px) {
   .flowing.spread { grid-template-columns: 1fr; }
   /* The colours are named on the page before. */
-  .flowing .matrix th span { display: none; }
+  .flowing .matrix th bdi { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .spread { transition: none; }

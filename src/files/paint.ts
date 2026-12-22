@@ -21,6 +21,7 @@ function write(context: CanvasRenderingContext2D, word: Word): void {
   context.textBaseline = "alphabetic";
   context.textAlign = "left";
   if (joined.test(word.text)) {
+    context.direction = word.back ? "rtl" : "ltr";
     context.fillText(word.text, word.x, word.y);
     return;
   }

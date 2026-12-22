@@ -11,7 +11,7 @@ beforeAll(async () => {
 });
 const ink = { hex: "#141414", alpha: 1 };
 const dot: Pixels = { width: 1, height: 1, data: new Uint8ClampedArray(4) };
-const word = (text: string): Word => ({ kind: "text", text, x: 100, y: 200, width: 100, above: 12, below: 4, size: 50, steps: [...text].map(() => 30), family: "Geist", weight: 400, axes: "normal", tint: ink, font: (size) => `${size}px Geist`, spacing: 0 });
+const word = (text: string): Word => ({ kind: "text", text, x: 100, y: 200, width: 100, above: 12, below: 4, size: 50, steps: [...text].map(() => 30), family: "Geist", weight: 400, axes: "normal", tint: ink, font: (size) => `${size}px Geist` });
 const options = (): SvgOptions => ({ title: 'Kite & "Co" <b>', font: () => geist, picture: () => ({ pixels: dot, matrix: [1, 0, 0, 1, 0, 0] }), address: async (_, tint) => `data:image/png;base64,${tint ? "tinted" : "plain"}` });
 const sheet = (...ops: Sheet["ops"]): Sheet => ({ title: "Mark", width: 600, height: 600, ops });
 

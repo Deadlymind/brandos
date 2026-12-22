@@ -151,7 +151,7 @@ export async function writePdf(sheets: readonly Sheet[], options: PdfOptions): P
       }
     });
     // A space at the end keeps words apart when the text is copied out of the PDF.
-    const space = font.glyph(" ");
+    const space = word.goesOn ? 0 : font.glyph(" ");
     if (space) {
       used.set(space, " ");
       line += `${open ? "" : "<"}${space.toString(16).padStart(4, "0")}`;

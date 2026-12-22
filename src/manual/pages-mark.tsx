@@ -232,8 +232,11 @@ export function BackCover({ brand, texts }: PageProps) {
       <MarkIn brand={brand} width={120} tone="var(--o0)" ground="var(--c0)" part={0.78} style={{ justifyContent: "flex-start", alignItems: "flex-start" }} />
       <div className="foot-row">
         <div translate="no">
-          <strong>{texts.web}</strong>
-          <p className="address">{texts.address}</p>
+          <p className="address">
+            <strong>{texts.web}</strong>
+            {"\n"}
+            {texts.address}
+          </p>
         </div>
       </div>
     </Sheet>

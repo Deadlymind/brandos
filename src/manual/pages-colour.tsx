@@ -13,7 +13,9 @@ function Values({ hex, full = false }: { hex: string; full?: boolean }) {
       {rows.map(([name, value]) => (
         <div key={name}>
           <dt>{name}</dt>
-          <dd>{value}</dd>
+          <dd>
+            <bdi dir="ltr">{value}</bdi>
+          </dd>
         </div>
       ))}
     </dl>
@@ -67,7 +69,9 @@ export function PairMatrix({ brand }: PageProps) {
             <td />
             {all.map((ink) => (
               <th key={ink} scope="col" aria-label={`${name(ink)} ${ink}`} style={{ background: ink, color: inkOn(ink) }}>
-                <span translate="no">{ink}</span>
+                <bdi dir="ltr" translate="no">
+                  {ink}
+                </bdi>
               </th>
             ))}
           </tr>
@@ -76,7 +80,9 @@ export function PairMatrix({ brand }: PageProps) {
           {rows.map((row, index) => (
             <tr key={all[index]}>
               <th scope="row" aria-label={`${name(all[index])} ${all[index]}`} style={{ background: all[index], color: inkOn(all[index]) }}>
-                <span translate="no">{all[index]}</span>
+                <bdi dir="ltr" translate="no">
+                  {all[index]}
+                </bdi>
               </th>
               {row.map((pair, at) =>
                 pair === null ? (
@@ -125,9 +131,9 @@ export function PairText({ brand, texts }: PageProps) {
         {bestPairs(brand.colours).map((pair) => (
           <p key={pair.ground} style={{ background: pair.ground, color: pair.ink }}>
             <strong>{texts.tagline || texts.name}</strong>
-            <span translate="no">
+            <bdi dir="ltr" translate="no">
               {pair.ink} / {pair.ground}
-            </span>
+            </bdi>
           </p>
         ))}
       </div>

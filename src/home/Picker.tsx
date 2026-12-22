@@ -37,9 +37,14 @@ export function Picker({ onLogo, busy }: { onLogo: () => void; busy: boolean }) 
   const [open, setOpen] = useState<Part | null>("mark");
   const [main] = brand.colours;
   const known = starters.find((colour) => colour === main);
-  const names: Record<Part, string> = {
+  const names: Record<Part, ReactNode> = {
     mark: brand.mark.kind === "sample" ? (sampleOf(brand.mark.id)?.name ?? "") : t("Your logo"),
-    colour: known ? `${t(colourNames[known])} ${main.toUpperCase()}` : main.toUpperCase(),
+    colour: (
+      <>
+        {known ? `${t(colourNames[known])} ` : null}
+        <bdi dir="ltr">{main.toUpperCase()}</bdi>
+      </>
+    ),
     type: familyOf(brand, brand.display),
   };
   // What is chosen stands beside the word on a large screen, and below the choices on a small one.

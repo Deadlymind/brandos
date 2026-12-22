@@ -16,7 +16,7 @@ export type Op =
   | { kind: "stencil"; pixels: Pixels; matrix: Matrix; tint: Tint }
   | Word;
 
-/** Letters that stand next to each other on one line. */
+/** Letters that stand next to each other on one line, from left to right. Only scripts with joined letters keep the order they are read in. */
 export type Word = {
   kind: "text";
   text: string;
@@ -37,7 +37,10 @@ export type Word = {
   tint: Tint;
   /** The whole font setting in the notation of CSS, with the size in units of the page. */
   font: (size: number) => string;
-  spacing: number;
+  /** It is read from right to left. */
+  back?: boolean;
+  /** No space follows: the next one belongs to the same word. */
+  goesOn?: boolean;
 };
 
 /** Scripts whose letters change with their neighbours have to be drawn as whole words. */

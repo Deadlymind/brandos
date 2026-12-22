@@ -57,7 +57,7 @@ export function MarkIn({ brand, width, height = width, part, tone, ground, main,
   );
 }
 
-/** The mark with the name beside it, no higher than `height` and no wider than `width`. */
+/** The mark with the name beside it, no higher than `height` and no wider than `width`. The script of the name decides on which side, so that the logo is the same in every language of the site. */
 export function Lockup({ brand, texts, height, width, tone, ground, ink }: { brand: Brand; texts: Texts; height: number; width: number; tone: string; ground?: string; ink?: string }) {
   const ratio = ratioOf(brand.mark);
   if (brand.named || !texts.name) {
@@ -69,7 +69,7 @@ export function Lockup({ brand, texts, height, width, tone, ground, ink }: { bra
   const spacing = joined.test(texts.name) ? 0 : -0.02;
   const type = Math.min(height * 0.72, (width - size.width - gap) / roughWidth(texts.name, displayFace(brand), spacing));
   return (
-    <span className="lockup" style={{ gap: u(gap) }}>
+    <span className="lockup" dir="auto" style={{ gap: u(gap) }}>
       <MarkArt mark={brand.mark} tone={tone} ground={ground} style={{ flex: "none", width: u(size.width), height: u(size.height) }} />
       <span className="lockup-name" translate="no" style={{ fontSize: u(type), letterSpacing: `${spacing}em`, color: ink ?? (tone === "own" ? undefined : tone) }}>
         {texts.name}

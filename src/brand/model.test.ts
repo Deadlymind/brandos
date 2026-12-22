@@ -9,6 +9,8 @@ test("the sample speaks until somebody writes something else", () => {
   expect(texts).toMatchObject({ name: "Slow Post", tagline: "Letters that take their time.", web: "slowpost.example" });
   expect([texts.words, texts.write, texts.avoid].map((group) => group.length)).toEqual([3, 3, 3]);
   expect(textsOf({ ...first, name: "Müller & Söhne" }).web).toBe("mullersohne.example");
+  // The name of a file from a Mac, with the dots as a sign of their own.
+  expect(textsOf({ ...first, name: "Mu\u0308ller" }).name).toBe("M\u00fcller");
   // An empty line is a decision, a missing one is not.
   expect(textsOf({ ...first, tagline: "" }).tagline).toBe("");
 });
