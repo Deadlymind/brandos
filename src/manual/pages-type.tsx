@@ -1,21 +1,42 @@
 "use client";
 // The two typefaces, and how the brand talks.
 import { Check, X } from "lucide-react";
+import { Fragment } from "react";
 import { uploaded } from "@/brand/faces";
 import { type Brand, familyOf, limits } from "@/brand/model";
-import { t } from "@/i18n";
+import { locale, t } from "@/i18n";
+import { specimenOf } from "./letters";
 import { large, type PageProps, Sheet, Title } from "./parts";
 import { Words } from "./Words";
 
-const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 &?!%@";
-
 export function TypePlate({ brand }: PageProps) {
+  const { pair } = specimenOf(locale());
   return (
     <Sheet ground="accent" className="type-plate">
-      <span className="large" translate="no" style={large(brand, "Aa", { most: 410, lines: 1 })}>
-        Aa
+      <span className="large" translate="no" style={large(brand, pair, { most: 410, lines: 1 })}>
+        {pair}
       </span>
     </Sheet>
+  );
+}
+
+function Alphabet({ display = false }: { display?: boolean }) {
+  return (
+    <p className={display ? "alphabet alphabet-display" : "alphabet"} translate="no">
+      {specimenOf(locale()).lines.map((line) => (
+        <span key={line}>
+          {/* Keeps digits and signs in their order on pages that are read from the right. */}
+          <bdi>
+            {line.split("|").map((part, index) => (
+              <Fragment key={part}>
+                {index ? <wbr /> : null}
+                {part}
+              </Fragment>
+            ))}
+          </bdi>
+        </span>
+      ))}
+    </p>
   );
 }
 
@@ -34,9 +55,7 @@ export function TypeText({ brand }: PageProps) {
             </strong>
           </p>
           <p>{t("For headlines, set tight.")}</p>
-          <p className="alphabet alphabet-display" translate="no">
-            {alphabet}
-          </p>
+          <Alphabet display />
         </div>
         <div>
           <p>
@@ -45,9 +64,7 @@ export function TypeText({ brand }: PageProps) {
             </strong>
           </p>
           <p>{t("For everything else, with room between the lines.")}</p>
-          <p className="alphabet" translate="no">
-            {alphabet}
-          </p>
+          <Alphabet />
         </div>
       </div>
     </Sheet>

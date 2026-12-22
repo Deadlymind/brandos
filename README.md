@@ -12,6 +12,7 @@ You bring a logo. BrandOS reads its colours, lays out 22 pages in the manner of 
 - **The guide is the workspace.** Spreads lie open on a table, the settings are the contents page beside them, and all pages lie below on a contact strip. Names, sentences and rules can be written on the page itself.
 - **Clear space and misuse, drawn from the real logo.** Seven wrong examples: stretched, turned, recoloured, drowned, crowded, with effects and cut off.
 - **Colour pairs.** Every colour on every other one with its contrast ratio, and which pairs may carry text.
+- **A specimen in your letters.** The typography page shows the alphabet of the language you read the site in: Ä, Ö and Ü in German, or Cyrillic, Arabic, Devanagari and kana where they are at home.
 - **Voice.** Three adjectives, three sentences you would write and three you would not.
 - **The brand at work.** Letterhead, envelope, cards, website, phone, shop front, hanging sign and van.
 - **Brand kit.** Logos as SVG and PNG in colour, black and white, with and without the name; avatar, covers, post, story and link preview; a favicon set; colours as CSS, design tokens, JSON and Adobe swatches; the fonts with their licences; the guide as a PDF; a readme.

@@ -1,3 +1,4 @@
+import { Headline } from "../Headline";
 import { pageMetadata } from "../product";
 import { SavedWork } from "./SavedWork";
 import "../text.css";
@@ -6,7 +7,7 @@ export const metadata = pageMetadata("/privacy/", "Privacy", "Logos, fonts and f
 export default function Page() {
   return (
     <article className="text-page">
-      <h1>Privacy</h1>
+      <Headline>Privacy</Headline>
       <div className="rows">
         <section>
           <h2>Files stay on your device</h2>

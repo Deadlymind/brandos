@@ -1,6 +1,6 @@
 // The journeys of this app: restyling the first page, making a guide out of a
 // logo, changing it where it stands, and taking the files along.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { inflateRawSync } from "node:zlib";
 import AxeBuilder from "@axe-core/playwright";
 import { type Download, expect, type Locator, type Page, test } from "@playwright/test";
@@ -58,6 +58,32 @@ const serious = async (page: Page) => {
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   return violations.filter(({ impact }) => impact === "serious" || impact === "critical").map((found) => `${found.id}: ${found.nodes.slice(0, 3).map((node) => `${node.target.join(" ")} ${node.any[0]?.message ?? ""}`).join(" | ")}`);
 };
+
+/** What does not fit: words of large type that are broken or cut, and pages of the strip with more lines than room. */
+const crowded = (page: Page): Promise<string[]> =>
+  page.locator(":is(.strip, .book) .large, .contents .part-name").evaluateAll((titles) => {
+    const found = new Set<string>();
+    for (const title of titles) {
+      const sheet = (title.closest(".page") ?? title.closest(".contents"))?.getBoundingClientRect();
+      const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        // Scripts without spaces may break anywhere.
+        if (/[\u3040-\u30ff\u4e00-\u9fff]/.test(node.textContent ?? "")) continue;
+        for (const word of (node.textContent ?? "").matchAll(/[^\s-]+/g)) {
+          const range = document.createRange();
+          range.setStart(node, word.index);
+          range.setEnd(node, word.index + word[0].length);
+          const box = range.getBoundingClientRect();
+          const lines = new Set([...range.getClientRects()].map((part) => Math.round(part.top)));
+          if (lines.size > 1) found.add(`${word[0]} is broken`);
+          if (sheet && (box.left < sheet.left - 0.5 || box.right > sheet.right + 0.5)) found.add(`${word[0]} is cut`);
+        }
+      }
+    }
+    // Pages that are set in lines from the top to the foot have room for all of them.
+    for (const sheet of document.querySelectorAll(".strip .sheet:is(.split, .cover-page, .mark-text, .quarter, .pair-text, .voice-text)")) if (sheet.scrollHeight > sheet.clientHeight + 8) found.add(`page ${sheet.closest(".page")?.getAttribute("data-page")} is too full by ${sheet.scrollHeight - sheet.clientHeight}`);
+    return [...found];
+  });
 
 test("the first page puts on the visitor's brand and hands it to the editor", async ({ page }) => {
   const problems = watch(page);
@@ -345,7 +371,7 @@ test("work survives closing the page, and can be forgotten", async ({ page }) =>
 test("work from the first version of BrandOS is still there", async ({ page }) => {
   await page.goto("/privacy/");
   await page.evaluate(() => {
-    const draft = { format: "brandos", version: 1, brand: "Fern & Sons", tagline: "Since Tuesday", notes: "Keep it upright.", colors: ["#183f38", "#d4f46f", "#e6ede0", "#314842", "#30ae82"], logo: null, face: null, font: "Space Grotesk Variable", body: "Georgia", weight: 700, pages: ["cover"] };
+    const draft = { format: "brandos", version: 1, brand: "Fern & Sons", tagline: "Since Tuesday", notes: "Keep it upright.", colors: ["#183f38", "#d4f46f", "#e6ede0", "#314842", "#30ae82"], logo: null, face: null, font: "Space Grotesk Variable", body: "Georgia", weight: 700 };
     localStorage.setItem("brandos.draft.v1", JSON.stringify(draft));
   });
   await open(page, "/editor/");
@@ -496,30 +522,67 @@ test("headings keep their words whole and stay on the page, in every typeface", 
   for (let at = 0; at < (await tiles.count()); at += 1) {
     await tiles.nth(at).check({ force: true });
     await settle(page, 250);
-    wrong.push(
-      ...(await page.locator(".strip .large, .contents .part-name").evaluateAll((titles, tile) => {
-        const found: string[] = [];
-        for (const title of titles) {
-          const sheet = (title.closest(".page") ?? title.closest(".contents"))?.getBoundingClientRect();
-          const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
-          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-            for (const word of (node.textContent ?? "").matchAll(/[^\s-]+/g)) {
-              const range = document.createRange();
-              range.setStart(node, word.index);
-              range.setEnd(node, word.index + word[0].length);
-              const box = range.getBoundingClientRect();
-              if (range.getClientRects().length > 1) found.push(`${tile}: ${word[0]} is broken`);
-              if (sheet && (box.left < sheet.left - 0.5 || box.right > sheet.right + 0.5)) found.push(`${tile}: ${word[0]} is cut`);
-            }
-          }
-        }
-        // Pages that are set in lines from the top to the foot have room for all of them.
-        for (const sheet of document.querySelectorAll(".strip .sheet:is(.split, .cover-page, .mark-text)")) if (sheet.scrollHeight > sheet.clientHeight + 8) found.push(`${tile}: page ${sheet.closest(".page")?.getAttribute("data-page")} is too full by ${sheet.scrollHeight - sheet.clientHeight}`);
-        return found;
-      }, at)),
-    );
+    wrong.push(...(await crowded(page)).map((one) => `${at}: ${one}`));
   }
   expect(wrong).toEqual([]);
+});
+
+test("every language finds its letters in the guide, and room for its titles", async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const letters = page.locator(".strip button").nth(6);
+  const wrong: string[] = [];
+  for (const lang of readdirSync("public/locales").map((file) => file.replace(".json", ""))) {
+    await page.goto(`/editor/?lang=${lang}`);
+    await page.waitForFunction((wanted) => document.documentElement.lang === wanted, lang);
+    await settle(page, 250);
+    wrong.push(...(await crowded(page)).map((one) => `${lang}: ${one}`));
+    if (!["ar", "hi", "ja", "ru"].includes(lang)) continue;
+    await letters.click();
+    await settle(page, 300);
+    await shoot(page, `brandos-of-letters-${lang}`);
+  }
+  expect(wrong).toEqual([]);
+  // Read from the right, and in letters that none of the typefaces has.
+  await page.goto("/editor/?lang=ar");
+  await page.waitForFunction(() => document.documentElement.lang === "ar");
+  await settle(page);
+  const { bytes } = await saved(page, async () => {
+    await page.locator(".others button").first().click();
+    await page.locator(".file-menu button").first().click();
+  });
+  keep("guide-ar.pdf", bytes);
+  expect((await PDFDocument.load(bytes, { updateMetadata: false })).getPageCount()).toBe(22);
+});
+
+/** A stand-in dictionary in which every text of this app is 40 % longer, because many languages need that much. */
+function longer(): Record<string, string> {
+  const sources = readdirSync("src", { recursive: true, encoding: "utf8" }).filter((file) => /\.tsx?$/.test(file) && !file.endsWith(".test.ts"));
+  const texts = sources.flatMap((file) => [...readFileSync(`src/${file}`, "utf8").matchAll(/"((?:[^"\\\n]|\\.){2,})"|>([^<>{}"]{3,})</g)].map(([, quoted, plain]) => (quoted ?? plain ?? "").replace(/\s+/g, " ").trim()));
+  return Object.fromEntries(texts.map((text) => [text, text.replace(/\{\w+\}|\p{L}{4,}/gu, (word) => (word.startsWith("{") ? word : word + "enerlichener".slice(0, Math.ceil(word.length * 0.4))))]));
+}
+
+test("there is room for words that are 40 % longer", async ({ page }) => {
+  test.setTimeout(90_000);
+  const words = longer();
+  expect(words["Clear space"]).toBe("Clearen spaceen");
+  await page.route("**/locales/de.json*", (route) => route.fulfill({ json: words }));
+  for (const [name, address, width, height] of [
+    ["home", "/", 1440, 900],
+    ["home-1024", "/", 1024, 768],
+    ["home-phone", "/", 390, 844],
+    ["editor", "/editor/", 1440, 900],
+    ["editor-1024", "/editor/", 1024, 768],
+    ["editor-phone", "/editor/", 390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`${address}?lang=de`);
+    await page.waitForFunction(() => document.documentElement.lang === "de");
+    await settle(page, 400);
+    expect.soft(await overflow(page), name).toEqual([]);
+    expect.soft(await crowded(page), name).toEqual([]);
+    await shoot(page, `brandos-of-longer-${name}`);
+  }
 });
 
 test("looks right in other sizes and languages", async ({ page }) => {

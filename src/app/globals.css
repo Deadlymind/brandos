@@ -58,8 +58,12 @@
   --brand-edge: var(--brand-edge-dark);
 }
 
-/* Letters that hold hands cannot be pushed together. */
-html:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="bn"]) { --display-tight: 0em !important; }
+/* Letters that hold hands cannot be pushed together, and signs that fill a square only a little. */
+html:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="bn"]) { --display-tight: 0em !important; --high-letters: 62px; }
+html:is([lang="ja"], [lang="ko"], [lang="zh"]) { --display-tight: -0.02em !important; --display-low: 0.12em !important; }
+/* Korean words stay whole, and Japanese headings break between phrases. */
+html[lang="ko"] body { word-break: keep-all; }
+html[lang="ja"] .display { word-break: auto-phrase; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-block: calc(var(--band) + 12px) 24px; }
@@ -80,7 +84,7 @@ main { display: block; outline: none; }
 
 h1, .display {
   font-family: var(--display);
-  font-size: calc(var(--large) * var(--display-scale));
+  font-size: calc(var(--large) * var(--display-scale) * var(--head, 1));
   font-weight: var(--display-weight);
   font-variation-settings: var(--display-axes);
   line-height: calc(1em + var(--display-low));
@@ -119,7 +123,7 @@ h1, .display {
 .drawer[open] { display: flex; flex-direction: column; }
 .drawer .band-button { margin-inline-start: auto; }
 .drawer nav { display: grid; gap: 10px; margin-block: auto; }
-.band .drawer nav a { padding: 0; font-family: var(--display); font-size: calc(3.1rem * var(--display-scale)); font-weight: var(--display-weight); line-height: 1.05; letter-spacing: var(--display-tight); text-decoration: none; }
+.band .drawer nav a { padding: 0; font-family: var(--display); font-size: calc(3.1rem * var(--display-scale) * var(--head, 1)); font-weight: var(--display-weight); line-height: 1.05; letter-spacing: var(--display-tight); text-decoration: none; }
 .drawer nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 4px; }
 
 .small-print { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 40px; padding: 26px var(--gutter) 30px; border-top: 1px solid var(--line); }

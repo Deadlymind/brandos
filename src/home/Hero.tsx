@@ -3,6 +3,7 @@
 // lines of its clear space drawn across the whole page. The words stand on the
 // same line as the mark.
 import type { CSSProperties } from "react";
+import { Headline } from "@/app/Headline";
 import { fitMark, ratioOf } from "@/brand/model";
 import { useBrand } from "@/brand/state";
 import { MarkArt } from "@/manual/parts";
@@ -14,7 +15,7 @@ export function Hero() {
   const size = fitMark(ratioOf(brand.mark), 1, 1, 0.8);
   return (
     <section className="hero">
-      <h1>This page is using your brand.</h1>
+      <Headline>This page is using your brand.</Headline>
       <div className="hero-words">
         <p>Pick a mark, a colour and a typeface, or drop your own logo. This page and the whole guide below change with it.</p>
       </div>

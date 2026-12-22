@@ -93,9 +93,10 @@ export function large(brand: Brand, text: string | readonly string[], { room = 5
   return { fontSize: u(fitType(text, room, most * face.scale, lines, face, tall)), "--line": lineOf(all, face), "--tight": `${tightOf(all, face)}em`, "--low": `${+(face.low ?? 0).toFixed(3)}em` } as CSSProperties;
 }
 
-export function Title({ brand, children, ...room }: { brand: Brand; children: string } & Room) {
+/** The title of a page. In some languages it takes two lines, and still leaves room for what follows. */
+export function Title({ brand, children, tall = 190, ...room }: { brand: Brand; children: string } & Room) {
   return (
-    <h2 className="large" style={large(brand, children, room)}>
+    <h2 className="large" style={large(brand, children, { ...room, tall })}>
       {children}
     </h2>
   );

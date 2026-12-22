@@ -3,6 +3,7 @@
 import { Upload } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useRef } from "react";
+import { Headline } from "@/app/Headline";
 import { logoFiles } from "@/brand/logo";
 import { useBrand } from "@/brand/state";
 import { useTake } from "@/brand/take";
@@ -58,7 +59,9 @@ export function Home() {
       <KitWall />
       <section className="yours" aria-labelledby="yours-title">
         <div>
-          <h2 id="yours-title">Now with your logo.</h2>
+          <Headline as="h2" id="yours-title" room={480}>
+            Now with your logo.
+          </Headline>
           <p>An SVG stays sharp in every size. PNG, JPG, WebP, AVIF, GIF and BMP work too, and a white background is removed. The file stays on this device.</p>
           <div className="yours-buttons">
             <button type="button" className="button" onClick={intake.pick} disabled={busy}>

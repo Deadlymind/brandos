@@ -6,13 +6,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeProvider, useTheme } from "next-themes";
 import { type ReactNode, useEffect, useRef } from "react";
-import { BrandProvider } from "@/brand/state";
+import { BrandProvider, useBrand } from "@/brand/state";
 import { Tab } from "@/brand/Tab";
 import { t } from "@/i18n";
 import { Kit, LoadoutButton } from "@/kit";
 import { setCurrentApp } from "@/kit/save";
 import { useLocale } from "@/use-locale";
 import { AppMark } from "./AppMark";
+import { headSize } from "./Headline";
 import { LanguageMenu } from "./language";
 import { product } from "./product";
 import { SmallPrint } from "./SmallPrint";
@@ -30,13 +31,15 @@ const pages = [
 
 function Header() {
   useLocale();
+  const { brand } = useBrand();
   const { resolvedTheme, setTheme } = useTheme();
   const drawer = useRef<HTMLDialogElement>(null);
   const here = `${usePathname().replace(/\/$/, "")}/`;
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new page closes the menu
   useEffect(() => drawer.current?.close(), [here]);
+  // In the drawer of a phone the names are as large as headings.
   const links = pages.map(({ href, title }) => (
-    <Link key={href} href={href} aria-current={href === here ? "page" : undefined}>
+    <Link key={href} href={href} aria-current={href === here ? "page" : undefined} style={headSize(t(title), brand, 640)}>
       {title}
     </Link>
   ));

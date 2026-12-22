@@ -4,7 +4,7 @@ import { ArrowUpToLine, FolderOpen, Pipette, Send, Trash2, WandSparkles } from "
 import { type CSSProperties, useId, useState } from "react";
 import { derive, hex, inkOn } from "@/brand/colour";
 import { describe } from "@/brand/errors";
-import { type Face, faceOf, faces, uploaded, weights } from "@/brand/faces";
+import { borrows, type Face, faceOf, faces, uploaded, weights } from "@/brand/faces";
 import { coloursOf } from "@/brand/logo";
 import { familyOf, isSolid, limits, makePrimary, palettes, roles, sizes, spaces, withFace, withSample } from "@/brand/model";
 import { samples } from "@/brand/samples";
@@ -147,11 +147,13 @@ export function ColourPart({ files }: { files: Files }) {
 }
 
 export function TypePart({ onOpen }: { onOpen: () => void }) {
-  const { brand, change } = useBrand();
+  const { brand, texts, change } = useBrand();
   const { upload, display, body, weight } = brand;
   const field = useId();
   const all: string[] = [...(upload ? [uploaded] : []), ...faces.map((face) => face.id)];
-  const guest = [display, body].map(faceOf).find((face: Face) => !face.file && face.id !== uploaded);
+  const both: Face[] = [display, body].map(faceOf);
+  const guest = both.find((face) => !face.file && face.id !== uploaded);
+  const borrower = both.find((face) => borrows(face, Object.values(texts).flat().join(" ")));
   return (
     <>
       <fieldset className="group families">
@@ -188,6 +190,7 @@ export function TypePart({ onOpen }: { onOpen: () => void }) {
         </select>
       </div>
       {guest ? <p className="hint">{t("{name} belongs to your device and cannot travel along. In the PDF its words become pictures.", { name: guest.id })}</p> : null}
+      {borrower ? <p className="hint">{t("{name} does not have all letters of your words. Another typeface lends them, and in the PDF these words become pictures.", { name: borrower.id })}</p> : null}
       {upload?.drawn && [display, body].includes(uploaded) ? <p className="hint">{t("This font file cannot go into a PDF, so its words become pictures there. A TTF or OTF file with a single weight usually can.")}</p> : null}
       <div className="stack">
         <button type="button" className="plain" onClick={onOpen}>

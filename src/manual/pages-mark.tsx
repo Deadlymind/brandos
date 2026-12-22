@@ -48,7 +48,9 @@ export function MarkText({ brand, texts, edit }: PageProps) {
   return (
     <Sheet ground="paper" className="mark-text">
       <div className="pad">
-        <Title brand={brand}>{t("The mark")}</Title>
+        <Title brand={brand} tall={140}>
+          {t("The mark")}
+        </Title>
         <div className="cols">
           <Words value={texts.notes} most={limits.notes} label={t("Logo usage")} onChange={edit && ((notes) => edit({ notes }, "notes"))} />
           <p>{isSolid(brand.mark) ? t("The logo is a picture that fills its frame. It keeps its own colours on every ground.") : t("On white it has its own colours. On a colour it is white or black, whichever is easier to read.")}</p>
@@ -100,7 +102,9 @@ export function SpaceText({ brand }: PageProps) {
   return (
     <Sheet ground="paper" className="mark-text">
       <div className="pad">
-        <Title brand={brand}>{t("Clear space")}</Title>
+        <Title brand={brand} tall={140}>
+          {t("Clear space")}
+        </Title>
         <div className="cols">
           <p>{tied(t("The space marked x stays empty on every side: no text, no edge, no picture. It is {part} of the height of the mark.", { part: `${Math.round(brand.space * 100)} %` }))}</p>
           <p>{tied(t("In print the mark is never lower than {size} mm, on screen never lower than {pixels} pixels. Printed at full size, this row is true to scale.", { size: brand.smallest, pixels: onScreen(brand.smallest) }))}</p>
@@ -199,7 +203,7 @@ export function NeverStart(props: PageProps) {
   return (
     <Sheet ground="white" className="quarter">
       <div className="on-main never-title">
-        <Title brand={props.brand} room={240} lines={2} tall={160}>
+        <Title brand={props.brand} room={240} lines={2} tall={130}>
           {t("Never")}
         </Title>
         <p>{t("All of these are drawn from the real logo, so that nobody has to imagine them.")}</p>

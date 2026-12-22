@@ -127,6 +127,7 @@
 .type-plate { display: grid; place-items: center; }
 .type-plate .large { padding: 0; line-height: 0.8 !important; text-box: trim-both cap alphabetic; white-space: nowrap; }
 .alphabet { margin-block-start: calc(12 * var(--u)) !important; overflow-wrap: anywhere; }
+.alphabet > span { display: block; text-wrap: balance; }
 .alphabet-display { font-family: var(--p-display) !important; font-weight: var(--p-weight); font-variation-settings: var(--p-axes); }
 
 /* Voice */

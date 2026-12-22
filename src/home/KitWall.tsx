@@ -3,6 +3,7 @@
 // download itself.
 import { Download } from "lucide-react";
 import type { CSSProperties } from "react";
+import { Headline } from "@/app/Headline";
 import { ArtView, artOf } from "@/bundle/art";
 import { kitCount, kitFolders, type SocialFile } from "@/bundle/list";
 import { useFiles } from "@/bundle/useFiles";
@@ -34,7 +35,9 @@ export function KitWall() {
   return (
     <section className="kit-wall" aria-labelledby="kit-title">
       <div className="kit-head">
-        <h2 id="kit-title">Everything in one ZIP.</h2>
+        <Headline as="h2" id="kit-title">
+          Everything in one ZIP.
+        </Headline>
         <div>
           <p>{plural(kitCount(folders), "{count} file, made in this browser from the mark, the colours and the words above. Here are some of the pictures and the whole list.", "{count} files, made in this browser from the mark, the colours and the words above. Here are some of the pictures and the whole list.")}</p>
           <button type="button" className="button quiet" onClick={() => void kit()} aria-disabled={progress !== null} aria-busy={progress !== null}>

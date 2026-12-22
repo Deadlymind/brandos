@@ -1,5 +1,6 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
+import { Headline } from "../Headline";
 import { pageMetadata } from "../product";
 import "../text.css";
 
@@ -21,7 +22,7 @@ const facts = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity
 export default function Page() {
   return (
     <article className="text-page">
-      <h1>FAQ</h1>
+      <Headline>FAQ</Headline>
       <div className="rows answers">
         {answers.map(([question, answer], index) => (
           <details key={question} open={index === 0}>

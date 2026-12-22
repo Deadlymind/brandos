@@ -93,7 +93,7 @@ function type(display: unknown, body: unknown, weight: unknown, hasFont: boolean
   return { display: family, body: known(body), weight: Math.min(weight as Weight, faceOf(family).heaviest) as Weight };
 }
 
-/** The first version: one to four pages, a logo as PNG, no voice and no clear space. */
+/** The first version kept a logo as PNG and knew nothing of voice and clear space. */
 function fromFirstVersion(file: Record<string, unknown>): Project {
   const upload = font(file.face);
   return {

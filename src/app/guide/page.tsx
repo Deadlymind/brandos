@@ -1,3 +1,4 @@
+import { Headline } from "../Headline";
 import { pageMetadata } from "../product";
 import { Steps } from "./Steps";
 import "../text.css";
@@ -6,7 +7,7 @@ export const metadata = pageMetadata("/guide/", "How it works", "From a logo to 
 export default function Page() {
   return (
     <article className="text-page">
-      <h1>How it works</h1>
+      <Headline>How it works</Headline>
       <Steps />
     </article>
   );

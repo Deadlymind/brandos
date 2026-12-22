@@ -114,7 +114,9 @@ export function PairText({ brand, texts }: PageProps) {
   return (
     <Sheet ground="paper" className="pair-text">
       <div className="pad">
-        <Title brand={brand}>{t("Colour pairs")}</Title>
+        <Title brand={brand} tall={140}>
+          {t("Colour pairs")}
+        </Title>
         <p className="narrow">
           {plural(text, "{count} of {all} pairs can carry text.", "{count} of {all} pairs can carry text.", { all: count })} {t("They reach a contrast of 4.5 to 1. Those with a coloured corner reach 3 to 1, enough for shapes and very large type. The crossed ones are never used together.")}
         </p>

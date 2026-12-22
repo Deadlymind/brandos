@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { currentName, faceOf, faces, fitType, lineOf, lowOf, roughWidth, tightOf, uploaded } from "./faces";
+import { borrows, currentName, faceOf, faces, fitType, lineOf, lowOf, roughWidth, tightOf, uploaded } from "./faces";
 
 test("families of earlier versions keep working", () => {
   expect(currentName("DM Sans Variable")).toBe("DM Sans");
@@ -7,6 +7,16 @@ test("families of earlier versions keep working", () => {
   for (const id of ["DM Sans", "Space Grotesk", "Georgia", "Arial", "Verdana", "Times New Roman", "Courier New"]) expect(faceOf(id).id).toBe(id);
   expect(faceOf("Comic Sans").id).toBe("Schibsted Grotesk");
   expect(faceOf(uploaded).css).toContain("Brand upload");
+});
+
+test("it is known which families have to borrow letters", () => {
+  const lenders = (words: string) => faces.filter((face) => borrows(face, words)).map((face) => face.id);
+  expect(lenders("Żółw & Söhne, façade, 09:00!")).toEqual([]);
+  expect(lenders("Медленная почта")).toEqual(["Schibsted Grotesk", "Bodoni Moda", "DM Sans", "Space Grotesk"]);
+  expect(lenders("Thư chậm")).toEqual(["Schibsted Grotesk", "Bodoni Moda", "DM Sans"]);
+  // The families of the device are not known well enough to say anything about them.
+  expect(lenders("بريد بطيء")).toEqual(faces.filter((face) => face.file).map((face) => face.id));
+  expect(borrows(faceOf(uploaded), "ゆっくり")).toBe(false);
 });
 
 test("the partner of every typeface exists", () => {
@@ -33,6 +43,11 @@ test("the width of a line is known before the browser has drawn it", () => {
     expect(roughWidth(text) / width, text).toBeGreaterThan(0.99);
     expect(roughWidth(text) / width, text).toBeLessThan(1.04);
   }
+  // The two widest letters of Hindi and Bengali, from the measures of their fonts in bold.
+  expect(roughWidth("अआ")).toBeGreaterThan(1.9);
+  expect(roughWidth("অআ")).toBeGreaterThan(2.15);
+  // Cyrillic letters that come from the device may be wide ones.
+  expect(roughWidth("Типографика")).toBeGreaterThan(roughWidth("Типографика", faceOf("Nunito")) * 1.15);
   // Signs above a letter take no room of their own.
   expect(roughWidth("Äpfel")).toBeCloseTo(roughWidth("Apfel"));
   // Every letter of a monospaced family is as wide as the next.
@@ -42,6 +57,7 @@ test("the width of a line is known before the browser has drawn it", () => {
 test("letters that hold hands are not pushed together", () => {
   expect(tightOf("Voice", faces[0])).toBe(-0.045);
   for (const text of ["الصوت", "आवाज़", "কণ্ঠ"]) expect(tightOf(text, faces[0]), text).toBe(0);
+  for (const text of ["品牌", "タイポ", "서체"]) expect(tightOf(text, faces[0]), text).toBe(-0.02);
   // One word of such a script decides for its whole line.
   expect(fitType("Slow الصوت Post", 400, 200, 1)).toBeLessThan(fitType("Slow Sound Post", 400, 200, 1) * 1.05);
 });
@@ -66,6 +82,7 @@ test("lines stand as close as their letters allow", () => {
   expect(lineOf("\u00dcber")).toBe(lineOf("U\u0308ber"));
   expect(lineOf("Tạo cẩm nang")).toBeGreaterThan(1.1);
   expect(lineOf("هادئ دافئ دقيق")).toBe(1.3);
+  for (const text of ["使い方", "사용 방법", "使用方法"]) expect(lineOf(text), text).toBe(1.12);
 });
 
 test("very large type stays inside its height", () => {
