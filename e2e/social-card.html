@@ -4,14 +4,14 @@
   .card .across { inset-inline: 0; height: 1.5px; }
   .card .down { inset-block: 0; width: 1.5px; }
   .card svg { position: absolute; inset-inline-end: 126px; bottom: 103px; width: 310.5px; height: 252px; }
-  .card h2 { position: absolute; inset-inline-start: 56px; top: 48px; width: 850px; max-height: 372px; margin: 0; font-family: var(--f-schibsted), "Loadout Script", sans-serif; font-weight: 700; font-size: 104px; line-height: 0.96; letter-spacing: -0.045em; text-align: start; text-wrap: balance; overflow-wrap: normal; hyphens: manual; }
+  .card h2 { position: absolute; inset-inline-start: 56px; top: 48px; width: 850px; max-height: 372px; margin: 0; /* Letters reach below such a tight line. */ padding-block-end: 0.2em; font-family: var(--f-schibsted), "Loadout Script", sans-serif; font-weight: 700; font-size: 104px; line-height: 0.96; letter-spacing: -0.045em; text-align: start; text-wrap: balance; overflow-wrap: normal; hyphens: manual; }
   .card strong { position: absolute; inset-inline-start: 58px; bottom: 97px; font: 700 34px/1 var(--f-schibsted), sans-serif; letter-spacing: -0.01em; }
   /* Longer sentences and longer words. */
   html:is([lang="fr"], [lang="de"], [lang="es"], [lang="it"], [lang="pt"], [lang="nl"], [lang="pl"], [lang="tr"], [lang="id"], [lang="vi"]) .card h2 { font-size: 88px; }
   html:is([lang="ru"], [lang="uk"]) .card h2 { font-size: 82px; }
   /* Letters with signs above and below need air between the lines. */
-  html:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="bn"]) .card h2 { font-size: 78px; line-height: 1.32; letter-spacing: 0; }
-  html:is([lang="ja"], [lang="zh"], [lang="ko"]) .card h2 { font-size: 88px; line-height: 1.12; letter-spacing: -0.02em; }
+  html:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="bn"]) .card h2 { font-size: 78px; line-height: 1.32; padding-block-end: 0.4em; letter-spacing: 0; }
+  html:is([lang="ja"], [lang="zh"], [lang="ko"]) .card h2 { font-size: 88px; line-height: 1.12; padding-block-end: 0.25em; letter-spacing: -0.02em; }
   html:is([lang="ja"], [lang="zh"]) .card h2 { word-break: auto-phrase; }
   html[lang="ko"] .card h2 { word-break: keep-all; }
 </style>

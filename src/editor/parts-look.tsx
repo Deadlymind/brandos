@@ -6,7 +6,7 @@ import { derive, hex, inkOn } from "@/brand/colour";
 import { describe } from "@/brand/errors";
 import { type Face, faceOf, faces, uploaded, weights } from "@/brand/faces";
 import { coloursOf } from "@/brand/logo";
-import { familyOf, limits, makePrimary, palettes, roles, sizes, spaces, withFace, withSample } from "@/brand/model";
+import { familyOf, isSolid, limits, makePrimary, palettes, roles, sizes, spaces, withFace, withSample } from "@/brand/model";
 import { samples } from "@/brand/samples";
 import { useBrand } from "@/brand/state";
 import type { Files } from "@/bundle/useFiles";
@@ -39,6 +39,7 @@ export function MarkPart({ onOpen, busy }: { onOpen: () => void; busy: boolean }
           {t("The logo already shows the name")}
         </label>
       )}
+      {isSolid(mark) ? <p className="hint">{t("This picture has no transparent background, so there is no black or white version of it. An SVG would have both.")}</p> : null}
       <RangeField label={t("Clear space")} value={Math.round(brand.space * 100)} least={spaces.least * 100} most={spaces.most * 100} step={5} unit="%" onChange={(space) => change({ space: space / 100 }, "space")} />
       <RangeField label={t("Smallest height")} value={brand.smallest} least={sizes.least} most={sizes.most} step={1} unit="mm" onChange={(smallest) => change({ smallest }, "smallest")} />
       <TextField label={t("Logo usage")} value={texts.notes} most={limits.notes} lines={4} onChange={(notes) => change({ notes }, "notes")} />

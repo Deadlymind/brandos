@@ -3,9 +3,10 @@ html:has(.home) { scroll-padding-block-end: 120px; }
 body:has(.home) .small-print { padding-block-end: 128px; }
 body:has(.home) .k-toasts { bottom: 116px; }
 
-/* First screen. The paragraph and the mark stand on one line. The outermost lines
-   mark the clear space, and end where the page has its margin. */
-.hero { position: relative; overflow: hidden; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 7fr) minmax(0, 5fr); gap: 24px var(--gutter); min-height: max(560px, calc(100svh - var(--band) - var(--bar))); padding: clamp(18px, 2.4vw, 36px) var(--gutter) var(--low); background: var(--brand); color: var(--on-brand); }
+/* First screen, down to the edge of the window: the bar lies on top of it. The
+   paragraph and the mark stand on one line. The outermost lines mark the clear
+   space, and end where the page has its margin. */
+.hero { position: relative; overflow: hidden; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 7fr) minmax(0, 5fr); gap: 24px var(--gutter); min-height: max(660px, calc(100svh - var(--band))); padding: clamp(18px, 2.4vw, 36px) var(--gutter) calc(var(--low) + var(--bar)); background: var(--brand); color: var(--on-brand); }
 .hero h1 { position: relative; z-index: 1; }
 .hero-words { position: relative; z-index: 1; grid-row: 2; align-self: end; padding-block-end: 14px; }
 .hero-words p { max-inline-size: 33em; }
@@ -61,25 +62,29 @@ body:has(.home) .k-toasts { bottom: 116px; }
 /* The kit */
 .kit-wall { padding: clamp(40px, 6vw, 96px) var(--gutter); border-block-start: 1px solid var(--line); }
 .kit-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px var(--gutter); align-items: end; }
-.kit-wall h2, .yours h2 { font-family: var(--display); font-size: calc(var(--large) * var(--display-scale)); font-weight: var(--display-weight); font-variation-settings: var(--display-axes); line-height: 0.93; letter-spacing: var(--display-tight); text-wrap: balance; }
+.kit-wall h2, .yours h2 { font-family: var(--display); font-size: calc(var(--large) * var(--display-scale)); font-weight: var(--display-weight); font-variation-settings: var(--display-axes); line-height: 0.93; letter-spacing: var(--display-tight); padding-block-end: var(--display-low); text-wrap: balance; }
 .kit-head p { max-inline-size: 34em; margin-block-end: 20px; }
 .kit-head .button { font-variant-numeric: tabular-nums; }
-.kit-body { display: grid; grid-template-columns: minmax(230px, 1fr) minmax(0, 3.4fr); gap: var(--gutter); margin-block-start: clamp(32px, 4vw, 64px); }
-.kit-list { display: grid; align-content: start; gap: 14px; line-height: 1.36; overflow-wrap: anywhere; }
-.kit-art { --gap: 12px; display: grid; gap: var(--gap); align-content: start; }
-.wall-top { display: grid; grid-template-columns: 3fr 1fr; gap: var(--gap); }
-.round { overflow: hidden; border-radius: 50%; }
-/* The story is as high as the two columns beside it. */
-.wall-low { display: grid; grid-template-columns: 3fr 4fr 5fr; gap: var(--gap); }
-.wall-low > div { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
-/* One banner is as high as the two covers beside it. */
-.wall-last { display: grid; grid-template-columns: 1.02fr 1fr; gap: var(--gap); }
-.wall-last > :last-child { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
-.wall-icons { flex: 1; display: flex; align-items: flex-end; justify-content: space-between; padding-block-start: 10px; max-inline-size: 260px; }
-.wall-icons figure { display: grid; gap: 6px; justify-items: start; }
+/* Every picture has its true proportions. The columns are calculated so that all
+   edges meet: in thousandths of the wall, of which a gap takes nine. */
+.kit-room { container-type: inline-size; margin-block-start: clamp(32px, 4vw, 64px); }
+.kit-art { display: grid; gap: 0.9cqi; grid-template: "story x x x round" "story tube post link link" "face face in in in" "face face icons five five" 1fr / minmax(0, 206.26fr) minmax(0, 291.1fr) minmax(0, 163.74fr) minmax(0, 108.96fr) minmax(0, 193.94fr); }
+.kit-art > [data-art="story"] { grid-area: story; }
+.kit-art > [data-art="x-header"] { grid-area: x; }
+.kit-art > [data-art="youtube-banner"] { grid-area: tube; }
+.kit-art > [data-art="post"] { grid-area: post; }
+.kit-art > [data-art="link-preview"] { grid-area: link; }
+.kit-art > [data-art="facebook-cover"] { grid-area: face; }
+.kit-art > [data-art="linkedin-cover"] { grid-area: in; }
+.round { grid-area: round; overflow: hidden; border-radius: 50%; }
+.wall-icons { grid-area: icons; display: flex; align-items: flex-end; justify-content: space-between; padding-inline-end: 12%; }
+.wall-icons figure { display: grid; gap: 4px; justify-items: start; line-height: 1.2; }
 .true-size { display: block; background: var(--brand); }
-.wall-low pre { flex: 1; padding: 18px 20px; overflow: hidden; background: #141414; color: #ffffff; font: inherit; line-height: 1.5; white-space: pre-wrap; }
-.dark .wall-low pre { background: #ffffff; color: #141414; }
+.wall-colours { grid-area: five; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.kit-list { columns: 4 250px; column-gap: var(--gutter); margin-block-start: clamp(28px, 3vw, 48px); line-height: 1.36; overflow-wrap: anywhere; }
+.kit-list > div + div { margin-block-start: 14px; }
+.kit-list strong { display: block; break-after: avoid; }
+.kit-list li { break-inside: avoid; }
 
 /* The empty plate at the end */
 .yours { --in: clamp(28px, 8vw, 128px); position: relative; padding: calc(var(--in) + 12px) calc(var(--gutter) + var(--in)); border-block-start: 1px solid var(--line); overflow: hidden; }
@@ -112,7 +117,7 @@ body:has(.home) .k-toasts { bottom: 116px; }
   body:has(.home) .small-print { padding-block-end: 142px; }
 }
 @media (max-width: 760px), (max-width: 1023px) and (orientation: portrait) {
-  .hero { grid-template: auto auto minmax(0, 1fr) / 100%; padding-block-end: 0; }
+  .hero { grid-template: auto auto minmax(0, 1fr) / 100%; padding-block-end: calc(var(--bar) + env(safe-area-inset-bottom)); }
   .hero-words { align-self: start; padding: 0; }
   .hero-mark { --side: min(70vw, 43svh); grid-area: 3 / 1; margin-inline-end: min(var(--clear), 16vw); margin-block: calc(min(var(--clear), 22vw) + 26px) calc(min(var(--clear), 22vw) + 14px); }
   /* The mark has the whole width to itself, and the words are above it. */
@@ -130,10 +135,8 @@ body:has(.home) .k-toasts { bottom: 116px; }
   .pick > .own-logo, .pick > .pick-name { position: absolute; inset-inline-start: 12px; top: 52px; width: calc(50% - 16px); margin: 0; }
   .pick > .pick-name { display: grid; align-content: center; height: 44px; line-height: 1.2; overflow-wrap: anywhere; }
   .picker-go { inset-inline-end: 12px; width: calc(50% - 16px); padding: 4px 10px; white-space: normal; }
-  .kit-head, .kit-body { grid-template-columns: 100%; }
-  .kit-art { order: -1; }
-  .wall-low { grid-template-columns: 3fr 4fr; }
-  .wall-low > :last-child { grid-column: 1 / -1; }
+  .kit-head { grid-template-columns: 100%; }
+  .kit-art { gap: 2.4cqi; grid-template: "x x round" "story post post" "story tube tube" "link link link" "face face face" "in in in" "icons five five" / minmax(0, 463.7fr) minmax(0, 244.3fr) minmax(0, 244fr); }
   html:has(.home) { scroll-padding-block-end: 178px; }
   body:has(.home) .k-toasts { bottom: 176px; }
   body:has(.home) .small-print { padding-block-end: 188px; }

@@ -2,7 +2,7 @@
 // Cover, the mark, its clear space, and what never to do with it.
 import type { CSSProperties, ReactNode } from "react";
 import { inkOn } from "@/brand/colour";
-import { fitMark, limits, ratioOf } from "@/brand/model";
+import { fitMark, isSolid, limits, ratioOf } from "@/brand/model";
 import { t } from "@/i18n";
 import { clearSpace, drowning, foreign, millimetre, onScreen, sizeSteps } from "./measures";
 import { largeSize, MarkArt, MarkIn, type PageProps, Sheet, tied, Title, u } from "./parts";
@@ -51,7 +51,7 @@ export function MarkText({ brand, texts, edit }: PageProps) {
         <Title brand={brand}>{t("The mark")}</Title>
         <div className="cols">
           <Words value={texts.notes} most={limits.notes} label={t("Logo usage")} onChange={edit && ((notes) => edit({ notes }, "notes"))} />
-          <p>{t("On white it has its own colours. On a colour it is white or black, whichever is easier to read.")}</p>
+          <p>{isSolid(brand.mark) ? t("The logo is a picture that fills its frame. It keeps its own colours on every ground.") : t("On white it has its own colours. On a colour it is white or black, whichever is easier to read.")}</p>
         </div>
       </div>
       <div className="panels">
@@ -133,10 +133,22 @@ function mistakes(brand: PageProps["brand"]): { id: string; rule: string; ground
   const narrow = 126;
   const fit = fitMark(ratioOf(brand.mark), narrow, narrow, 0.7);
   const near = Math.min(9, brand.space * fit.height * 0.3);
+  // The shadow of a picture that fills its frame is a rectangle, and its other colour lies on it like a foil.
+  const solid = isSolid(brand.mark);
+  const layer = (by: number, colour: string) => ({ position: "absolute", left: u(by), top: u(by), ...(solid ? { width: "100%", height: "100%", background: colour } : {}) }) as const;
+  const shadow = (by: number, tone: string) => (solid ? <i style={layer(by, tone)} /> : <Sample brand={brand} tone={tone} style={layer(by, tone)} />);
+  const recoloured = solid ? (
+    <span style={{ position: "relative", display: "block" }}>
+      <Sample brand={brand} />
+      <i style={layer(0, `color-mix(in srgb, ${foreign(main)} 72%, transparent)`)} />
+    </span>
+  ) : (
+    <Sample brand={brand} tone={foreign(main)} />
+  );
   return [
     { id: "stretch", rule: t("Do not stretch it."), art: <Sample brand={brand} style={{ transform: "scale(1.42, 0.62)" }} /> },
     { id: "turn", rule: t("Do not turn it."), art: <Sample brand={brand} style={{ transform: "rotate(-24deg)" }} /> },
-    { id: "colour", rule: t("Do not give it another colour."), art: <Sample brand={brand} tone={foreign(main)} /> },
+    { id: "colour", rule: t("Do not give it another colour."), art: recoloured },
     { id: "ground", rule: t("Do not put it on a ground it drowns in."), ground: drowning(main), art: <Sample brand={brand} /> },
     {
       id: "crowd",
@@ -157,8 +169,8 @@ function mistakes(brand: PageProps["brand"]): { id: string; rule: string; ground
       rule: t("Do not add effects."),
       art: (
         <span style={{ position: "relative", display: "block" }}>
-          <Sample brand={brand} tone="#b9b9b9" style={{ position: "absolute", left: u(12), top: u(12) }} />
-          <Sample brand={brand} tone="#8f8f8f" style={{ position: "absolute", left: u(6), top: u(6) }} />
+          {shadow(12, "#b9b9b9")}
+          {shadow(6, "#8f8f8f")}
           <Sample brand={brand} style={{ position: "relative" }} />
         </span>
       ),

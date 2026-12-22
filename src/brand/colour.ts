@@ -132,9 +132,10 @@ export function cmyk(colour: string): [number, number, number, number] {
   return [...[r, g, b].map((value) => Math.round(((1 - value - key) / (1 - key)) * 100)), Math.round(key * 100)] as [number, number, number, number];
 }
 
-/* Palettes. The five places are always the same: main, accent, light, ink, support. */
+/** How far two colours are from each other, from 0 to 441. */
+export const apart = (a: string, b: string): number => Math.hypot(...rgb(a).map((value, at) => value - rgb(b)[at]));
 
-const apart = (a: string, b: string): number => Math.hypot(...rgb(a).map((value, at) => value - rgb(b)[at]));
+/* Palettes. The five places are always the same: main, accent, light, ink, support. */
 
 /** Four companions for one colour: a pale neighbour, a paper tone, an ink and a greyed opposite. */
 export function derive(main: string): string[] {

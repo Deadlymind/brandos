@@ -133,6 +133,12 @@ test("a logo becomes a guide, and undo gives the sample back", async ({ page }) 
   await page.locator(".strip").getByRole("button", { name: "Never" }).click();
   await settle(page, 500);
   await shoot(page, "brandos-of-a-picture");
+  // A photograph has no white version, and the guide says so instead of showing one.
+  await give(page, samples.image());
+  await expect(page.locator(".strip")).toContainText("The logo is a picture that fills its frame.");
+  await page.locator(".k-toast").getByRole("button", { name: "Close" }).click();
+  await settle(page, 400);
+  await shoot(page, "brandos-of-a-photograph");
   expect(problems).toEqual([]);
 });
 
@@ -398,6 +404,7 @@ test("every part of the settings is accessible and has something to say", async 
     await page.emulateMedia({ colorScheme: dark ? "dark" : "light", reducedMotion: "reduce" });
     await part(page, name).click();
     await settle(page, 200);
+    await expect(part(page, name)).toBeInViewport({ ratio: 1 });
     expect(await serious(page), name).toEqual([]);
   }
   await shoot(page, "brandos-of-the-work");
@@ -446,6 +453,8 @@ test("a phone does the same job", async ({ browser, baseURL }) => {
   await expect(page.locator(".table")).not.toContainText("Up, mostly.");
   await part(page, "Colour").tap();
   await settle(page, 300);
+  // The part above has closed. The heading is not left behind the pages that stay in view.
+  expect(await part(page, "Colour").evaluate((heading) => heading.getBoundingClientRect().top - (document.querySelector(".table")?.getBoundingClientRect().bottom ?? 0))).toBeGreaterThanOrEqual(0);
   await shoot(page, "brandos-of-a-phone-at-the-colours");
   expect(await overflow(page)).toEqual([]);
   await page.getByRole("button", { name: "Other files" }).tap();
@@ -490,28 +499,6 @@ test("headings keep their words whole and stay on the page, in every typeface", 
     );
   }
   expect(wrong).toEqual([]);
-});
-
-// TEMPORARY: the real widths of the families, to set Face.wide by.
-test("widths", async ({ page }) => {
-  await open(page, "/editor/");
-  await part(page, "Typography").click();
-  await settle(page, 1000);
-  const widths = await page.locator(".contents .family .tile-face span").evaluateAll(async (names) => {
-    const all: Record<string, unknown> = {};
-    for (const name of names as HTMLElement[]) {
-      const [family] = getComputedStyle(name).fontFamily.split(",");
-      await document.fonts.load(`700 100px ${family}`).catch(() => undefined);
-      const context = document.createElement("canvas").getContext("2d") as CanvasRenderingContext2D;
-      context.font = `700 100px ${family}`;
-      const of = (text: string) => context.measureText(text).width / 100;
-      all[name.textContent ?? ""] = Object.fromEntries(["Handgloves in the rain", "abcdefghijklmnopqrstuvwxyz", "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "Typography", "Never", "Clear space", "Колодец", "Äpfel", " ", "0123456789", "Zeichen"].map((text) => [text, of(text)]));
-      const box = context.measureText("gyp");
-      Object.assign(all[name.textContent ?? ""] as object, { family, ascent: box.fontBoundingBoxAscent / 100, descent: box.fontBoundingBoxDescent / 100, below: box.actualBoundingBoxDescent / 100, cap: context.measureText("H").actualBoundingBoxAscent / 100 });
-    }
-    return all;
-  });
-  keep("widths.json", Buffer.from(JSON.stringify(widths, null, 1)));
 });
 
 test("looks right in other sizes and languages", async ({ page }) => {

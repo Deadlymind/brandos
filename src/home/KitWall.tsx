@@ -5,8 +5,8 @@ import { Download } from "lucide-react";
 import type { CSSProperties } from "react";
 import { ArtView, artOf } from "@/bundle/art";
 import { kitCount, kitFolders, type SocialFile } from "@/bundle/list";
-import { tokensCss } from "@/bundle/tokens";
 import { useFiles } from "@/bundle/useFiles";
+import { roles } from "@/brand/model";
 import { useBrand } from "@/brand/state";
 import { plural, t } from "@/i18n";
 import { MarkIn } from "@/manual/parts";
@@ -43,47 +43,39 @@ export function KitWall() {
           </button>
         </div>
       </div>
-      <div className="kit-body">
-        <div className="kit-list" translate="no">
-          {folders.map((folder) => (
-            <div key={folder.name}>
-              {folder.name ? <strong>{folder.name}/</strong> : null}
-              <ul>
-                {folder.files.map((file) => (
-                  <li key={file}>{file}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+      <div className="kit-room">
         <div className="kit-art" role="img" aria-label={t("Avatars, covers, posts and icons in the colours of the brand")}>
-          <div className="wall-top">
-            {art("x-header")}
-            <div className="round">{art("avatar")}</div>
+          {art("story")}
+          {art("x-header")}
+          <div className="round">{art("avatar")}</div>
+          {art("youtube-banner")}
+          {art("post")}
+          {art("link-preview")}
+          {art("facebook-cover")}
+          {art("linkedin-cover")}
+          <div className="wall-icons">
+            <Icon size={16} part={0.72} />
+            <Icon size={32} part={0.62} />
+            <Icon size={48} part={0.56} />
           </div>
-          <div className="wall-low">
-            {art("story")}
-            <div>
-              {art("post")}
-              <div className="wall-icons">
-                <Icon size={16} part={0.72} />
-                <Icon size={32} part={0.62} />
-                <Icon size={48} part={0.56} />
-              </div>
-            </div>
-            <div>
-              {art("link-preview")}
-              <pre translate="no">{tokensCss(brand).split("\n").slice(0, 7).join("\n")}</pre>
-            </div>
-          </div>
-          <div className="wall-last">
-            {art("youtube-banner")}
-            <div>
-              {art("facebook-cover")}
-              {art("linkedin-cover")}
-            </div>
+          <div className="wall-colours">
+            {brand.colours.map((colour, at) => (
+              <i key={roles[at]} style={{ background: colour }} />
+            ))}
           </div>
         </div>
+      </div>
+      <div className="kit-list" translate="no">
+        {folders.map((folder) => (
+          <div key={folder.name}>
+            {folder.name ? <strong>{folder.name}/</strong> : null}
+            <ul>
+              {folder.files.map((file) => (
+                <li key={file}>{file}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
     </section>
   );

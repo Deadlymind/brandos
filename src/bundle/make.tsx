@@ -26,6 +26,9 @@ export type Step = (done: number, total: number, what: string) => void;
 /** Millimetres on every side of a page. */
 const paper = 210;
 
+/** The title of a file. A brand without a name has the second part only. */
+const titled = (texts: Texts, what: string): string => [texts.name, what].filter(Boolean).join(" – ");
+
 const leavesOf = (spread: Spread, brand: Brand, texts: Texts): Leaf[] =>
   spread.pages.map((_, index) => ({ title: t(spread.title), width: 600, pixels: 1200, part: ".page", node: <SpreadView spread={spread} brand={brand} texts={texts} only={index} /> }));
 
@@ -34,7 +37,7 @@ export async function makePdf(brand: Brand, texts: Texts, step: Step = () => und
   const page = (done: number) => step(done, leaves.length, t("Page {number} of {total}", { number: Math.min(done + 1, leaves.length), total: leaves.length }));
   page(0);
   const sheets = await sheetsOf(leaves, page);
-  return writePdf(sheets, { title: `${texts.name} – ${t("Brand guidelines")}`, language: locale(), rightToLeft: rtl(), width: paper, font: await fontsOf(sheets, brand.upload), picture: wordPicture });
+  return writePdf(sheets, { title: titled(texts, t("Brand guidelines")), language: locale(), rightToLeft: rtl(), width: paper, font: await fontsOf(sheets, brand.upload), picture: wordPicture });
 }
 
 const inside = async (pixels: Pixels, tint?: Tint): Promise<string> => {
@@ -53,7 +56,7 @@ const svgOf = async (sheet: Sheet, title: string, brand: Brand): Promise<string>
 export async function makeSpread(brand: Brand, texts: Texts, spread: Spread, format: "png" | "svg"): Promise<Blob> {
   const sheets = await sheetsOf(leavesOf(spread, brand, texts));
   const whole = sideBySide(rtl() ? sheets.reverse() : sheets);
-  if (format === "svg") return new Blob([await svgOf(whole, `${texts.name} – ${t(spread.title)}`, brand)], { type: "image/svg+xml" });
+  if (format === "svg") return new Blob([await svgOf(whole, titled(texts, t(spread.title)), brand)], { type: "image/svg+xml" });
   return toPng(paintSheet(whole, whole.width * 2));
 }
 

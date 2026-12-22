@@ -1,12 +1,16 @@
 // The small text files of the kit: a readme, and what a website needs to show
 // the icons.
 import { faceOf, uploaded } from "@/brand/faces";
-import { type Brand, familyOf, roles, type Texts } from "@/brand/model";
+import { type Brand, familyOf, isSolid, roles, type Texts } from "@/brand/model";
 import { locale, t } from "@/i18n";
 import { bestPairs, onScreen, readableRatio } from "@/manual/measures";
 import { baseOf, fontFilesOf, hasLockup } from "./list";
 
 const line = "-".repeat(60);
+const logos = (brand: Brand, texts: Texts): string => {
+  if (isSolid(brand.mark)) return hasLockup(brand, texts) ? t("The logo alone and with the name.") : t("The logo in several sizes.");
+  return hasLockup(brand, texts) ? t("The mark alone and with the name, in its colours, in black and in white.") : t("The logo in its colours, in black and in white.");
+};
 
 export function readme(brand: Brand, texts: Texts, time = new Date()): string {
   const base = baseOf(texts);
@@ -17,7 +21,7 @@ export function readme(brand: Brand, texts: Texts, time = new Date()): string {
       [
         `${base}-guide.pdf  ${t("The guide, 210 by 210 millimetres.")}`,
         `${base}.brandos.json  ${t("The project. Open it in BrandOS to go on working.")}`,
-        `logo/  ${hasLockup(brand, texts) ? t("The mark alone and with the name, in its colours, in black and in white.") : t("The logo in its colours, in black and in white.")}`,
+        `logo/  ${logos(brand, texts)}`,
         `social/  ${t("Profile picture, covers, a post, a story and the preview for shared links.")}`,
         `favicon/  ${t("Icons for browser tabs and home screens. Copy them to the top folder of the website and the lines of head.html into its head.")}`,
         `colours/  ${t("CSS variables, design tokens, a plain list, and swatches for Adobe programs.")}`,
@@ -50,7 +54,8 @@ export function readme(brand: Brand, texts: Texts, time = new Date()): string {
 export function webManifest(brand: Brand, texts: Texts): string {
   const icon = (file: string, size: number, purpose = "any") => ({ src: `/${file}`, sizes: `${size}x${size}`, type: "image/png", purpose });
   const [main] = brand.colours;
-  return `${JSON.stringify({ name: texts.name, short_name: texts.name.slice(0, 12).trim(), icons: [icon("icon-192.png", 192), icon("icon-512.png", 512), icon("icon-maskable-512.png", 512, "maskable")], theme_color: main, background_color: "#ffffff", display: "browser" }, null, 2)}\n`;
+  const name = texts.name || t("Your brand");
+  return `${JSON.stringify({ name, short_name: name.slice(0, 12).trim(), icons: [icon("icon-192.png", 192), icon("icon-512.png", 512), icon("icon-maskable-512.png", 512, "maskable")], theme_color: main, background_color: "#ffffff", display: "browser" }, null, 2)}\n`;
 }
 
 export const headHtml = (brand: Brand): string =>

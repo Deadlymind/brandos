@@ -43,6 +43,7 @@ test("headings in a font of one's own are as wide as those of the first family",
   }
   // Work from before fonts were measured, and all other families.
   expect(displayFace({ display: "Custom", upload }).wide).toBeGreaterThan(1);
+  expect(displayFace({ display: "Custom", upload: { ...upload, wide: 1, low: 0.12 } }).low).toBe(0.12);
   expect(displayFace({ display: "Bitter", upload: { ...upload, wide: 2 } }).id).toBe("Bitter");
 });
 

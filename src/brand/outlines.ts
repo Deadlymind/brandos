@@ -2,7 +2,7 @@
 // outlines, so that they stay sharp in every size and can change colour.
 import { boundsOf, chain, type Matrix, move, parsePath, scaleOf, type Segment } from "@/files/path";
 import { drawn, matrixOf, outlineOf, stored, tintOf, writeSegments } from "@/files/svg";
-import { luminance, rgb } from "./colour";
+import { apart, luminance } from "./colour";
 import { ToolError } from "./errors";
 import type { Shape } from "./model";
 
@@ -112,8 +112,6 @@ function collect(root: SVGSVGElement): Raw[] | null {
   }
   return found;
 }
-
-const apart = (a: string, b: string): number => Math.hypot(...rgb(a).map((value, at) => value - rgb(b)[at]));
 
 /**
  * The outlines of an SVG, cut to their own size with the longer side 100

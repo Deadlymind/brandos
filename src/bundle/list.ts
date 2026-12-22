@@ -1,7 +1,7 @@
 // Which files a brand kit holds. The page shows this list before the kit is
 // made, and the kit is made from it, so the two cannot disagree.
 import { faceOf } from "@/brand/faces";
-import { type Brand, type Mark, shapesOf, slug, type Texts } from "@/brand/model";
+import { type Brand, isSolid, type Mark, shapesOf, slug, type Texts } from "@/brand/model";
 
 /** Pictures for social networks, in the sizes that they ask for. */
 export const social = [
@@ -35,15 +35,15 @@ export function logoSizesOf(mark: Mark): number[] {
   return own > 2048 ? logoSizes : [...logoSizes.filter((size) => size < own), own];
 }
 
-/** What comes after the name of a logo file. A photograph has no versions in one colour. */
+/** What comes after the name of a logo file. */
 export const tonesOf = (mark: Mark): { ending: string; tone: string }[] => [
   { ending: "", tone: "own" },
-  ...(mark.kind !== "picture" || mark.stencil
-    ? [
+  ...(isSolid(mark)
+    ? []
+    : [
         { ending: "-black", tone: "#141414" },
         { ending: "-white", tone: "#ffffff" },
-      ]
-    : []),
+      ]),
 ];
 
 /** The font files that the brand uses and that may be passed on. */

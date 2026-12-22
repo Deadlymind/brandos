@@ -22,6 +22,7 @@ export function dress({ colours: [main], display, body, weight, upload }: Pick<B
     "--display-weight": String(weight),
     "--display-scale": String(+face.scale.toFixed(3)),
     "--display-tight": `${face.tight}em`,
+    "--display-low": `${+(face.low ?? 0).toFixed(3)}em`,
     "--display-axes": face.axes ?? "normal",
     "--body": faceOf(body).css,
   };
@@ -29,7 +30,7 @@ export function dress({ colours: [main], display, body, weight, upload }: Pick<B
 
 /** The same for the pages of the guide, which use all five colours. */
 export function dressPages(brand: Brand): Record<string, string> {
-  const face = faceOf(brand.display);
+  const face = displayFace(brand);
   const ink = brand.colours[3];
   return {
     ...Object.fromEntries(brand.colours.flatMap((colour, at) => [[`--c${at}`, colour], [`--o${at}`, inkOn(colour)]])),
@@ -38,6 +39,7 @@ export function dressPages(brand: Brand): Record<string, string> {
     "--p-display": face.css,
     "--p-weight": String(brand.weight),
     "--p-tight": `${face.tight}em`,
+    "--p-low": `${+(face.low ?? 0).toFixed(3)}em`,
     "--p-axes": face.axes ?? "normal",
     "--p-body": faceOf(brand.body).css,
   };

@@ -91,7 +91,8 @@ export const largeSize = (brand: Brand, text: string, room = 540, most = 92, lin
 
 export function Title({ brand, children, room, most, lines }: { brand: Brand; children: string; room?: number; most?: number; lines?: number }) {
   return (
-    <h2 className="large" style={{ fontSize: u(largeSize(brand, children, room, most, lines)) }}>
+    // Where there is room for one line only, something is drawn below it.
+    <h2 className="large" style={{ fontSize: u(largeSize(brand, children, room, most, lines)), whiteSpace: lines === 1 ? "nowrap" : undefined }}>
       {children}
     </h2>
   );

@@ -12,7 +12,8 @@ export type Mark =
   | { kind: "shapes"; width: number; height: number; shapes: Shape[]; main?: string }
   /** Pixels: the picture in its colours, and a stencil for one-colour versions unless it is a photograph. */
   | { kind: "picture"; width: number; height: number; image: Blob; stencil: Blob | null; plain: boolean };
-export type Upload = { name: string; file: Blob; /** See Face.wide. Missing in work from before this was measured. */ wide?: number };
+/** `wide` and `low` are measured, see Face. They are missing in work from before that. */
+export type Upload = { name: string; file: Blob; wide?: number; low?: number };
 
 /** The parts of the brand that are words. `null` means nobody has written them yet: the sample's text stands in. */
 export type Words = {
@@ -131,6 +132,9 @@ export function ratioOf(mark: Mark): number {
   return sample.width / sample.height;
 }
 
+/** A picture that fills its frame, like a photograph. There is no black or white version of it. */
+export const isSolid = (mark: Mark): boolean => mark.kind === "picture" && !mark.stencil;
+
 export type Drawing = { width: number; height: number; shapes: readonly Shape[] };
 /** Light details of a logo in several colours. In a version with one colour they take the colour of the ground. */
 export const isCut = (colour: string, shapes: readonly Shape[]): boolean => colour !== "brand" && shapes.length > 1 && luminance(colour) > 0.8;
@@ -168,7 +172,7 @@ export const familyOf = (brand: Pick<Brand, "upload">, id: string): string => (i
 /** The family for very large type, with the measures of the font that the visitor uploaded. */
 export function displayFace({ display, upload }: Pick<Brand, "display" | "upload">): Face {
   const face = faceOf(display);
-  return display === uploaded && upload?.wide ? { ...face, wide: upload.wide, scale: Math.min(1.1, Math.max(0.45, 1.05 / upload.wide)) } : face;
+  return display === uploaded && upload?.wide ? { ...face, wide: upload.wide, low: upload.low, scale: Math.min(1.1, Math.max(0.45, 1.05 / upload.wide)) } : face;
 }
 
 /** Put another colour of the palette in the first place. */

@@ -2,7 +2,7 @@
 // Fonts that visitors bring along.
 import { useEffect } from "react";
 import { ToolError } from "./errors";
-import { faces, roughWidth, uploadFamily } from "./faces";
+import { faces, lowOf, roughWidth, uploadFamily } from "./faces";
 import type { Upload } from "./model";
 
 export const fontFiles = ".ttf,.otf,.woff,.woff2";
@@ -11,15 +11,17 @@ const refusal = "Use a TTF, OTF, WOFF or WOFF2 file up to 4 MB.";
 /** Every weight is asked for by one name, so the browser never thickens a font by itself. */
 const faceFrom = async (file: Blob, family = uploadFamily): Promise<FontFace> => new FontFace(family, await file.arrayBuffer(), { weight: "100 900" });
 
-/** How much room the letters take, compared with those of the first family. Sizes of headings depend on it. */
-function widthOf(face: FontFace): number {
+/** How much room the letters take. Sizes of headings and the space below them depend on it. */
+function measure(face: FontFace): Pick<Upload, "wide" | "low"> {
   const text = "Handgloves in the rain";
-  document.fonts.add(face);
   const context = document.createElement("canvas").getContext("2d");
-  if (context) context.font = `700 100px "${face.family.replaceAll('"', "")}", sans-serif`;
-  const width = context ? context.measureText(text).width / 100 : 0;
+  if (!context) return {};
+  document.fonts.add(face);
+  context.font = `700 100px "${face.family.replaceAll('"', "")}", sans-serif`;
+  const wide = context.measureText(text).width / 100 / roughWidth(text, faces[0], 0);
+  const { fontBoundingBoxAscent, fontBoundingBoxDescent, actualBoundingBoxDescent } = context.measureText("gjpqy");
   document.fonts.delete(face);
-  return Math.min(2.5, Math.max(0.4, width / roughWidth(text, faces[0], 0)));
+  return { wide: Math.min(2.5, Math.max(0.4, wide)), low: lowOf(fontBoundingBoxAscent / 100, fontBoundingBoxDescent / 100, actualBoundingBoxDescent / 100) };
 }
 
 /** Makes sure that the browser can use the font before anything is replaced by it. */
@@ -32,7 +34,7 @@ export async function readUpload(file: File): Promise<Upload> {
   } catch {
     throw new ToolError("This font is damaged. Try the original file or another format.");
   }
-  return { name: file.name.replace(/\.[^.]*$/, "").slice(0, 70), file: new Blob([file], { type: "font/sfnt" }), wide: widthOf(face) };
+  return { name: file.name.replace(/\.[^.]*$/, "").slice(0, 70), file: new Blob([file], { type: "font/sfnt" }), ...measure(face) };
 }
 
 /** Keeps the uploaded font of the brand known to the page. */

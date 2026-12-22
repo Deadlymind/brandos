@@ -184,8 +184,8 @@ body:has(.workspace) .k-toasts { bottom: 112px; }
   .part-body { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 18px 36px; align-items: start; }
   .tile-face { min-height: 50px; }
   .output { position: sticky; bottom: 0; z-index: 6; display: grid; grid-template: "others kit" auto / auto minmax(0, 1fr); padding-block-end: env(safe-area-inset-bottom); background: var(--brand); }
-  .others { grid-template-columns: repeat(2, minmax(82px, 20vw)); border: 0; border-block-start: 1px solid var(--line); background: var(--paper); }
-  .others > button { flex-direction: column; gap: 3px; min-height: 66px; padding: 7px 4px; font-size: 0.875rem; text-align: center; }
+  .others { grid-template-columns: repeat(2, minmax(86px, 20vw)); border: 0; border-block-start: 1px solid var(--line); background: var(--paper); }
+  .others > button { flex-direction: column; gap: 3px; min-height: 66px; padding: 7px 2px; font-size: 0.875rem; text-align: center; }
   .others > button svg { width: 20px; height: 20px; }
   .kit-button { min-height: 66px; padding: 8px 18px; }
   body:has(.workspace) .k-toasts { bottom: 80px; }
@@ -201,6 +201,10 @@ body:has(.workspace) .k-toasts { bottom: 112px; }
   .table { scroll-snap-type: x mandatory; }
   .table-spread, .table-spread[data-pages="1"] { --leaf: min(86cqw, 100cqh - 26px); padding-inline: calc((100cqw - var(--leaf)) / 2); }
   .table .page { scroll-snap-align: center; }
+}
+@media (max-width: 380px) {
+  .others { grid-template-columns: repeat(2, 82px); }
+  .kit-button { padding-inline: 14px; }
 }
 /* A phone on its side is too low for a table that stays. */
 @media (max-width: 900px) and (max-height: 520px) {

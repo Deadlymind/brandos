@@ -13,6 +13,8 @@ export type Face = {
   wide: number;
   /** Letter spacing of very large type, in em. */
   tight: number;
+  /** How much further than the first family it reaches below its line, in em. The next line of text keeps clear of that. */
+  low?: number;
   /** The family for small text that goes with it. */
   partner: string;
   /** Settings for very large type, where the family has a drawing of its own for it. */
@@ -30,21 +32,23 @@ export const uploaded = "Custom";
 
 export const faces: readonly Face[] = [
   { id: "Schibsted Grotesk", css: "var(--f-schibsted), 'Loadout Script', sans-serif", heaviest: 800, scale: 1, wide: 1, tight: -0.045, partner: "Schibsted Grotesk", file: "schibsted-grotesk" },
-  { id: "Bodoni Moda", css: "var(--f-bodoni), 'Loadout Script', serif", heaviest: 800, scale: 1.02, wide: 1, tight: -0.03, partner: "DM Sans", axes: '"opsz" 96', file: "bodoni-moda", textFile: "bodoni-moda-text" },
-  { id: "Bitter", css: "var(--f-bitter), 'Loadout Script', serif", heaviest: 800, scale: 0.94, wide: 1.02, tight: -0.035, partner: "Bitter", file: "bitter" },
-  { id: "Oswald", css: "var(--f-oswald), 'Loadout Script', sans-serif", heaviest: 700, scale: 1.12, wide: 0.78, tight: -0.015, partner: "DM Sans", file: "oswald" },
-  { id: "Nunito", css: "var(--f-nunito), 'Loadout Script', sans-serif", heaviest: 800, scale: 0.98, wide: 1, tight: -0.04, partner: "Nunito", file: "nunito" },
+  { id: "Bodoni Moda", css: "var(--f-bodoni), 'Loadout Script', serif", heaviest: 800, scale: 1.02, wide: 1.02, tight: -0.03, low: 0.07, partner: "DM Sans", axes: '"opsz" 96', file: "bodoni-moda", textFile: "bodoni-moda-text" },
+  { id: "Bitter", css: "var(--f-bitter), 'Loadout Script', serif", heaviest: 800, scale: 0.94, wide: 0.98, tight: -0.035, low: 0.02, partner: "Bitter", file: "bitter" },
+  { id: "Oswald", css: "var(--f-oswald), 'Loadout Script', sans-serif", heaviest: 700, scale: 1.12, wide: 0.84, tight: -0.015, low: 0.09, partner: "DM Sans", file: "oswald" },
+  { id: "Nunito", css: "var(--f-nunito), 'Loadout Script', sans-serif", heaviest: 800, scale: 0.98, wide: 0.98, tight: -0.04, partner: "Nunito", file: "nunito" },
   { id: "JetBrains Mono", css: "var(--f-jetbrains), 'Loadout Script', monospace", heaviest: 800, scale: 0.84, wide: 1, tight: -0.07, partner: "JetBrains Mono", file: "jetbrains-mono" },
-  { id: "DM Sans", css: "var(--f-dm), 'Loadout Script', sans-serif", heaviest: 800, scale: 1, wide: 1.02, tight: -0.045, partner: "DM Sans", file: "dm-sans" },
-  { id: "Space Grotesk", css: "var(--f-space), 'Loadout Script', sans-serif", heaviest: 700, scale: 0.96, wide: 1.04, tight: -0.045, partner: "Space Grotesk", file: "space-grotesk" },
+  { id: "DM Sans", css: "var(--f-dm), 'Loadout Script', sans-serif", heaviest: 800, scale: 1, wide: 1, tight: -0.045, partner: "DM Sans", file: "dm-sans" },
+  { id: "Space Grotesk", css: "var(--f-space), 'Loadout Script', sans-serif", heaviest: 700, scale: 0.96, wide: 1, tight: -0.045, partner: "Space Grotesk", file: "space-grotesk" },
   { id: "Georgia", css: "Georgia, 'Loadout Script', serif", heaviest: 700, scale: 0.92, wide: 1.06, tight: -0.03, partner: "Georgia" },
-  { id: "Arial", css: "Arial, Helvetica, 'Loadout Script', sans-serif", heaviest: 700, scale: 0.95, wide: 0.97, tight: -0.045, partner: "Arial" },
-  { id: "Verdana", css: "Verdana, Geneva, 'Loadout Script', sans-serif", heaviest: 700, scale: 0.8, wide: 1.19, tight: -0.05, partner: "Verdana" },
+  { id: "Arial", css: "Arial, Helvetica, 'Loadout Script', sans-serif", heaviest: 700, scale: 0.95, wide: 0.98, tight: -0.045, partner: "Arial" },
+  { id: "Verdana", css: "Verdana, Geneva, 'Loadout Script', sans-serif", heaviest: 700, scale: 0.8, wide: 1.19, tight: -0.05, low: 0.05, partner: "Verdana" },
   { id: "Times New Roman", css: "'Times New Roman', Times, 'Loadout Script', serif", heaviest: 700, scale: 1.04, wide: 0.9, tight: -0.03, partner: "Times New Roman" },
   { id: "Courier New", css: "'Courier New', Courier, 'Loadout Script', monospace", heaviest: 700, scale: 0.84, wide: 1, tight: -0.06, partner: "Courier New" },
 ];
 /** The six that the picker on the first page shows. */
 export const chosen = faces.slice(0, 6);
+/** The same for a font of the visitor's, from its measures in em: the line, and how deep its letters go. */
+export const lowOf = (ascent: number, descent: number, depth: number): number => Math.min(0.4, Math.max(0, depth - (0.94 - ascent + descent) / 2 - 0.09));
 /** The family name that an uploaded font is registered under. */
 export const uploadFamily = "Brand upload";
 

@@ -1,6 +1,7 @@
 "use client";
 // The two typefaces, and how the brand talks.
 import { Check, X } from "lucide-react";
+import { uploaded } from "@/brand/faces";
 import { type Brand, familyOf, limits } from "@/brand/model";
 import { t } from "@/i18n";
 import { largeSize, type PageProps, Sheet, Title, u } from "./parts";
@@ -29,7 +30,7 @@ export function TypeText({ brand }: PageProps) {
         <div>
           <p>
             <strong>
-              <span translate="no">{familyOf(brand, brand.display)}</span> {brand.weight}
+              <span translate="no">{familyOf(brand, brand.display)}</span> {brand.display === uploaded ? null : brand.weight}
             </strong>
           </p>
           <p>{t("For headlines, set tight.")}</p>
@@ -40,7 +41,7 @@ export function TypeText({ brand }: PageProps) {
         <div>
           <p>
             <strong>
-              <span translate="no">{familyOf(brand, brand.body)}</span> 400, 700
+              <span translate="no">{familyOf(brand, brand.body)}</span> {brand.body === uploaded ? null : "400, 700"}
             </strong>
           </p>
           <p>{t("For everything else, with room between the lines.")}</p>
@@ -72,7 +73,7 @@ export function VoicePlate({ brand, texts, edit }: PageProps) {
           />
         ))}
       </h2>
-      <p>{t("This is how {name} sounds, in a letter, on a sign and on the phone.", { name: texts.name })}</p>
+      <p>{t("This is how {name} sounds, in a letter, on a sign and on the phone.", { name: texts.name || t("Your brand") })}</p>
     </Sheet>
   );
 }

@@ -46,7 +46,7 @@
   font-variation-settings: var(--p-axes);
   text-wrap: balance;
 }
-.sheet .large { padding-block-end: 0.06em; }
+.sheet .large { padding-block-end: calc(0.06em + var(--p-low)); }
 html:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="bn"]) .sheet .large { line-height: 1.3 !important; letter-spacing: 0; }
 
 .on-main { background: var(--c0); color: var(--o0); }
@@ -126,7 +126,7 @@ html:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="bn"]) .sheet .large { line
 
 /* Typography */
 .type-plate { display: grid; place-items: center; }
-.type-plate .large { line-height: 0.8 !important; white-space: nowrap; }
+.type-plate .large { padding: 0; line-height: 0.8 !important; text-box: trim-both cap alphabetic; white-space: nowrap; }
 .alphabet { margin-block-start: calc(12 * var(--u)) !important; overflow-wrap: anywhere; }
 .alphabet-display { font-family: var(--p-display) !important; font-weight: var(--p-weight); font-variation-settings: var(--p-axes); }
 

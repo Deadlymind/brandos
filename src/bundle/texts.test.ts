@@ -43,6 +43,18 @@ test("the readme says what is where and which rules hold", () => {
   expect(text).not.toContain("{");
 });
 
+test("the readme does not promise a white version of a photograph", () => {
+  const photo: Brand = { ...brand, mark: { kind: "picture", width: 300, height: 200, image: new Blob(), stencil: null, plain: false } };
+  expect(readme(photo, texts)).toContain("The logo alone and with the name.");
+  expect(readme({ ...photo, named: true }, texts)).toContain("The logo in several sizes.");
+  expect(readme(photo, texts)).not.toContain("in black and in white");
+});
+
+test("a brand without a name still has a manifest that browsers accept", () => {
+  const manifest = JSON.parse(webManifest(brand, { ...texts, name: "" }));
+  expect(manifest).toMatchObject({ name: "Your brand", short_name: "Your brand" });
+});
+
 test("the readme is honest about fonts that are not in the kit", () => {
   const text = readme({ ...brand, display: "Custom", body: "Georgia", upload: { name: "Own", file: new Blob() } }, texts);
   expect(text).toContain("Own is your own font.");

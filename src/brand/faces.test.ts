@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { currentName, faceOf, faces, fitType, roughWidth, uploaded } from "./faces";
+import { currentName, faceOf, faces, fitType, lowOf, roughWidth, uploaded } from "./faces";
 
 test("families of earlier versions keep working", () => {
   expect(currentName("DM Sans Variable")).toBe("DM Sans");
@@ -37,6 +37,16 @@ test("the width of a line is known before the browser has drawn it", () => {
   expect(roughWidth("Äpfel")).toBeCloseTo(roughWidth("Apfel"));
   // Every letter of a monospaced family is as wide as the next.
   expect(roughWidth("iii", faceOf("JetBrains Mono"))).toBeCloseTo(roughWidth("MMM", faceOf("JetBrains Mono")));
+});
+
+test("letters that reach deep get more room below their line", () => {
+  // Line and depth of three families as Chrome measures them.
+  expect(lowOf(0.98, 0.26, 0.2)).toBeCloseTo(faceOf("Schibsted Grotesk").low ?? 0);
+  expect(lowOf(1.19, 0.29, 0.2)).toBeCloseTo(faceOf("Oswald").low ?? 0);
+  expect(lowOf(1.13, 0.4, 0.26)).toBeCloseTo(faceOf("Bodoni Moda").low ?? 0, 1);
+  // Broken numbers in a font file cannot tear a page apart.
+  expect(lowOf(5, 0, 3)).toBe(0.4);
+  expect(lowOf(0, 4, 0)).toBe(0);
 });
 
 test("scripts without spaces may break after every sign", () => {
