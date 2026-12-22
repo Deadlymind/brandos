@@ -58,6 +58,9 @@
   --brand-edge: var(--brand-edge-dark);
 }
 
+/* Letters that hold hands cannot be pushed together. */
+html:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="bn"]) { --display-tight: 0em !important; }
+
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-block: calc(var(--band) + 12px) 24px; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 400 var(--small) / 1.5 var(--body); -webkit-font-smoothing: antialiased; }

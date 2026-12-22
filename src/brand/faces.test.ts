@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { currentName, faceOf, faces, fitType, lineOf, lowOf, roughWidth, uploaded } from "./faces";
+import { currentName, faceOf, faces, fitType, lineOf, lowOf, roughWidth, tightOf, uploaded } from "./faces";
 
 test("families of earlier versions keep working", () => {
   expect(currentName("DM Sans Variable")).toBe("DM Sans");
@@ -37,6 +37,13 @@ test("the width of a line is known before the browser has drawn it", () => {
   expect(roughWidth("Äpfel")).toBeCloseTo(roughWidth("Apfel"));
   // Every letter of a monospaced family is as wide as the next.
   expect(roughWidth("iii", faceOf("JetBrains Mono"))).toBeCloseTo(roughWidth("MMM", faceOf("JetBrains Mono")));
+});
+
+test("letters that hold hands are not pushed together", () => {
+  expect(tightOf("Voice", faces[0])).toBe(-0.045);
+  for (const text of ["الصوت", "आवाज़", "কণ্ঠ"]) expect(tightOf(text, faces[0]), text).toBe(0);
+  // One word of such a script decides for its whole line.
+  expect(fitType("Slow الصوت Post", 400, 200, 1)).toBeLessThan(fitType("Slow Sound Post", 400, 200, 1) * 1.05);
 });
 
 test("letters that reach deep get more room below their line", () => {

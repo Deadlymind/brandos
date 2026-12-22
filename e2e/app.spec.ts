@@ -19,6 +19,8 @@ const open = async (page: Page, address: string) => {
 };
 const give = (page: Page, file: { name: string; mimeType: string; buffer: Buffer }) => page.locator('input[type="file"]').setInputFiles(file);
 const part = (page: Page, name: string) => page.locator(".contents h2").getByRole("button", { name });
+/** What the tab of the browser shows: start of its icon, and the colour for the bar around the page. */
+const tab = (page: Page) => page.evaluate(() => [document.querySelector('link[rel="icon"]')?.getAttribute("href")?.slice(0, 18), document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.content]);
 const brandColour = (page: Page) => page.locator("header").evaluate((band) => getComputedStyle(band).backgroundColor);
 
 async function saved(page: Page, click: () => Promise<void>): Promise<{ name: string; bytes: Buffer }> {
@@ -69,9 +71,11 @@ test("the first page puts on the visitor's brand and hands it to the editor", as
   expect(await page.locator("h1").evaluate((title) => getComputedStyle(title).fontFamily)).toMatch(/bodoni/i);
   await settle(page, 500);
   await shoot(page, "brandos-of-another-brand");
+  await expect.poll(() => tab(page)).toEqual(["data:image/svg+xml", "#0b57d0"]);
   await page.getByRole("link", { name: "Open editor" }).first().click();
   await expect(page.locator("h1")).toHaveText("Night Shift brand guide");
   expect(await brandColour(page)).toBe("rgb(11, 87, 208)");
+  await expect.poll(() => tab(page)).toEqual(["data:image/svg+xml", "#0b57d0"]);
   // Tomorrow it is still there, and it is there before anything else is drawn.
   await page.waitForTimeout(700);
   await page.goto("/", { waitUntil: "commit" });
@@ -217,6 +221,7 @@ test("everything can be changed on the page and in the column, and taken back", 
   await shoot(page, "brandos-of-the-name");
   await page.getByRole("button", { name: "Restore sample" }).click();
   await expect(page.locator("h1")).toHaveText("Slow Post brand guide");
+  await expect.poll(() => tab(page)).toEqual(["/icon.svg", "#d8101f"]);
   await page.keyboard.press("ControlOrMeta+z");
   await expect(page.locator("h1")).toHaveText("A name of thirty-six letters, no mor brand guide");
   expect(problems).toEqual([]);
@@ -345,7 +350,7 @@ test("work from the first version of BrandOS is still there", async ({ page }) =
   });
   await open(page, "/editor/");
   await expect(page.locator("h1")).toHaveText("Fern & Sons brand guide");
-  expect(await brandColour(page)).toBe("rgb(24, 63, 56)");
+  await expect.poll(() => brandColour(page)).toBe("rgb(24, 63, 56)");
 });
 
 test("files that cannot be used are refused in plain words, and nothing is lost", async ({ page }) => {

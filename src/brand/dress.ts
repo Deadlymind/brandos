@@ -38,8 +38,6 @@ export function dressPages(brand: Brand): Record<string, string> {
     "--line-on-white": readable(brand.colours[0], "#ffffff", 3),
     "--p-display": face.css,
     "--p-weight": String(brand.weight),
-    "--p-tight": `${face.tight}em`,
-    "--p-low": `${+(face.low ?? 0).toFixed(3)}em`,
     "--p-axes": face.axes ?? "normal",
     "--p-body": faceOf(brand.body).css,
   };

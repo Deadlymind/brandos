@@ -1,5 +1,6 @@
 // The typefaces a brand can choose from. The first group is part of this site
 // and goes into the PDF and the kit; the second is what most devices have.
+import { joined } from "@/files/sheet";
 
 export type Face = {
   id: string;
@@ -73,8 +74,11 @@ function advance(letter: string, face: Face): number {
 /** Room below the last line of very large type, in em. The same number stands in manual.css. */
 const belowLast = 0.06;
 
+/** Letter spacing of very large type, in em. Letters that hold hands, as in Arabic, cannot be pushed together. */
+export const tightOf = (text: string, face: Face): number => (joined.test(text) ? 0 : face.tight);
+
 /** Rough width of a line of bold letters in em. Good enough to choose a size before the browser has drawn anything. */
-export function roughWidth(text: string, face: Face = faces[0], spacing = face.tight): number {
+export function roughWidth(text: string, face: Face = faces[0], spacing = tightOf(text, face)): number {
   // Accents stand above their letter and take no room of their own.
   const letters = [...text.normalize("NFD").replace(/\p{Mn}/gu, "").normalize("NFC")];
   return letters.reduce((width, letter) => width + advance(letter, face) + spacing, 0);
@@ -87,7 +91,7 @@ export function roughWidth(text: string, face: Face = faces[0], spacing = face.t
 export function lineOf(text: string, face: Face = faces[0]): number {
   const letters = text.normalize("NFD");
   if (/[\u0600-\u06ff\u0900-\u09ff]/.test(letters)) return 1.3;
-  const below = /[gjpqyQ,;ţşçруфцщдЦЩД\u0323\u0327]/.test(letters) ? 0.2 + (face.low ?? 0) : 0;
+  const below = /[gjpqyQ,;руфцщдЦЩД]|\u0323|\u0327|\u0328/.test(letters) ? 0.2 + (face.low ?? 0) : 0;
   // Capitals with an accent, and letters with two of them, are the tallest.
   const above = /\p{Lu}\p{Mn}|\p{Mn}{2}/u.test(letters) ? 0.96 : 0.78;
   return +Math.max(0.94, below + above + 0.02).toFixed(3);
@@ -100,9 +104,10 @@ export function lineOf(text: string, face: Face = faces[0]): number {
  */
 export function fitType(text: string | readonly string[], room: number, most: number, lines: number, face: Face = faces[0], tall = Number.POSITIVE_INFINITY): number {
   const parts = [text].flat();
+  const spacing = tightOf(parts.join(), face);
   // Scripts without spaces may break anywhere.
-  const words = parts.map((part) => (/[\u3040-\u30ff\u4e00-\u9fff]/u.test(part) ? [...part] : part.split(/\s+/).filter(Boolean)).map((word) => roughWidth(word, face)));
-  const space = roughWidth(" ", face);
+  const words = parts.map((part) => (/[\u3040-\u30ff\u4e00-\u9fff]/u.test(part) ? [...part] : part.split(/\s+/).filter(Boolean)).map((word) => roughWidth(word, face, spacing)));
+  const space = roughWidth(" ", face, spacing);
   const high = lineOf(parts.join(" "), face);
   let size = most;
   for (let step = 0; step < 160; step += 1) {

@@ -3,9 +3,10 @@
 // the width of a page, so a page looks the same as a thumbnail, on a screen
 // and on paper.
 import type { CSSProperties, ReactNode } from "react";
-import { fitType, lineOf, roughWidth } from "@/brand/faces";
+import { fitType, lineOf, roughWidth, tightOf } from "@/brand/faces";
 import { type Brand, displayFace, fitMark, isCut, type Mark, ratioOf, shapesOf, type Texts } from "@/brand/model";
 import { addressOfBlob } from "@/files/pictures";
+import { joined } from "@/files/sheet";
 
 /** Changes to the brand that are made on the page itself. Missing on pages that are only shown. */
 export type Edit = (change: Partial<Brand>, label: string) => void;
@@ -65,12 +66,12 @@ export function Lockup({ brand, texts, height, width, tone, ground, ink }: { bra
   }
   const size = fitMark(ratio, width * 0.45, height, 1);
   const gap = height * 0.32;
-  const face = displayFace(brand);
-  const type = Math.min(height * 0.72, (width - size.width - gap) / roughWidth(texts.name, face, -0.02));
+  const spacing = joined.test(texts.name) ? 0 : -0.02;
+  const type = Math.min(height * 0.72, (width - size.width - gap) / roughWidth(texts.name, displayFace(brand), spacing));
   return (
     <span className="lockup" style={{ gap: u(gap) }}>
       <MarkArt mark={brand.mark} tone={tone} ground={ground} style={{ flex: "none", width: u(size.width), height: u(size.height) }} />
-      <span className="lockup-name" translate="no" style={{ fontSize: u(type), color: ink ?? (tone === "own" ? undefined : tone) }}>
+      <span className="lockup-name" translate="no" style={{ fontSize: u(type), letterSpacing: `${spacing}em`, color: ink ?? (tone === "own" ? undefined : tone) }}>
         {texts.name}
       </span>
     </span>
@@ -88,7 +89,8 @@ type Room = { room?: number; most?: number; lines?: number; tall?: number };
 /** Very large type, as large as the room allows. Every entry of a list stands on a line of its own. */
 export function large(brand: Brand, text: string | readonly string[], { room = 540, most = 92, lines = 3, tall }: Room = {}): CSSProperties {
   const face = displayFace(brand);
-  return { fontSize: u(fitType(text, room, most * face.scale, lines, face, tall)), "--line": lineOf([text].flat().join(" "), face) } as CSSProperties;
+  const all = [text].flat().join(" ");
+  return { fontSize: u(fitType(text, room, most * face.scale, lines, face, tall)), "--line": lineOf(all, face), "--tight": `${tightOf(all, face)}em`, "--low": `${+(face.low ?? 0).toFixed(3)}em` } as CSSProperties;
 }
 
 export function Title({ brand, children, ...room }: { brand: Brand; children: string } & Room) {

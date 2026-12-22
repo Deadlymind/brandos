@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { ThemeProvider, useTheme } from "next-themes";
 import { type ReactNode, useEffect, useRef } from "react";
 import { BrandProvider } from "@/brand/state";
+import { Tab } from "@/brand/Tab";
 import { t } from "@/i18n";
 import { Kit, LoadoutButton } from "@/kit";
 import { setCurrentApp } from "@/kit/save";
@@ -79,6 +80,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider attribute="class" defaultTheme="system" disableTransitionOnChange>
       <BrandProvider>
+        <Tab />
         <a href="#content" className="skip">
           Skip to content
         </a>

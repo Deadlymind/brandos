@@ -8,7 +8,7 @@ You bring a logo. BrandOS reads its colours, lays out 22 pages in the manner of 
 
 ## What it does
 
-- **The page wears your brand.** Pick a mark, a colour and a typeface, or drop your own logo. The header, the buttons, the headings and every plate below change at once, and stay readable whatever colour you choose.
+- **The page wears your brand.** Pick a mark, a colour and a typeface, or drop your own logo. The header, the buttons, the headings, the icon in the browser's tab and every plate below change at once, and stay readable whatever colour you choose.
 - **The guide is the workspace.** Spreads lie open on a table, the settings are the contents page beside them, and all pages lie below on a contact strip. Names, sentences and rules can be written on the page itself.
 - **Clear space and misuse, drawn from the real logo.** Seven wrong examples: stretched, turned, recoloured, drowned, crowded, with effects and cut off.
 - **Colour pairs.** Every colour on every other one with its contrast ratio, and which pairs may carry text.
