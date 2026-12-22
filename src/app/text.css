@@ -3,8 +3,9 @@
 .text-page h1 { padding-block-end: clamp(36px, 7vw, 112px); font-size: min(calc(var(--large) * var(--display-scale)), calc((100vw - 2 * var(--gutter)) / var(--longest, 1))); }
 .rows > * { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 10px var(--gutter); padding-block: 22px 30px; border-top: 1px solid var(--line); }
 .rows h2 { font-weight: 700; }
-.rows p { max-inline-size: 38em; }
-.rows p + p, .rows p + button { margin-block-start: 14px; }
+/* Only the words of the page itself, not those on the pages of the guide that are shown beside them. */
+.rows > * > p, .rows > * > div > p { max-inline-size: 38em; }
+.rows > * > div > p + :is(p, button) { margin-block-start: 14px; }
 .text-buttons { display: flex; flex-wrap: wrap; gap: 12px; padding-block-start: 30px; border-top: 1px solid var(--line); }
 
 .steps > * { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: start; padding-block: 0; }

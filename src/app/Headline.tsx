@@ -2,7 +2,7 @@
 // The very large headings of the site. Where a language or a typeface needs
 // more room than there is, the heading gets smaller before a word is broken.
 import type { CSSProperties } from "react";
-import { fitType, lineOf, roughWidth } from "@/brand/faces";
+import { fitType, hang, lineOf, roughWidth } from "@/brand/faces";
 import { type Brand, displayFace } from "@/brand/model";
 import { useBrand } from "@/brand/state";
 import { t } from "@/i18n";
@@ -24,9 +24,10 @@ export function Headline({ as: Tag = "h1", id, room = 580, children }: { as?: "h
   const { brand } = useBrand();
   const text = t(children);
   // Pages to read give the heading their whole width, and only its longest word counts.
-  const longest = Math.max(...text.split(/\s+/).map((word) => roughWidth(word, displayFace(brand))));
+  const face = displayFace(brand);
+  const longest = Math.max(...text.split(/\s+/).map((word) => roughWidth(word, face)));
   return (
-    <Tag id={id} className="display" style={{ ...headSize(text, brand, room), "--longest": (longest * 1.02).toFixed(3) } as CSSProperties}>
+    <Tag id={id} className="display" style={{ ...headSize(text, brand, room), "--longest": (longest * 1.02).toFixed(3), "--hang": `${-hang(text, face)}em` } as CSSProperties}>
       {text}
     </Tag>
   );

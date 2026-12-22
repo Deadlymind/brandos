@@ -3,7 +3,7 @@
 // the width of a page, so a page looks the same as a thumbnail, on a screen
 // and on paper.
 import type { CSSProperties, ReactNode } from "react";
-import { fitType, lineOf, roughWidth, tightOf } from "@/brand/faces";
+import { fitType, hang, lineOf, roughWidth, tightOf } from "@/brand/faces";
 import { type Brand, displayFace, fitMark, isCut, type Mark, ratioOf, shapesOf, type Texts } from "@/brand/model";
 import { addressOfBlob } from "@/files/pictures";
 import { joined } from "@/files/sheet";
@@ -86,11 +86,13 @@ export function Sheet({ ground, className = "", children }: { ground: Ground; cl
 
 /** How much room there is for very large type, in units, and the size it would like. */
 type Room = { room?: number; most?: number; lines?: number; tall?: number };
-/** Very large type, as large as the room allows. Every entry of a list stands on a line of its own. */
+/** Moves very large type to the line on which the small text begins. */
+export const hung = (brand: Brand, text: string): CSSProperties => ({ "--hang": `${-hang(text, displayFace(brand))}em` }) as CSSProperties;
+/** Very large type, as large as the room allows. Every entry of a list stands on a line of its own, and is moved on its own. */
 export function large(brand: Brand, text: string | readonly string[], { room = 540, most = 92, lines = 3, tall }: Room = {}): CSSProperties {
   const face = displayFace(brand);
   const all = [text].flat().join(" ");
-  return { fontSize: u(fitType(text, room, most * face.scale, lines, face, tall)), "--line": lineOf(all, face), "--tight": `${tightOf(all, face)}em`, "--low": `${+(face.low ?? 0).toFixed(3)}em` } as CSSProperties;
+  return { fontSize: u(fitType(text, room, most * face.scale, lines, face, tall)), "--line": lineOf(all, face), "--tight": `${tightOf(all, face)}em`, "--low": `${+(face.low ?? 0).toFixed(3)}em`, ...(typeof text === "string" ? hung(brand, text) : {}) } as CSSProperties;
 }
 
 /** The title of a page. In some languages it takes two lines, and still leaves room for what follows. */

@@ -97,6 +97,7 @@ h1, .display {
   font-variation-settings: var(--display-axes);
   line-height: max(1em + var(--display-low), var(--line-of, 1) * 1em);
   letter-spacing: var(--display-tight);
+  margin-inline-start: var(--hang, 0);
   padding-block-end: var(--display-low);
   text-wrap: balance;
 }
@@ -116,7 +117,7 @@ h1, .display {
 
 /* The band on top of every page */
 .band { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 28px; height: var(--band); padding-inline: var(--gutter); background: var(--brand); color: var(--on-brand); }
-.band-name { display: inline-flex; align-items: center; gap: 11px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.band-name { display: inline-flex; align-items: center; gap: 11px; min-height: 44px; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .band-pages { display: flex; gap: 4px; margin-inline-start: auto; }
 .band .band-pages a { padding: 10px 12px; font-size: inherit; text-decoration: none; line-height: 1.2; }
 .band-pages a:hover, .band-pages a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
@@ -161,7 +162,7 @@ h1, .display {
 @media (max-width: 1023px) {
   .small-print { align-items: center; }
   .small-print nav { gap: 0 26px; }
-  .small-print a { padding-block: 10px; }
+  .small-print a { padding: 10px 6px; margin-inline: -6px; }
 }
 @media (max-width: 420px) {
   .band-name { gap: 8px; }

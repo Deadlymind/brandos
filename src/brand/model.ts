@@ -12,8 +12,8 @@ export type Mark =
   | { kind: "shapes"; width: number; height: number; shapes: Shape[]; main?: string }
   /** Pixels: the picture in its colours, and a stencil for one-colour versions unless it is a photograph. */
   | { kind: "picture"; width: number; height: number; image: Blob; stencil: Blob | null; plain: boolean };
-/** `wide` and `low` are measured, see Face. They are missing in work from before that. `drawn`: a PDF cannot hold this file, so its words become pictures there. */
-export type Upload = { name: string; file: Blob; wide?: number; low?: number; drawn?: boolean };
+/** `wide`, `low` and `edge` are measured, see Face. They are missing in work from before that. `drawn`: a PDF cannot hold this file, so its words become pictures there. */
+export type Upload = { name: string; file: Blob; wide?: number; low?: number; edge?: Face["edge"]; drawn?: boolean };
 
 /** The parts of the brand that are words. `null` means nobody has written them yet: the sample's text stands in. */
 export type Words = {
@@ -172,7 +172,7 @@ export const familyOf = (brand: Pick<Brand, "upload">, id: string): string => (i
 /** The family for very large type, with the measures of the font that the visitor uploaded. */
 export function displayFace({ display, upload }: Pick<Brand, "display" | "upload">): Face {
   const face = faceOf(display);
-  return display === uploaded && upload?.wide ? { ...face, wide: upload.wide, low: upload.low, scale: Math.min(1.1, Math.max(0.45, 1.05 / upload.wide)) } : face;
+  return display === uploaded && upload?.wide ? { ...face, wide: upload.wide, low: upload.low, edge: upload.edge, scale: Math.min(1.1, Math.max(0.45, 1.05 / upload.wide)) } : face;
 }
 
 /** Put another colour of the palette in the first place. */

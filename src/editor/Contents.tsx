@@ -4,7 +4,7 @@
 // the pages and holds its settings.
 import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
 import { SmallPrint } from "@/app/SmallPrint";
-import { roughWidth } from "@/brand/faces";
+import { hang, roughWidth } from "@/brand/faces";
 import { displayFace } from "@/brand/model";
 import { useBrand } from "@/brand/state";
 import { t } from "@/i18n";
@@ -38,7 +38,7 @@ export function Contents({ open, onOpen, children }: { open: Section | null; onO
         const active = index === at;
         return (
           <div key={id} className="part" data-open={active} data-place={at < 0 || active ? undefined : index < at ? "above" : "below"} style={{ "--row": index < at ? index : sections.length - 1 - index } as CSSProperties}>
-            <h2 style={{ "--fit": (1 / roughWidth(name, face)).toFixed(4) } as CSSProperties}>
+            <h2 style={{ "--fit": (1 / roughWidth(name, face)).toFixed(4), "--hang": `${-hang(name, face)}em` } as CSSProperties}>
               <button type="button" aria-expanded={active} aria-controls={`part-${id}`} onClick={() => {
                   pressed.current = true;
                   onOpen(active ? null : id);

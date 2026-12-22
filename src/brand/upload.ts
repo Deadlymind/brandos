@@ -11,8 +11,8 @@ const refusal = "Use a TTF, OTF, WOFF or WOFF2 file up to 4 MB.";
 /** Every weight is asked for by one name, so the browser never thickens a font by itself. */
 const faceFrom = async (file: Blob, family = uploadFamily): Promise<FontFace> => new FontFace(family, await file.arrayBuffer(), { weight: "100 900" });
 
-/** How much room the letters take. Sizes of headings and the space below them depend on it. */
-function measure(face: FontFace): Pick<Upload, "wide" | "low"> {
+/** How much room the letters take, and how much they leave free. Headings get their size and their place from it. */
+function measure(face: FontFace): Pick<Upload, "wide" | "low" | "edge"> {
   const text = "Handgloves in the rain";
   const context = document.createElement("canvas").getContext("2d");
   if (!context) return {};
@@ -20,8 +20,12 @@ function measure(face: FontFace): Pick<Upload, "wide" | "low"> {
   context.font = `700 100px "${face.family.replaceAll('"', "")}", sans-serif`;
   const wide = context.measureText(text).width / 100 / roughWidth(text, faces[0], 0);
   const { fontBoundingBoxAscent, fontBoundingBoxDescent, actualBoundingBoxDescent } = context.measureText("gjpqy");
+  // Otherwise a page that is read from the right would measure from the other side.
+  context.textAlign = "left";
+  const free = (letter: string) => Math.min(0.2, Math.max(-0.1, -context.measureText(letter).actualBoundingBoxLeft / 100));
+  const edge = [free("H"), free("O"), free("T")] as const;
   document.fonts.delete(face);
-  return { wide: Math.min(2.5, Math.max(0.4, wide)), low: lowOf(fontBoundingBoxAscent / 100, fontBoundingBoxDescent / 100, actualBoundingBoxDescent / 100) };
+  return { wide: Math.min(2.5, Math.max(0.4, wide)), low: lowOf(fontBoundingBoxAscent / 100, fontBoundingBoxDescent / 100, actualBoundingBoxDescent / 100), edge };
 }
 
 /** Makes sure that the browser can use the font before anything is replaced by it. */

@@ -52,7 +52,7 @@
   font-variation-settings: var(--p-axes);
   text-wrap: balance;
 }
-.sheet .large { padding-block-end: calc(0.06em + var(--low)); }
+.sheet .large { margin-inline-start: var(--hang, 0); padding-block-end: calc(0.06em + var(--low)); }
 
 .on-main { background: var(--c0); color: var(--o0); }
 .on-accent { background: var(--c1); color: var(--o1); }
@@ -131,13 +131,13 @@
 
 /* Typography */
 .type-plate { display: grid; place-items: center; }
-.type-plate .large { padding: 0; line-height: 0.8 !important; text-box: trim-both cap alphabetic; white-space: nowrap; }
+.type-plate .large { margin: 0; padding: 0; line-height: 0.8 !important; text-box: trim-both cap alphabetic; white-space: nowrap; }
 .alphabet { margin-block-start: calc(12 * var(--u)) !important; }
 .alphabet > span { display: block; text-wrap: balance; }
 .sheet .alphabet-display { font-family: var(--p-display) !important; font-weight: var(--p-weight); font-variation-settings: var(--p-axes); }
 
 /* Voice */
-.on-ink .large .words, .on-ink .large span { display: block; }
+.on-ink .large > * { display: block; margin-inline-start: var(--hang, 0); }
 .voice-text { display: flex; flex-direction: column; }
 .voice-row { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: calc(24 * var(--u)); padding-block: calc(14 * var(--u)); border-top: max(1px, calc(0.8 * var(--u))) solid var(--p-line); }
 .voice-head { flex: none; border-top: 0; padding-top: 0; }

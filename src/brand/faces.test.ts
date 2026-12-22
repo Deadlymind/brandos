@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { borrows, currentName, faceOf, faces, fitType, lineOf, lowOf, roughWidth, tightOf, uploaded } from "./faces";
+import { setDictionary } from "@/i18n";
+import { borrows, currentName, faceOf, faces, fitType, hang, lineOf, lowOf, roughWidth, tightOf, uploaded } from "./faces";
 
 test("families of earlier versions keep working", () => {
   expect(currentName("DM Sans Variable")).toBe("DM Sans");
@@ -63,6 +64,26 @@ test("letters that hold hands are not pushed together", () => {
   for (const text of ["品牌", "タイポ", "서체"]) expect(tightOf(text, faces[0]), text).toBe(-0.02);
   // One word of such a script decides for its whole line.
   expect(fitType("Slow الصوت Post", 400, 200, 1)).toBeLessThan(fitType("Slow Sound Post", 400, 200, 1) * 1.05);
+});
+
+test("very large type begins on the line of the small text", () => {
+  const by = (text: string, id = "Schibsted Grotesk") => hang(text, faceOf(id));
+  const [upright, curved, other] = faceOf("Schibsted Grotesk").edge ?? [];
+  for (const text of ["Never", "How it works", "Il marchio", "незабудка"]) expect(by(text), text).toBe(upright);
+  for (const text of ["Clear space", "Slow Post", "Особый знак"]) expect(by(text), text).toBe(curved);
+  for (const text of ["The mark", "Voice", "Жук"]) expect(by(text), text).toBe(other);
+  // Accents and spaces change nothing, in one piece or in two.
+  for (const text of ["Écran", "E\u0301cran", " Ecran"]) expect(by(text), text).toBe(upright);
+  // Every family has its own measures.
+  for (const face of faces) expect(face.edge?.length, face.id).toBe(3);
+  expect(by("Never", "Verdana")).toBeGreaterThan(by("Never", "Bodoni Moda") * 3);
+  // Letters that nobody has measured stay where they are, and so do fonts from before they were measured.
+  for (const text of ["", "9:00", "الصوت", "品牌", "आवाज़", "🐌"]) expect(by(text), text).toBe(0);
+  expect(by("Never", uploaded)).toBe(0);
+  // On pages that are read from the right this is where the line ends.
+  setDictionary("ar", {});
+  expect(by("Never")).toBe(0);
+  setDictionary("en", {});
 });
 
 test("letters that reach deep get more room below their line", () => {

@@ -1,6 +1,7 @@
 // The typefaces a brand can choose from. The first group is part of this site
 // and goes into the PDF and the kit; the second is what most devices have.
 import { coloured, joined } from "@/files/sheet";
+import { rtl } from "@/i18n";
 
 export type Face = {
   id: string;
@@ -16,6 +17,8 @@ export type Face = {
   tight: number;
   /** How much further than the first family it reaches below its line, in em. The next line of text keeps clear of that. */
   low?: number;
+  /** The free space in front of its bold letters, in em: of those that begin with an upright stroke, with a curve, and of all others. */
+  edge?: readonly [number, number, number];
   /** The family for small text that goes with it. */
   partner: string;
   /** Settings for very large type, where the family has a drawing of its own for it. */
@@ -34,19 +37,19 @@ export type Weight = (typeof weights)[number];
 export const uploaded = "Custom";
 
 export const faces: readonly Face[] = [
-  { id: "Schibsted Grotesk", css: "var(--f-schibsted), 'Loadout Script', sans-serif", heaviest: 800, scale: 1, wide: 1, tight: -0.045, partner: "Schibsted Grotesk", file: "schibsted-grotesk" },
-  { id: "Bodoni Moda", css: "var(--f-bodoni), 'Loadout Script', serif", heaviest: 800, scale: 1.02, wide: 1.02, tight: -0.03, low: 0.07, partner: "DM Sans", axes: '"opsz" 96', file: "bodoni-moda", textFile: "bodoni-moda-text" },
-  { id: "Bitter", css: "var(--f-bitter), 'Loadout Script', serif", heaviest: 800, scale: 0.94, wide: 0.98, tight: -0.035, low: 0.02, partner: "Bitter", file: "bitter", also: "cyrillic" },
-  { id: "Oswald", css: "var(--f-oswald), 'Loadout Script', sans-serif", heaviest: 700, scale: 1.12, wide: 0.84, tight: -0.015, low: 0.09, partner: "DM Sans", file: "oswald", also: "cyrillic" },
-  { id: "Nunito", css: "var(--f-nunito), 'Loadout Script', sans-serif", heaviest: 800, scale: 0.98, wide: 0.98, tight: -0.04, partner: "Nunito", file: "nunito", also: "cyrillic" },
-  { id: "JetBrains Mono", css: "var(--f-jetbrains), 'Loadout Script', monospace", heaviest: 800, scale: 0.84, wide: 1, tight: -0.07, partner: "JetBrains Mono", file: "jetbrains-mono", also: "cyrillic" },
-  { id: "DM Sans", css: "var(--f-dm), 'Loadout Script', sans-serif", heaviest: 800, scale: 1, wide: 1, tight: -0.045, partner: "DM Sans", file: "dm-sans" },
-  { id: "Space Grotesk", css: "var(--f-space), 'Loadout Script', sans-serif", heaviest: 700, scale: 0.96, wide: 1, tight: -0.045, partner: "Space Grotesk", file: "space-grotesk", also: "vietnamese" },
-  { id: "Georgia", css: "Georgia, 'Loadout Script', serif", heaviest: 700, scale: 0.92, wide: 1.06, tight: -0.03, partner: "Georgia" },
-  { id: "Arial", css: "Arial, Helvetica, 'Loadout Script', sans-serif", heaviest: 700, scale: 0.95, wide: 0.98, tight: -0.045, partner: "Arial" },
-  { id: "Verdana", css: "Verdana, Geneva, 'Loadout Script', sans-serif", heaviest: 700, scale: 0.8, wide: 1.19, tight: -0.05, low: 0.05, partner: "Verdana" },
-  { id: "Times New Roman", css: "'Times New Roman', Times, 'Loadout Script', serif", heaviest: 700, scale: 1.04, wide: 0.9, tight: -0.03, partner: "Times New Roman" },
-  { id: "Courier New", css: "'Courier New', Courier, 'Loadout Script', monospace", heaviest: 700, scale: 0.84, wide: 1, tight: -0.06, partner: "Courier New" },
+  { id: "Schibsted Grotesk", css: "var(--f-schibsted), 'Loadout Script', sans-serif", heaviest: 800, scale: 1, wide: 1, tight: -0.045, partner: "Schibsted Grotesk", edge: [0.069, 0.034, 0.02], file: "schibsted-grotesk" },
+  { id: "Bodoni Moda", css: "var(--f-bodoni), 'Loadout Script', serif", heaviest: 800, scale: 1.02, wide: 1.02, tight: -0.03, low: 0.07, partner: "DM Sans", axes: '"opsz" 96', edge: [0.019, 0.04, 0.015], file: "bodoni-moda", textFile: "bodoni-moda-text" },
+  { id: "Bitter", css: "var(--f-bitter), 'Loadout Script', serif", heaviest: 800, scale: 0.94, wide: 0.98, tight: -0.035, low: 0.02, partner: "Bitter", edge: [0.034, 0.042, 0.01], file: "bitter", also: "cyrillic" },
+  { id: "Oswald", css: "var(--f-oswald), 'Loadout Script', sans-serif", heaviest: 700, scale: 1.12, wide: 0.84, tight: -0.015, low: 0.09, partner: "DM Sans", edge: [0.058, 0.046, 0.018], file: "oswald", also: "cyrillic" },
+  { id: "Nunito", css: "var(--f-nunito), 'Loadout Script', sans-serif", heaviest: 800, scale: 0.98, wide: 0.98, tight: -0.04, partner: "Nunito", edge: [0.073, 0.05, 0.015], file: "nunito", also: "cyrillic" },
+  { id: "JetBrains Mono", css: "var(--f-jetbrains), 'Loadout Script', monospace", heaviest: 800, scale: 0.84, wide: 1, tight: -0.07, partner: "JetBrains Mono", edge: [0.077, 0.071, 0.036], file: "jetbrains-mono", also: "cyrillic" },
+  { id: "DM Sans", css: "var(--f-dm), 'Loadout Script', sans-serif", heaviest: 800, scale: 1, wide: 1, tight: -0.045, partner: "DM Sans", edge: [0.068, 0.047, 0.022], file: "dm-sans" },
+  { id: "Space Grotesk", css: "var(--f-space), 'Loadout Script', sans-serif", heaviest: 700, scale: 0.96, wide: 1, tight: -0.045, partner: "Space Grotesk", edge: [0.067, 0.049, 0.022], file: "space-grotesk", also: "vietnamese" },
+  { id: "Georgia", css: "Georgia, 'Loadout Script', serif", heaviest: 700, scale: 0.92, wide: 1.06, tight: -0.03, edge: [0.032, 0.035, 0], partner: "Georgia" },
+  { id: "Arial", css: "Arial, Helvetica, 'Loadout Script', sans-serif", heaviest: 700, scale: 0.95, wide: 0.98, tight: -0.045, edge: [0.073, 0.043, 0.008], partner: "Arial" },
+  { id: "Verdana", css: "Verdana, Geneva, 'Loadout Script', sans-serif", heaviest: 700, scale: 0.8, wide: 1.19, tight: -0.05, low: 0.05, edge: [0.093, 0.05, 0.016], partner: "Verdana" },
+  { id: "Times New Roman", css: "'Times New Roman', Times, 'Loadout Script', serif", heaviest: 700, scale: 1.04, wide: 0.9, tight: -0.03, edge: [0.021, 0.04, 0.012], partner: "Times New Roman" },
+  { id: "Courier New", css: "'Courier New', Courier, 'Loadout Script', monospace", heaviest: 700, scale: 0.84, wide: 1, tight: -0.06, edge: [0.014, 0.031, 0], partner: "Courier New" },
 ];
 /** The six that the picker on the first page shows. */
 export const chosen = faces.slice(0, 6);
@@ -92,6 +95,22 @@ const belowLast = 0.06;
 
 /** Letter spacing of very large type, in em. Letters that hold hands, as in Arabic, cannot be pushed together, and squares only a little. */
 export const tightOf = (text: string, face: Face): number => (joined.test(text) ? 0 : square.test(text) ? -0.02 : face.tight);
+
+/** Letters that begin with an upright stroke, and those that begin with a curve. */
+const upright = /[BDEFHIKLMNPRUbhiklmnpruБВГЕИІКНПРЦШЩЫЬЮвгикнпрцшщыьюі]/;
+const curved = /[CGOQSacdegoqsСОЭЄФсоэєфабе]/;
+/**
+ * How far very large type moves towards the edge, in em, so that its first
+ * letter stands on the same line as the small text below. Fonts leave some
+ * space in front of every letter, and in this size it can be seen. Pages that
+ * are read from the right have the end of the line there, and stay as they are.
+ */
+export function hang(text: string, { edge }: Face): number {
+  // Accents change nothing about the left side of a letter.
+  const letter = text.trim().normalize("NFD").charAt(0);
+  if (!edge || rtl() || !/[\p{Script=Latin}\p{Script=Cyrillic}]/u.test(letter)) return 0;
+  return edge[upright.test(letter) ? 0 : curved.test(letter) ? 1 : 2];
+}
 
 /** Rough width of a line of bold letters in em. Good enough to choose a size before the browser has drawn anything. */
 export function roughWidth(text: string, face: Face = faces[0], spacing = tightOf(text, face)): number {

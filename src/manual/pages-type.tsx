@@ -6,7 +6,7 @@ import { uploaded } from "@/brand/faces";
 import { type Brand, familyOf, limits } from "@/brand/model";
 import { locale, t } from "@/i18n";
 import { specimenOf } from "./letters";
-import { large, type PageProps, Sheet, Title } from "./parts";
+import { hung, large, type PageProps, Sheet, Title } from "./parts";
 import { Words } from "./Words";
 
 export function TypePlate({ brand }: PageProps) {
@@ -82,6 +82,7 @@ export function VoicePlate({ brand, texts, edit }: PageProps) {
             // biome-ignore lint/suspicious/noArrayIndexKey: three fixed places
             key={index}
             as="span"
+            style={hung(brand, word)}
             value={word}
             most={limits.word}
             label={t("Adjective {number}", { number: index + 1 })}

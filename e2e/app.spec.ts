@@ -85,6 +85,21 @@ const crowded = (page: Page): Promise<string[]> =>
     return [...found];
   });
 
+/** Titles whose first letter does not stand on the line of the small text below, by the measures of the font itself. */
+const adrift = (page: Page): Promise<string[]> =>
+  page.locator('.strip :is(h2.large:not(:has(*)), .large > *), .contents [data-open="true"] .part-name').evaluateAll((titles) => {
+    const pen = document.createElement("canvas").getContext("2d") as CanvasRenderingContext2D;
+    pen.textAlign = "left";
+    return titles.flatMap((title) => {
+      const style = getComputedStyle(title);
+      const letter = (title.textContent ?? "").trim().charAt(0);
+      pen.font = `${style.fontWeight} 200px ${style.fontFamily}`;
+      const off = Number.parseFloat(style.marginInlineStart) / Number.parseFloat(style.fontSize) - pen.measureText(letter).actualBoundingBoxLeft / 200;
+      // The tail of a J may hang out.
+      return Math.abs(off) < 0.025 || letter === "J" ? [] : [`${title.textContent} is off by ${off.toFixed(3)} em`];
+    });
+  });
+
 /** Controls in the bar of the first page that lie on each other or stick out of it. */
 const piled = (page: Page): Promise<string[]> =>
   page.locator(".picker").evaluate((bar) => {
@@ -198,6 +213,9 @@ test("of two files given in quick succession the last one counts, and a logo may
   await page.locator('input[type="file"]').setInputFiles([samples.font(), ring]);
   await expect(page.locator("h1")).toHaveText("Ring brand guide");
   await expect(page.locator(".table")).toContainText("Geist-Regular");
+  // A font of the visitor's is measured, so its titles stand where all others do.
+  await settle(page);
+  expect(await adrift(page)).toEqual([]);
 });
 
 test("everything can be changed on the page and in the column, and taken back", async ({ page }) => {
@@ -719,8 +737,34 @@ test("headings keep their words whole and stay on the page, in every typeface", 
     await tiles.nth(at).check({ force: true });
     await settle(page, 250);
     wrong.push(...(await crowded(page)).map((one) => `${at}: ${one}`));
+    // Those of the device are other ones on every machine.
+    if (at < 8) wrong.push(...(await adrift(page)).map((one) => `${at}: ${one}`));
   }
   expect(wrong).toEqual([]);
+});
+
+test("the pages of the guide look the same in the editor and beside the explanation", async ({ page }) => {
+  /** Measures of every block, in units of the page it stands on. */
+  const looks = async (place: string) =>
+    new Map(
+      await page.locator(`${place} .page`).evaluateAll((pages) =>
+        pages.map((one): [string, string[]] => {
+          const unit = one.clientWidth / 600;
+          const blocks = [...one.querySelectorAll("p, h2, strong, th, td, dt, dd, div, svg")].map((block) => {
+            const style = getComputedStyle(block);
+            const measures = [style.marginTop, style.marginLeft, style.maxWidth, style.fontSize, style.paddingTop].map((value) => (value.endsWith("px") ? (Number.parseFloat(value) / unit).toFixed(1) : value));
+            return [block.tagName, block.getAttribute("class"), ...measures, style.fontWeight, style.color, style.display].join(" ");
+          });
+          return [one.getAttribute("data-page") ?? "", blocks];
+        }),
+      ),
+    );
+  await open(page, "/guide/");
+  const beside = await looks(".steps");
+  await open(page, "/editor/");
+  const inside = await looks(".strip");
+  expect([...beside.keys()]).toEqual(["4", "5", "10", "11", "12", "13", "14", "15"]);
+  for (const [number, blocks] of beside) expect(blocks, `page ${number}`).toEqual(inside.get(number));
 });
 
 test("every language finds its letters in the guide, and room for its titles", async ({ page }) => {
