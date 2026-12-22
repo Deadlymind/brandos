@@ -27,7 +27,7 @@ export function Headline({ as: Tag = "h1", id, room = 580, children }: { as?: "h
   const face = displayFace(brand);
   const longest = Math.max(...text.split(/\s+/).map((word) => roughWidth(word, face)));
   return (
-    <Tag id={id} className="display" style={{ ...headSize(text, brand, room), "--longest": (longest * 1.02).toFixed(3), "--hang": `${-hang(text, face)}em` } as CSSProperties}>
+    <Tag id={id} className="display" data-words={text} style={{ ...headSize(text, brand, room), "--longest": (longest * 1.02).toFixed(3), "--hang": `${-hang(text, face)}em` } as CSSProperties}>
       {text}
     </Tag>
   );

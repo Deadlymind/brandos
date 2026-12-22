@@ -27,7 +27,9 @@
 
 @media (max-width: 760px) {
   .rows > *, .steps > * { grid-template-columns: 1fr; }
+  /* The plates reach from edge to edge here, and part the steps without a line. */
   .step-plate { margin-inline: calc(var(--gutter) * -1); }
+  .steps > * + *, .steps + .text-buttons { border-top: 0; }
   .step-plate .spread { box-shadow: none; }
   .answers details p { margin-inline-start: 0; }
 }
