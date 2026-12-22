@@ -4,7 +4,7 @@ import { rgb } from "@/brand/colour";
 import { ascii, deflate, join } from "./bytes";
 import type { Font } from "./font";
 import type { Matrix, Segment } from "./path";
-import type { Op, Pixels, Sheet, Tint, Word } from "./sheet";
+import { coloured, type Op, type Pixels, type Sheet, type Tint, type Word } from "./sheet";
 
 export type PdfOptions = {
   title: string;
@@ -134,7 +134,7 @@ export async function writePdf(sheets: readonly Sheet[], options: PdfOptions): P
     const glyphs = font ? signs.map(font.glyph) : [];
     if (!font || glyphs.includes(0)) {
       const picture = options.picture(word);
-      return picture ? place(picture.pixels, picture.matrix, word.tint) : "";
+      return picture ? place(picture.pixels, picture.matrix, coloured.test(word.text) ? undefined : word.tint) : "";
     }
     const { label, used } = embedded(font);
     let line = "";

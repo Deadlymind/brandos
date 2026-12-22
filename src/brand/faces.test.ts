@@ -14,6 +14,8 @@ test("it is known which families have to borrow letters", () => {
   expect(lenders("Żółw & Söhne, façade, 09:00!")).toEqual([]);
   expect(lenders("Медленная почта")).toEqual(["Schibsted Grotesk", "Bodoni Moda", "DM Sans", "Space Grotesk"]);
   expect(lenders("Thư chậm")).toEqual(["Schibsted Grotesk", "Bodoni Moda", "DM Sans"]);
+  expect(lenders("Kite® & Co ✓ 100 %")).toEqual([]);
+  expect(lenders("Slow 🐌")).toEqual(faces.filter((face) => face.file).map((face) => face.id));
   // The families of the device are not known well enough to say anything about them.
   expect(lenders("بريد بطيء")).toEqual(faces.filter((face) => face.file).map((face) => face.id));
   expect(borrows(faceOf(uploaded), "ゆっくり")).toBe(false);
@@ -45,6 +47,7 @@ test("the width of a line is known before the browser has drawn it", () => {
   }
   // The two widest letters of Hindi and Bengali, from the measures of their fonts in bold.
   expect(roughWidth("अआ")).toBeGreaterThan(1.9);
+  expect(roughWidth("🐌")).toBeGreaterThan(1.2);
   expect(roughWidth("অআ")).toBeGreaterThan(2.15);
   // Cyrillic letters that come from the device may be wide ones.
   expect(roughWidth("Типографика")).toBeGreaterThan(roughWidth("Типографика", faceOf("Nunito")) * 1.15);

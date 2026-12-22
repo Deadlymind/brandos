@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { type Brand, displayFace, first, fitMark, isCut, makePrimary, nameFrom, palettes, slug, textsOf, withFace, withSample } from "./model";
+import { type Brand, cut, displayFace, first, fitMark, isCut, makePrimary, nameFrom, palettes, slug, textsOf, withFace, withSample } from "./model";
 import { samples } from "./samples";
 
 const picture: Brand["mark"] = { kind: "picture", width: 400, height: 100, image: new Blob(), stencil: null, plain: false };
@@ -9,8 +9,6 @@ test("the sample speaks until somebody writes something else", () => {
   expect(texts).toMatchObject({ name: "Slow Post", tagline: "Letters that take their time.", web: "slowpost.example" });
   expect([texts.words, texts.write, texts.avoid].map((group) => group.length)).toEqual([3, 3, 3]);
   expect(textsOf({ ...first, name: "Müller & Söhne" }).web).toBe("mullersohne.example");
-  // The name of a file from a Mac, with the dots as a sign of their own.
-  expect(textsOf({ ...first, name: "Mu\u0308ller" }).name).toBe("M\u00fcller");
   // An empty line is a decision, a missing one is not.
   expect(textsOf({ ...first, tagline: "" }).tagline).toBe("");
 });
@@ -73,6 +71,13 @@ test("names of companies come from names of files", () => {
   expect(nameFrom("SlowPost-logo-white-1024x512.png")).toBe("Slow Post");
   expect(nameFrom("logo (3).png")).toBe("");
   expect(nameFrom("2026-kite-v3.svg")).toBe("Kite");
+  expect(nameFrom("cafe\u0301-mu\u0308ller-logo.svg")).toBe("Caf\u00e9 M\u00fcller");
+});
+
+test("a text that is too long ends with a whole sign", () => {
+  expect(cut("Slow Post", 4)).toBe("Slow");
+  expect(cut("abc🐌", 5)).toBe("abc🐌");
+  expect(cut("abc🐌", 4)).toBe("abc");
 });
 
 test("file names hold no signs that a system refuses", () => {

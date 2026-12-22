@@ -1,7 +1,7 @@
 // Draws sheets on a canvas, for PNG files.
 import type { Matrix, Segment } from "./path";
 import { canvasFrom, canvasOf } from "./pictures";
-import { joined, type Pixels, type Sheet, type Tint, type Word } from "./sheet";
+import { coloured, joined, type Pixels, type Sheet, type Tint, type Word } from "./sheet";
 import { rgb } from "@/brand/colour";
 
 function trace(path: readonly Segment[]): Path2D {
@@ -20,7 +20,7 @@ function write(context: CanvasRenderingContext2D, word: Word): void {
   context.font = word.font(word.size);
   context.textBaseline = "alphabetic";
   context.textAlign = "left";
-  if (joined.test(word.text)) {
+  if (joined.test(word.text) || coloured.test(word.text)) {
     context.direction = word.back ? "rtl" : "ltr";
     context.fillText(word.text, word.x, word.y);
     return;
@@ -92,7 +92,7 @@ export function wordPicture(word: Word): { pixels: Pixels; matrix: Matrix } {
   const height = word.above + word.below + 2 * room;
   const context = canvasOf(width * 4, height * 4);
   context.scale(4, 4);
-  context.fillStyle = "#000";
+  context.fillStyle = coloured.test(word.text) ? css(word.tint) : "#000";
   write(context, { ...word, x: room, y: room + word.above });
   const { width: w, height: h } = context.canvas;
   return { pixels: { width: w, height: h, data: context.getImageData(0, 0, w, h).data }, matrix: [width, 0, 0, height, word.x - room, word.y - word.above - room] };

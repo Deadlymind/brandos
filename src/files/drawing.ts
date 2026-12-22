@@ -2,7 +2,7 @@
 // a computer that has never heard of the typeface.
 import type { Font } from "./font";
 import { type Matrix, move, type Segment } from "./path";
-import { joined, type Pixels, type Sheet, type Tint, type Word } from "./sheet";
+import { coloured, joined, type Pixels, type Sheet, type Tint, type Word } from "./sheet";
 import { writeSegments } from "./svg";
 
 export type SvgOptions = {
@@ -55,7 +55,7 @@ export async function writeSvg(sheet: Sheet, options: SvgOptions): Promise<strin
       if (letters) body += `<path d="${writeSegments(letters)}"${shown("fill", op.tint)}/>`;
       else {
         const { pixels, matrix } = options.picture(op);
-        body += await image(pixels, matrix, op.tint);
+        body += await image(pixels, matrix, coloured.test(op.text) ? undefined : op.tint);
       }
     } else if (op.path.length && (op.fill || op.stroke)) {
       const { path, rule, fill, stroke, line = 1, cap, join, dash } = op;

@@ -45,5 +45,7 @@ export type Word = {
 
 /** Scripts whose letters change with their neighbours have to be drawn as whole words. */
 export const joined = /[\u0590-\u109f\u1780-\u17ff\ufb1d-\ufdff\ufe70-\ufeff]/;
+/** Emoji have colours of their own, and several signs may make one of them. A word with one is a picture in full colour. */
+export const coloured = /\p{Emoji_Presentation}|\ufe0f/u;
 
 export type Sheet = { title: string; width: number; height: number; ops: Op[] };

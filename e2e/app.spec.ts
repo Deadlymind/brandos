@@ -184,7 +184,7 @@ test("a logo becomes a guide, and undo gives the sample back", async ({ page }) 
   expect(problems).toEqual([]);
 });
 
-test("of two files given in quick succession the last one counts", async ({ page }) => {
+test("of two files given in quick succession the last one counts, and a logo may bring its font", async ({ page }) => {
   await open(page, "/editor/");
   await give(page, png(2400, 2400, (x, y) => [x % 256, y % 256, 120, 255], "large.png"));
   await give(page, kite);
@@ -193,6 +193,11 @@ test("of two files given in quick succession the last one counts", async ({ page
   await expect(page.locator(".contents").getByRole("button", { name: "Open logo" })).toBeEnabled();
   await settle(page, 1500);
   await expect(page.locator("h1")).toHaveText("Kite brand guide");
+
+  await part(page, "Typography").click();
+  await page.locator('input[type="file"]').setInputFiles([samples.font(), ring]);
+  await expect(page.locator("h1")).toHaveText("Ring brand guide");
+  await expect(page.locator(".table")).toContainText("Geist-Regular");
 });
 
 test("everything can be changed on the page and in the column, and taken back", async ({ page }) => {
@@ -360,6 +365,37 @@ test("single files: pages as pictures, colours for other programs, and the proje
   await give(page, { name: project.name, mimeType: "application/json", buffer: project.bytes });
   await expect(page.locator("h1")).toHaveText("Kite brand guide");
   await expect.poll(() => brandColour(page)).toBe("rgb(11, 87, 208)");
+
+  // In text from a Mac an accent may be a sign of its own. The files look the same.
+  const cover = async (name: string, begin: string) => {
+    await page.locator(".contents").getByRole("textbox", { name: "Brand name" }).fill(name);
+    await expect(page.locator("h1")).toHaveText(`${name} brand guide`);
+    const file = await saved(page, () => pick(page, "Save page 1 as SVG"));
+    expect(file.name).toBe(`${begin}-page-1.svg`);
+    return file.bytes.toString().normalize("NFC");
+  };
+  const joined = await cover("\u00c9cole Z\u00fcrich", "ecole-zurich");
+  expect(joined).not.toContain("<image");
+  expect(await cover("E\u0301cole Zu\u0308rich", "ecole-zurich")).toBe(joined);
+  // An emoji keeps its colours, also one that is made of several signs.
+  const cheerful = await cover("Slow 🐌 👩🏽‍🚀", "slow");
+  keep("emoji.svg", Buffer.from(cheerful));
+  const pictures = [...cheerful.matchAll(/<image[^>]+href="([^"]+)"/g)].map(([, address]) => address);
+  expect(pictures).toHaveLength(2);
+  for (const address of pictures) {
+    const tones = await page.evaluate(async (source) => {
+      const picture = new Image();
+      picture.src = source;
+      await picture.decode();
+      const context = new OffscreenCanvas(picture.width, picture.height).getContext("2d") as OffscreenCanvasRenderingContext2D;
+      context.drawImage(picture, 0, 0);
+      const { data } = context.getImageData(0, 0, picture.width, picture.height);
+      const seen = new Set<string>();
+      for (let at = 0; at < data.length; at += 4) if (data[at + 3] > 250) seen.add([data[at], data[at + 1], data[at + 2]].map((part) => part >> 5).join());
+      return seen.size;
+    }, address);
+    expect(tones).toBeGreaterThan(5);
+  }
   expect(problems).toEqual([]);
 });
 
@@ -384,13 +420,38 @@ test("work survives closing the page, and can be forgotten", async ({ page }) =>
 
 test("work from the first version of BrandOS is still there", async ({ page }) => {
   await page.goto("/privacy/");
+  const old = () => page.evaluate(() => localStorage.getItem("brandos.draft.v1"));
+  const failure = page.locator(".k-toast").filter({ hasText: "Could not restore this draft." });
   await page.evaluate(() => {
     const draft = { format: "brandos", version: 1, brand: "Fern & Sons", tagline: "Since Tuesday", notes: "Keep it upright.", colors: ["#183f38", "#d4f46f", "#e6ede0", "#314842", "#30ae82"], logo: null, face: null, font: "Space Grotesk Variable", body: "Georgia", weight: 700 };
     localStorage.setItem("brandos.draft.v1", JSON.stringify(draft));
   });
+  // The connection breaks after the page itself has arrived: what is needed to read the old work is missing.
+  const known = await (await page.request.get("/editor/")).text();
+  const missing = ({ pathname }: URL) => pathname.endsWith(".js") && !known.includes(pathname.split("/").at(-1) ?? "");
+  await page.route(missing, (route) => route.abort());
+  await open(page, "/editor/");
+  await expect(failure).toContainText("It is still on this device. Reload the page to try again.");
+  expect(await old()).toContain("Fern & Sons");
+
+  await page.unroute(missing);
   await open(page, "/editor/");
   await expect(page.locator("h1")).toHaveText("Fern & Sons brand guide");
   await expect.poll(() => brandColour(page)).toBe("rgb(24, 63, 56)");
+  // Once it is safe in the new place, the old one is emptied.
+  await expect(page.locator(".saved")).toHaveText("Saved on this device");
+  await expect.poll(old).toBeNull();
+  await open(page, "/editor/");
+  await expect(page.locator("h1")).toHaveText("Fern & Sons brand guide");
+
+  // Something that nobody can read any more is said once.
+  await page.goto("/privacy/");
+  await page.getByRole("button", { name: "Clear saved work" }).click();
+  await expect(page.getByText("There is no saved work on this device.")).toBeVisible();
+  await page.evaluate(() => localStorage.setItem("brandos.draft.v1", '{"format":"brandos","version":1'));
+  await open(page, "/editor/");
+  await expect(failure).toBeVisible();
+  await expect.poll(old).toBeNull();
 });
 
 test("files that cannot be used are refused in plain words, and nothing is lost", async ({ page }) => {

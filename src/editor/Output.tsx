@@ -11,6 +11,10 @@ import { plural, t } from "@/i18n";
 import { SendMenu } from "@/kit";
 import { pageCount, pagesOf, type Spread } from "@/manual/manual";
 
+/** The same words in the menu and in the list of commands. The covers are single pages. */
+export const savePng = (spread: Spread): string => plural(spread.pages.length, "Save page {pages} as PNG", "Save pages {pages} as PNG", { pages: pagesOf(spread) });
+export const saveSvg = (spread: Spread): string => plural(spread.pages.length, "Save page {pages} as SVG", "Save pages {pages} as SVG", { pages: pagesOf(spread) });
+
 export function OtherFiles({ files, spread, onOpen }: { files: Files; spread: Spread; onOpen: () => void }) {
   const { brand } = useBrand();
   const id = useId();
@@ -22,7 +26,6 @@ export function OtherFiles({ files, spread, onOpen }: { files: Files; spread: Sp
     const wide = Math.min(420, innerWidth - 16);
     Object.assign(menu.current.style, { width: `${wide}px`, left: `${Math.min(Math.max(8, from.left), innerWidth - wide - 8)}px`, bottom: `${innerHeight - from.top + 6}px`, maxHeight: `${from.top - 14}px` });
   };
-  const pages = pagesOf(spread);
   const item = (title: string, about: string, make: () => unknown) => (
     <button
       type="button"
@@ -44,8 +47,8 @@ export function OtherFiles({ files, spread, onOpen }: { files: Files; spread: Sp
       <SendMenu like={shapesOf(brand.mark) ? { name: "logo.svg", type: "image/svg+xml" } : { name: "logo.png", type: "image/png" }} make={files.logo} disabled={files.progress !== null} />
       <div ref={menu} id={id} popover="auto" className="file-menu" onBeforeToggle={(event) => (event.newState === "open" ? place() : undefined)}>
         {item(t("Download PDF"), plural(pageCount, "{count} page of 210 by 210 mm", "{count} pages of 210 by 210 mm"), files.pdf)}
-        {item(t("Save pages {pages} as PNG", { pages }), t("A picture with {width} by {height} pixels", { width: 1200 * spread.pages.length, height: 1200 }), () => files.spread(spread, "png"))}
-        {item(t("Save pages {pages} as SVG", { pages }), t("Shapes and outlined letters for drawing programs"), () => files.spread(spread, "svg"))}
+        {item(savePng(spread), t("A picture with {width} by {height} pixels", { width: 1200 * spread.pages.length, height: 1200 }), () => files.spread(spread, "png"))}
+        {item(saveSvg(spread), t("Shapes and outlined letters for drawing programs"), () => files.spread(spread, "svg"))}
         {item(t("Export CSS"), t("Colours and typefaces as variables"), files.css)}
         {item(t("Palette JSON"), t("The five colours as a list"), files.json)}
         {item(t("Swatches"), t("An ASE file for Illustrator, InDesign and Photoshop"), files.swatches)}

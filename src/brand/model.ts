@@ -108,23 +108,20 @@ export const slug = (text: string): string =>
 
 export type Texts = { name: string; tagline: string; notes: string; words: string[]; write: string[]; avoid: string[]; web: string; address: string };
 
-/** What the visitor wrote. In names of files from a Mac the accents are signs of their own; here they become one with their letters. */
-const written = (text: string | null | undefined): string | undefined => text?.normalize("NFC");
-
 /** All words of the brand, with the sample's where the visitor has not written any. */
 export function textsOf(brand: Brand): Texts {
   const sample = brand.mark.kind === "sample" ? sampleOf(brand.mark.id) : undefined;
-  const name = written(brand.name) ?? sample?.name ?? t("Your brand");
-  const said = brand.voice.map((text, index) => written(text) ?? t(voice[index] ?? ""));
+  const name = brand.name ?? sample?.name ?? t("Your brand");
+  const said = brand.voice.map((text, index) => text ?? t(voice[index] ?? ""));
   return {
     name,
-    tagline: written(brand.tagline) ?? (sample ? t(sample.tagline) : ""),
-    notes: written(brand.notes) ?? t(notes),
+    tagline: brand.tagline ?? (sample ? t(sample.tagline) : ""),
+    notes: brand.notes ?? t(notes),
     words: said.slice(0, 3),
     write: said.slice(3, 6),
     avoid: said.slice(6, 9),
-    web: written(brand.web) ?? `${slug(name).replaceAll("-", "") || "brand"}.example`,
-    address: written(brand.address) ?? address,
+    web: brand.web ?? `${slug(name).replaceAll("-", "") || "brand"}.example`,
+    address: brand.address ?? address,
   };
 }
 
@@ -185,13 +182,17 @@ export function makePrimary(colours: readonly string[], at: number): string[] {
   return next;
 }
 
-/** A company name from a file name: "acme_logo-final2.svg" becomes "Acme". */
+/** The beginning of a text, without half an emoji at its end. */
+export const cut = (text: string, most: number): string => text.slice(0, most).replace(/[\ud800-\udbff]$/, "");
+
+/** A company name from a file name: "acme_logo-final2.svg" becomes "Acme". A Mac may write accents as signs of their own, so they are joined first. */
 export function nameFrom(file: string): string {
   const words = file
+    .normalize("NFC")
     .replace(/\.[^.]*$/, "")
     .replace(/([a-z])([A-Z])/g, "$1 $2")
     .split(/[\s_.\-()[\]]+/)
     .filter((word) => word && !/^(logo|logotype|mark|icon|final|copy|draft|export|untitled|image|img|picture|colou?r|black|white|dark|light|rgb|cmyk|new|v?\d+|\d+x\d*)\d*$/i.test(word));
   const name = words.map((word) => (/^\p{Ll}/u.test(word) ? word[0].toUpperCase() + word.slice(1) : word)).join(" ");
-  return name.slice(0, limits.name);
+  return cut(name, limits.name);
 }

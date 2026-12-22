@@ -33,6 +33,12 @@ test("brackets turn around with the direction, and only then", () => {
   expect(shown([...put("5)", 40, -1)])).toEqual([["(5", 30, true, false]]);
 });
 
+test("an emoji of several signs is never taken apart", () => {
+  const signs = [..."👩🏽‍🚀"].map((sign, at) => ({ sign, left: 10, right: at ? 10 : 40, top: 0, bottom: 20 }));
+  expect(runsOf(signs)).toHaveLength(1);
+  expect(runsOf(signs)[0].letters.map(({ sign }) => sign).join("")).toBe("👩🏽‍🚀");
+});
+
 test("a script with joined letters stays one word in the order it is read", () => {
   expect(shown([...put("(مرحبا).", 90, -1)])).toEqual([["(مرحبا).", 90, true, false]]);
   // Signs without a width of their own do not break a word.

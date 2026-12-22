@@ -1,6 +1,6 @@
 // The typefaces a brand can choose from. The first group is part of this site
 // and goes into the PDF and the kit; the second is what most devices have.
-import { joined } from "@/files/sheet";
+import { coloured, joined } from "@/files/sheet";
 
 export type Face = {
   id: string;
@@ -62,7 +62,7 @@ export const faceOf = (id: string): Face => (id === uploaded ? own : (faces.find
 export function borrows({ file, also }: Face, words: string): boolean {
   if (!file) return false;
   const text = words.normalize("NFC");
-  if (/[^\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Common}\p{Script=Inherited}]/u.test(text)) return true;
+  if (coloured.test(text) || /[^\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Common}\p{Script=Inherited}]/u.test(text)) return true;
   return (also !== "cyrillic" && /\p{Script=Cyrillic}/u.test(text)) || (!also && /[\u01a0\u01a1\u01af\u01b0\u1ea0-\u1ef9]/.test(text));
 }
 
@@ -77,6 +77,7 @@ const advances = new Map(
 const square = /[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uff60]/;
 function advance(letter: string, face: Face): number {
   if (square.test(letter)) return 1;
+  if (coloured.test(letter)) return 1.3;
   // The widest letters of Hindi and Bengali, as measured in their font.
   if (/[अआऑओऔঅআও]/u.test(letter)) return 1.12;
   // Every letter of a monospaced family is as wide as the next.

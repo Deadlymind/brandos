@@ -37,7 +37,7 @@ body:has(.home) .k-toasts { bottom: 116px; }
 .pick-name { margin-inline-start: 4px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .choice { position: relative; display: block; flex: none; cursor: pointer; }
 .choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.choice-face { display: grid; place-items: center; width: var(--cell); height: 44px; border: 2px solid transparent; }
+.choice-face { display: grid; place-items: center; width: var(--cell); height: 44px; border: 2px solid transparent; white-space: nowrap; }
 .choice-face svg { width: 27px; height: 27px; }
 .choice:hover .choice-face { border-color: var(--line); }
 .choice input:checked + .choice-face { border-color: var(--ink); }

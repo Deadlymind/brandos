@@ -4,7 +4,7 @@
 import { boxPath, chain, type Matrix, move, parsePath, scaleOf } from "./path";
 import { pixelsOf } from "./pictures";
 import { type Letter, runsOf } from "./runs";
-import type { Op, Pixels, Sheet, Tint, Word } from "./sheet";
+import { coloured, type Op, type Pixels, type Sheet, type Tint, type Word } from "./sheet";
 import { drawn, matrixOf, outlineOf, stored, tintOf } from "./svg";
 
 type Waiting = { address: string; use: (pixels: Pixels) => Op; at: number };
@@ -130,6 +130,9 @@ class Reader {
     if (!node.data.trim()) return;
     const tint = tintOf(style.color);
     if (!tint) return;
+    // An accent may be a sign of its own. Fonts have it as one with its letter.
+    const whole = node.data.normalize("NFC");
+    if (node.data !== whole) node.data = whole;
     const range = document.createRange();
     const size = Number.parseFloat(style.fontSize);
     const font = (pixels: number) => `${style.fontStyle} ${style.fontWeight} ${pixels}px ${style.fontFamily}`;
@@ -151,7 +154,7 @@ class Reader {
       range.setEnd(node, at);
       const { left, right, top, bottom } = range.getBoundingClientRect();
       // Signs without a width only count inside of a word.
-      if (left < right || signs.at(-1)) signs.push({ sign, left, right, top, bottom });
+      if (left < right || signs.at(-1) || coloured.test(sign)) signs.push({ sign, left, right, top, bottom });
     }
     for (const { letters, back, goesOn } of runsOf(signs)) {
       const left = Math.min(...letters.map((one) => one.left));

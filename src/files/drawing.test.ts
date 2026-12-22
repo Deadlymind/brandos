@@ -33,6 +33,7 @@ test("joined scripts and unknown fonts are pictures, never single letters in a r
   expect(await writeSvg(sheet(word("مرحبا")), options())).toContain("base64,tinted");
   expect(await writeSvg(sheet(word("彩り")), options())).toContain("base64,tinted");
   expect(await writeSvg(sheet(word("Hi")), { ...options(), font: () => null })).toContain("base64,tinted");
+  expect(await writeSvg(sheet(word("Hi👍🏽")), options())).toContain("base64,plain");
 });
 
 test("titles cannot break out of the file", async () => {

@@ -6,7 +6,7 @@ import { createContext, type ReactNode, use, useCallback, useEffect, useMemo, us
 import { type History, toast, useDraft, useHistory } from "@/kit";
 import { useLocale } from "@/use-locale";
 import { t } from "@/i18n";
-import { describe } from "./errors";
+import { ToolError } from "./errors";
 import { wear } from "./dress";
 import { type Brand, first, type Texts, textsOf } from "./model";
 import { useUpload } from "./upload";
@@ -37,7 +37,23 @@ export function useBrand(): Store {
   return store;
 }
 
+/** Where the first version of this site kept its work: the project, and the texts in it that nobody had changed. */
 const oldKeys = ["brandos.draft.v1", "brandos.draft.v1.defaults"] as const;
+function readOld(): (string | null)[] {
+  try {
+    return oldKeys.map((key) => localStorage.getItem(key));
+  } catch {
+    // Storage is closed, so there is nothing to bring along.
+    return [null, null];
+  }
+}
+function dropOld(): void {
+  try {
+    for (const key of oldKeys) localStorage.removeItem(key);
+  } catch {
+    // Nothing is kept there either.
+  }
+}
 
 export function BrandProvider({ children }: { children: ReactNode }) {
   const language = useLocale();
@@ -54,31 +70,31 @@ export function BrandProvider({ children }: { children: ReactNode }) {
     else toast.dismiss("replaced");
   }, [brand]);
 
-  // Work that an earlier version of this site kept in another place.
+  // Work of the first version moves in. Its old place is only emptied once the new one holds it.
   const looked = useRef(false);
   useEffect(() => {
     if (!ready || looked.current) return;
     looked.current = true;
     const finish = () => setMoved(true);
-    let stored: string | null = null;
-    let marker: string | null = null;
-    try {
-      [stored, marker] = oldKeys.map((key) => localStorage.getItem(key));
-      for (const key of oldKeys) localStorage.removeItem(key);
-    } catch {
-      // Storage is closed, so there is nothing to bring along.
-    }
+    const [stored, marker] = readOld();
     if (!stored || savedAt !== null) {
       finish();
       return;
     }
-    const content = stored;
     import("./files")
-      .then(({ openOld }) => openOld(content, marker))
-      .then((old) => old && reset(old))
-      .catch((error: unknown) => toast.error("Could not restore this draft.", { description: describe(error) }))
+      .then(({ openOld }) => openOld(stored, marker))
+      .then((old) => (old ? reset(old) : dropOld()))
+      .catch((error: unknown) => {
+        // What is damaged stays damaged. Without a connection it may work the next time.
+        const damaged = error instanceof ToolError;
+        if (damaged) dropOld();
+        toast.error(t("Could not restore this draft."), { description: damaged ? undefined : t("It is still on this device. Reload the page to try again.") });
+      })
       .finally(finish);
   }, [ready, savedAt, reset]);
+  useEffect(() => {
+    if (savedAt !== null) dropOld();
+  }, [savedAt]);
 
   useEffect(() => {
     if (!moved) return;
@@ -99,6 +115,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
   const restore = useCallback(() => set(first), [set]);
   const forget = useCallback(async () => {
     reset(first);
+    dropOld();
     await drop();
   }, [drop, reset]);
 

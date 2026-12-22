@@ -7,14 +7,14 @@ import { palettes } from "@/brand/model";
 import { replaced, useBrand } from "@/brand/state";
 import { everyFile, useTake } from "@/brand/take";
 import { useFiles } from "@/bundle/useFiles";
-import { rtl, t } from "@/i18n";
+import { plural, rtl, t } from "@/i18n";
 import { useCommands, useIntake } from "@/kit";
 import { pageCount, pagesOf, type Section, type Spread, spreadOf, spreads } from "@/manual/manual";
 import { SpreadView } from "@/manual/Spread";
 import { useLocale } from "@/use-locale";
 import { useMedia } from "@/use-media";
 import { Contents } from "./Contents";
-import { KitButton, OtherFiles } from "./Output";
+import { KitButton, OtherFiles, savePng, saveSvg } from "./Output";
 import { ColourPart, MarkPart, TypePart } from "./parts-look";
 import { NamePart, VoicePart, WorkPart } from "./parts-words";
 import { Strip } from "./Strip";
@@ -33,7 +33,7 @@ export function Editor() {
   const [zoom, setZoom] = useState(0);
   // On a small screen the letters on the pages are too small to write in. The fields below them are not.
   const small = useMedia("(max-width: 900px)");
-  const intake = useIntake({ accept: everyFile, dropText: t("Drop a logo, a font or a project to put it in the guide"), onFiles: (list) => void take(list) });
+  const intake = useIntake({ accept: everyFile, multiple: true, dropText: t("Drop a logo, a font or a project to put it in the guide"), onFiles: (list) => void take(list) });
 
   const at = spreads.indexOf(chosen);
   const show = (spread: Spread) => {
@@ -64,8 +64,8 @@ export function Editor() {
     { id: "kit", title: t("Download brand kit"), group: file, keys: "mod+s", run: () => void files.kit() },
     { id: "open", title: t("Open logo, font or project"), group: file, keys: "mod+o", run: intake.pick },
     { id: "pdf", title: t("Download PDF"), group: file, run: () => void files.pdf() },
-    { id: "png", title: t("Save pages {pages} as PNG", { pages: pagesOf(chosen) }), group: file, run: () => void files.spread(chosen, "png") },
-    { id: "svg", title: t("Save pages {pages} as SVG", { pages: pagesOf(chosen) }), group: file, run: () => void files.spread(chosen, "svg") },
+    { id: "png", title: savePng(chosen), group: file, run: () => void files.spread(chosen, "png") },
+    { id: "svg", title: saveSvg(chosen), group: file, run: () => void files.spread(chosen, "svg") },
     { id: "css", title: t("Export CSS"), group: file, run: () => void files.css() },
     { id: "json", title: t("Palette JSON"), group: file, run: () => void files.json() },
     { id: "swatches", title: t("Swatches"), group: file, run: () => void files.swatches() },
@@ -106,7 +106,7 @@ export function Editor() {
           </div>
         </div>
         {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a place that scrolls has to be reachable by keyboard */}
-        <section className="table" tabIndex={zoom || small ? 0 : undefined} aria-label={t("Pages {pages}", { pages: pagesOf(chosen) })} onKeyDown={(event) => zoom && event.key.startsWith("Arrow") && event.stopPropagation()}>
+        <section className="table" tabIndex={zoom || small ? 0 : undefined} aria-label={plural(chosen.pages.length, "Page {pages}", "Pages {pages}", { pages: pagesOf(chosen) })} onKeyDown={(event) => zoom && event.key.startsWith("Arrow") && event.stopPropagation()}>
           <div key={chosen.id} className="table-spread" data-pages={chosen.pages.length} style={{ "--zoom": zooms[zoom], "--way": way } as CSSProperties}>
             <SpreadView spread={chosen} brand={brand} texts={texts} edit={small ? undefined : change} />
           </div>

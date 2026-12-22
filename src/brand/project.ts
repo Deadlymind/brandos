@@ -142,16 +142,12 @@ export function parseProject(content: string): Project {
 export const projectText = (project: Project): string => `${JSON.stringify({ format: "brandos", version: 2, ...project })}\n`;
 
 /**
- * The draft that the first version left in localStorage. Its marker names the
- * texts that nobody had changed; they stay open for the visitor's language.
+ * The draft that the first version left in localStorage, or null when it is
+ * nothing but the sample. Its marker names the texts that nobody had changed;
+ * they stay open for the visitor's language.
  */
 export function oldDraft(stored: string, marker: string | null): Project | null {
-  let project: Project;
-  try {
-    project = parseProject(stored);
-  } catch {
-    return null;
-  }
+  const project = parseProject(stored);
   const untouched = marker?.split(",") ?? [];
   if (untouched.includes("brand")) project.name = null;
   if (untouched.includes("tagline")) project.tagline = null;

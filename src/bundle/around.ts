@@ -1,7 +1,7 @@
 // The small text files of the kit: a readme, and what a website needs to show
 // the icons.
 import { faceOf, uploaded } from "@/brand/faces";
-import { type Brand, familyOf, isSolid, roles, type Texts } from "@/brand/model";
+import { type Brand, cut, familyOf, isSolid, roles, type Texts } from "@/brand/model";
 import { locale, t } from "@/i18n";
 import { bestPairs, onScreen, readableRatio } from "@/manual/measures";
 import { baseOf, fontFilesOf, hasLockup } from "./list";
@@ -55,7 +55,7 @@ export function webManifest(brand: Brand, texts: Texts): string {
   const icon = (file: string, size: number, purpose = "any") => ({ src: `/${file}`, sizes: `${size}x${size}`, type: "image/png", purpose });
   const [main] = brand.colours;
   const name = texts.name || t("Your brand");
-  return `${JSON.stringify({ name, short_name: name.slice(0, 12).trim(), icons: [icon("icon-192.png", 192), icon("icon-512.png", 512), icon("icon-maskable-512.png", 512, "maskable")], theme_color: main, background_color: "#ffffff", display: "browser" }, null, 2)}\n`;
+  return `${JSON.stringify({ name, short_name: cut(name, 12).trim(), icons: [icon("icon-192.png", 192), icon("icon-512.png", 512), icon("icon-maskable-512.png", 512, "maskable")], theme_color: main, background_color: "#ffffff", display: "browser" }, null, 2)}\n`;
 }
 
 export const headHtml = (brand: Brand): string =>

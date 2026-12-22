@@ -1,11 +1,12 @@
 "use client";
 // The controls of the column: a label, a field, and nothing around them.
 import { type ReactNode, useId, useState } from "react";
+import { cut } from "@/brand/model";
 
 export function TextField({ label, value, most, lines = 1, hidden = false, onChange }: { label: string; value: string; most: number; lines?: number; /** For fields of a group that has one heading: the label is only read out. */ hidden?: boolean; onChange: (value: string) => void }) {
   const id = useId();
   // The visitor's words may run the other way than the language of the site.
-  const field = { id, value, dir: "auto", maxLength: most, onChange: (event: { target: { value: string } }) => onChange(event.target.value.slice(0, most)) };
+  const field = { id, value, dir: "auto", maxLength: most, onChange: (event: { target: { value: string } }) => onChange(cut(event.target.value, most)) };
   return (
     <div className="field">
       <label htmlFor={id} className={hidden ? "only-read" : undefined}>

@@ -3,6 +3,7 @@
 // drawn flat and in proportion, from the mark, the colours and the words above.
 import type { CSSProperties, ReactNode } from "react";
 import { inkOn } from "@/brand/colour";
+import { cut } from "@/brand/model";
 import { rtl, t } from "@/i18n";
 import { large, Lockup, MarkIn, type PageProps, Sheet, TitleLine, u } from "./parts";
 
@@ -139,7 +140,7 @@ export function PhoneScreen({ brand, texts }: PageProps) {
             );
           })}
           <Box x={22 + 66 - 33} y={66 + 92 + 58} width={120} height={16} className="icon-name">
-            <span translate="no">{texts.name.length > 14 ? `${texts.name.slice(0, 13)}…` : texts.name}</span>
+            <span translate="no">{texts.name.length > 14 ? `${cut(texts.name, 13)}…` : texts.name}</span>
           </Box>
         </Box>
       </div>

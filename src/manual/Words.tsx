@@ -1,6 +1,7 @@
 "use client";
 // Text that can be changed where it stands.
 import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
+import { cut } from "@/brand/model";
 
 const flat = (text: string | null): string => (text ?? "").replace(/\s+/g, " ");
 
@@ -24,8 +25,8 @@ export function Words({ value, label, most, onChange, className, style, as: Tag 
   const take = (field: HTMLElement, composing: boolean) => {
     const text = flat(field.textContent);
     // Letters over the limit are dropped, but not while a sign is still being put together.
-    if (text.length > most && !composing) put(field, text.slice(0, most));
-    onChange(text.slice(0, most));
+    if (text.length > most && !composing) put(field, cut(text, most));
+    onChange(cut(text, most));
   };
   return (
     <Tag

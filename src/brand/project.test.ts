@@ -59,7 +59,7 @@ test("files that are not a project, or are one with something wrong in it, are r
 test("a draft of the first version is only kept when somebody had worked on it", () => {
   const untouched = JSON.stringify({ ...old, brand: "Northfold" });
   expect(oldDraft(untouched, "brand,tagline,notes")).toBeNull();
-  expect(oldDraft("{", null)).toBeNull();
+  expect(() => oldDraft("{", null)).toThrow("Choose a valid");
   expect(oldDraft(JSON.stringify(old), "tagline,notes")).toMatchObject({ name: "彩り", tagline: null, notes: null });
   expect(oldDraft(JSON.stringify({ ...old, colors: palettes[1] }), "brand,tagline,notes")).toMatchObject({ name: null, colours: palettes[1] });
 });

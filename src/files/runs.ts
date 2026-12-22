@@ -2,7 +2,7 @@
 // usually a whole word. But a word can go on in the next line, and on a page
 // that is read from the right the full stop of an English sentence stands at
 // the other end of its last word.
-import { joined } from "./sheet";
+import { coloured, joined } from "./sheet";
 
 export type Letter = { sign: string; left: number; right: number; top: number; bottom: number };
 /** `back`: from right to left. `goesOn`: the next run belongs to the same word. */
@@ -35,8 +35,9 @@ export function runsOf(signs: readonly (Letter | null)[]): Run[] {
     const [first] = letters;
     // A sign on its own takes the direction of its neighbours.
     const back = letters.length > 1 ? goesLeft(first, letters.at(-1)) : goesLeft(runs[at - 1]?.letters.at(-1), first) || goesLeft(first, runs[at + 1]?.letters[0]);
-    // Scripts with joined letters are drawn as whole words. Everything else is put into the order of the page.
-    if (!back || joined.test(letters.map(({ sign }) => sign).join(""))) return { letters, back, goesOn };
+    // Scripts with joined letters and emoji are drawn as whole words. Everything else is put into the order of the page.
+    const text = letters.map(({ sign }) => sign).join("");
+    if (!back || joined.test(text) || coloured.test(text)) return { letters, back, goesOn };
     return { letters: letters.map((one) => ({ ...one, sign: turned[one.sign] ?? one.sign })).reverse(), back, goesOn };
   });
 }

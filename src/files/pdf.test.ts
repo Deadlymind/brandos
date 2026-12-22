@@ -62,6 +62,9 @@ test("what a font cannot say is drawn as a picture", async () => {
   const { drawn } = await write([sheet("Mark", word("Café"), word("彩り"), word("مرحبا"))]);
   expect(drawn).toEqual(["彩り", "مرحبا"]);
   expect((await write([sheet("Mark", word("Café"))], { font: () => null })).drawn).toEqual(["Café"]);
+  // Letters take the colour of the text, and emoji keep their own.
+  expect((await write([sheet("Mark", word("彩り"))])).page).toContain("/I1d8101f Do");
+  expect((await write([sheet("Mark", word("🐌"))])).page).toContain("/I1 Do");
 });
 
 test("shapes keep their fill, their holes, their lines and their transparency", async () => {
