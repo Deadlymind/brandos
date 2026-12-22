@@ -684,7 +684,9 @@ test("words and buttons keep clear of a phone's camera and of the line at its bo
         const range = document.createRange();
         range.selectNodeContents(node);
         const { left, right } = range.getBoundingClientRect();
-        if (!cut && right > left && (left < room - 1 || right > innerWidth - room + 1)) found.push(`${node.textContent.trim().slice(0, 30)}: ${Math.round(left)} to ${Math.round(right)}`);
+        // Very large type is moved by the free space in front of its first letter. Its ink begins that much later than its box.
+        const free = parent.matches(".display, .part-name") ? Number.parseFloat(getComputedStyle(parent).marginInlineStart) : 0;
+        if (!cut && right > left && (left - free < room - 1 || right > innerWidth - room + 1)) found.push(`${node.textContent.trim().slice(0, 30)}: ${Math.round(left)} to ${Math.round(right)}`);
       }
       return found;
     }, side);
@@ -749,7 +751,7 @@ test("the pages of the guide look the same in the editor and beside the explanat
     new Map(
       await page.locator(`${place} .page`).evaluateAll((pages) =>
         pages.map((one): [string, string[]] => {
-          const unit = one.clientWidth / 600;
+          const unit = Number.parseFloat(getComputedStyle(one).width) / 600;
           const blocks = [...one.querySelectorAll("p, h2, strong, th, td, dt, dd, div, svg")].map((block) => {
             const style = getComputedStyle(block);
             const measures = [style.marginTop, style.marginLeft, style.maxWidth, style.fontSize, style.paddingTop].map((value) => (value.endsWith("px") ? (Number.parseFloat(value) / unit).toFixed(1) : value));

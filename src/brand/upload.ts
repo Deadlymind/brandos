@@ -22,8 +22,8 @@ function measure(face: FontFace): Pick<Upload, "wide" | "low" | "edge"> {
   const { fontBoundingBoxAscent, fontBoundingBoxDescent, actualBoundingBoxDescent } = context.measureText("gjpqy");
   // Otherwise a page that is read from the right would measure from the other side.
   context.textAlign = "left";
-  const free = (letter: string) => Math.min(0.2, Math.max(-0.1, -context.measureText(letter).actualBoundingBoxLeft / 100));
-  const edge = [free("H"), free("O"), free("T")] as const;
+  const free = (...letters: string[]) => Math.min(0.2, Math.max(-0.1, letters.reduce((sum, letter) => sum - context.measureText(letter).actualBoundingBoxLeft, 0) / letters.length / 100));
+  const edge = [free("H"), free("O"), free("T", "V", "W")] as const;
   document.fonts.delete(face);
   return { wide: Math.min(2.5, Math.max(0.4, wide)), low: lowOf(fontBoundingBoxAscent / 100, fontBoundingBoxDescent / 100, actualBoundingBoxDescent / 100), edge };
 }
