@@ -44,3 +44,6 @@ next-env.d.ts
 /e2e/.report
 /e2e/.results
 /e2e/.shots
+
+# typefaces for the PDF and the kit, fetched before the build
+/public/type/

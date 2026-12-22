@@ -1,0 +1,12 @@
+/* Pictures of the brand kit, measured in the pixels of the finished file. */
+.art-frame {
+  container-type: inline-size;
+  aspect-ratio: var(--wide) / var(--high);
+  transition: --c0 220ms ease-out, --c1 220ms ease-out, --c2 220ms ease-out, --c3 220ms ease-out, --c4 220ms ease-out;
+}
+.sheet.art { --u: calc(100cqw / var(--wide)); --small: calc(28 * var(--u)); width: 100%; height: calc(var(--high) * var(--u)); }
+.art.post { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: calc(70 * var(--u)); }
+.art.story { padding: calc(230 * var(--u)) calc(90 * var(--u)); }
+@media (prefers-reduced-motion: reduce) {
+  .art-frame { transition: none; }
+}

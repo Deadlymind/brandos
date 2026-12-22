@@ -1,0 +1,75 @@
+"use client";
+// The home page is a standards manual, and the brand in it is the visitor's.
+import { Upload } from "lucide-react";
+import Link from "next/link";
+import { useCallback, useRef } from "react";
+import { logoFiles } from "@/brand/logo";
+import { useBrand } from "@/brand/state";
+import { useTake } from "@/brand/take";
+import { t } from "@/i18n";
+import { useCommands, useIntake } from "@/kit";
+import { pageCount, spreadOf } from "@/manual/manual";
+import { SpreadView } from "@/manual/Spread";
+import { useLocale } from "@/use-locale";
+import { Hero } from "./Hero";
+import { KitWall } from "./KitWall";
+import { Picker } from "./Picker";
+import "./home.css";
+
+const shown = ["space", "never", "colour", "pairs", "type", "voice", "screen", "street"].map(spreadOf);
+const shownPages = shown.reduce((sum, spread) => sum + spread.pages.length, 0);
+
+export function Home() {
+  useLocale();
+  const { brand, texts } = useBrand();
+  const { take, busy } = useTake();
+  const book = useRef<HTMLDivElement>(null);
+  const intake = useIntake({ accept: logoFiles, dropText: t("Drop your logo to put it on every page"), onFiles: (files) => void take(files).then(() => scrollTo({ top: 0, behavior: "smooth" })) });
+
+  /** Goes to the spread before or after the one on screen. */
+  const turn = useCallback((step: 1 | -1) => {
+    const band = document.querySelector("header")?.offsetHeight ?? 0;
+    const tops = [0, ...[...(book.current?.children ?? [])].map((spread) => spread.getBoundingClientRect().top + scrollY - band)];
+    const now = scrollY;
+    const next = step > 0 ? tops.find((top) => top > now + 8) : tops.findLast((top) => top < now - 8);
+    if (next !== undefined) scrollTo({ top: next, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, []);
+  const across = (step: 1 | -1) => () => turn(document.dir === "rtl" ? (-step as 1 | -1) : step);
+  useCommands([
+    { id: "next-spread", title: t("Next spread"), group: t("Guide"), keys: "right", run: across(1) },
+    { id: "previous-spread", title: t("Previous spread"), group: t("Guide"), keys: "left", run: across(-1) },
+    { id: "open-logo", title: t("Use my logo"), group: t("Guide"), keys: "mod+o", run: intake.pick },
+  ]);
+
+  return (
+    <div className="home">
+      <Hero />
+      <Picker onLogo={intake.pick} busy={busy} onTurn={turn} />
+      <section className="book" aria-label={t("Pages of the guide")}>
+        <p className="book-note">{t("Below are {some} of the {all} pages of the guide. The left and right arrow keys turn them.", { some: shownPages, all: pageCount })}</p>
+        <div ref={book}>
+          {shown.map((spread) => (
+            <SpreadView key={spread.id} spread={spread} brand={brand} texts={texts} flowing />
+          ))}
+        </div>
+      </section>
+      <KitWall />
+      <section className="yours" aria-labelledby="yours-title">
+        <div>
+          <h2 id="yours-title">Now with your logo.</h2>
+          <p>An SVG stays sharp in every size. PNG, JPG, WebP, AVIF, GIF and BMP work too, and a white background is removed. The file stays on this device.</p>
+          <div className="yours-buttons">
+            <button type="button" className="button" onClick={intake.pick} disabled={busy}>
+              <Upload size={18} aria-hidden="true" />
+              {busy ? t("Reading your logo") : t("Use my logo")}
+            </button>
+            <Link href="/editor/" className="button quiet">
+              {t("Open this in the editor")}
+            </Link>
+          </div>
+        </div>
+      </section>
+      {intake.field}
+    </div>
+  );
+}

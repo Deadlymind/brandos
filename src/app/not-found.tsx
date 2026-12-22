@@ -1,18 +1,21 @@
-import { Launch } from "./pages";
-export const metadata = {
-  title: { absolute: "Page not found · BrandOS" },
-  robots: { index: false },
-};
+import Link from "next/link";
+import "./text.css";
+
+export const metadata = { title: { absolute: "Page not found | BrandOS" }, robots: { index: false } };
 export default function NotFound() {
   return (
-    <section className="site-article">
-      <span className="eyebrow">404</span>
+    <section className="text-page lost">
       <h1>Page not found</h1>
-      <div className="site-links">
-        <Launch />
-        <a href="/" className="btn">
-          Home
-        </a>
+      <div>
+        <p>This address is not part of the guide. The pages that are can be found from here.</p>
+        <div className="text-buttons">
+          <Link href="/" className="button">
+            Home
+          </Link>
+          <Link href="/editor/" className="button quiet">
+            Open editor
+          </Link>
+        </div>
       </div>
     </section>
   );

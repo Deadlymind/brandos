@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/type.mjs",
     "build": "next build",
     "postbuild": "node scripts/fix-export.mjs && node scripts/social.mjs && node scripts/offline.mjs",
     "typecheck": "next typegen && tsc --noEmit",
@@ -17,20 +18,16 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "lucide-react": "1.94.0",
-    "next-themes": "0.4.6",
-    "@fontsource-variable/dm-sans": "5.3.1",
-    "@fontsource-variable/space-grotesk": "5.3.1",
-    "pdf-lib": "1.17.1"
+    "next-themes": "0.4.6"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.11",
     "@playwright/test": "1.66.1",
-    "@tailwindcss/turbopack": "4.3.5",
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "tailwindcss": "4.3.5",
+    "pdf-lib": "1.17.1",
     "typescript": "7.1.2",
     "vitest": "5.1.2"
   }
