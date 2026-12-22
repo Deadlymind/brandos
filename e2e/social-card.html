@@ -1,25 +1,35 @@
 <style>
-  .card { --side: 252px; --gap: 63px; position: absolute; inset: 0; overflow: hidden; background: #d8101f; color: #ffffff; }
+  .card { position: absolute; inset: 0; overflow: hidden; background: #d8101f; color: #ffffff; }
   .card i { position: absolute; background: #ffffff; opacity: 0.5; }
-  .card .across { inset-inline: 0; height: 1.5px; }
+  /* The upper lines begin beside the headline and never run through it, as on the home page. */
+  .card .across { inset-inline: 661px 0; height: 1.5px; }
+  .card .whole { inset-inline: 0; }
   .card .down { inset-block: 0; width: 1.5px; }
   .card svg { position: absolute; inset-inline-end: 126px; bottom: 103px; width: 310.5px; height: 252px; }
-  .card h2 { position: absolute; inset-inline-start: 56px; top: 48px; width: 850px; max-height: 372px; margin: 0; /* Letters reach below such a tight line. */ padding-block-end: 0.2em; font-family: var(--f-schibsted), "Loadout Script", sans-serif; font-weight: 700; font-size: 104px; line-height: 0.96; letter-spacing: -0.045em; text-align: start; text-wrap: balance; overflow-wrap: normal; hyphens: manual; }
+  /* The room below the text is for letters that reach under such a tight line. */
+  .card h2 { position: absolute; inset-inline-start: 54px; top: 46px; width: 600px; max-height: 440px; margin: 0; padding-block-end: 0.25em; font-family: var(--f-schibsted), "Loadout Script", sans-serif; font-weight: 700; font-size: 104px; line-height: 0.98; letter-spacing: -0.045em; text-align: start; text-wrap: balance; overflow-wrap: normal; hyphens: manual; }
   .card strong { position: absolute; inset-inline-start: 58px; bottom: 97px; font: 700 34px/1 var(--f-schibsted), sans-serif; letter-spacing: -0.01em; }
-  /* Longer sentences and longer words. */
-  html:is([lang="fr"], [lang="de"], [lang="es"], [lang="it"], [lang="pt"], [lang="nl"], [lang="pl"], [lang="tr"], [lang="id"], [lang="vi"]) .card h2 { font-size: 88px; }
-  html:is([lang="ru"], [lang="uk"]) .card h2 { font-size: 82px; }
+  /* The size follows the longest word of each language, so that three or four lines fill the same column. */
+  html:is([lang="ru"], [lang="uk"]) .card h2 { font-size: 96px; }
+  html:is([lang="es"], [lang="id"], [lang="vi"]) .card h2 { font-size: 88px; }
+  html:is([lang="pt"], [lang="nl"], [lang="pl"], [lang="tr"]) .card h2 { font-size: 80px; }
+  html:is([lang="de"], [lang="fr"]) .card h2 { font-size: 76px; }
+  html[lang="vi"] .card h2 { line-height: 1.08; }
   /* Letters with signs above and below need air between the lines. */
-  html:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="bn"]) .card h2 { font-size: 78px; line-height: 1.32; padding-block-end: 0.4em; letter-spacing: 0; }
-  html:is([lang="ja"], [lang="zh"], [lang="ko"]) .card h2 { font-size: 88px; line-height: 1.12; padding-block-end: 0.25em; letter-spacing: -0.02em; }
-  html:is([lang="ja"], [lang="zh"]) .card h2 { word-break: auto-phrase; }
+  html:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="bn"]) .card h2 { font-size: 84px; line-height: 1.32; padding-block-end: 0.4em; letter-spacing: 0; }
+  html:is([lang="ja"], [lang="zh"], [lang="ko"]) .card h2 { font-size: 88px; line-height: 1.12; letter-spacing: -0.02em; }
   html[lang="ko"] .card h2 { word-break: keep-all; }
+  /* One phrase of the Japanese line has eight signs. */
+  html[lang="ja"] .card h2 { font-size: 74px; word-break: auto-phrase; }
+  /* The first line is one sign shorter, because the break after it would split the word for "brand". */
+  html[lang="zh"] .card h2 { font-size: 98px; text-wrap: wrap; }
+  html[lang="zh"] .card h2::before { content: ""; float: inline-end; width: 1em; height: 1em; }
 </style>
 <div class="card">
   <i class="across" style="top: 212px"></i>
   <i class="across" style="top: 275px"></i>
-  <i class="across" style="top: 527px"></i>
-  <i class="across" style="top: 590px"></i>
+  <i class="across whole" style="top: 527px"></i>
+  <i class="across whole" style="top: 590px"></i>
   <i class="down" style="inset-inline-end: 63px"></i>
   <i class="down" style="inset-inline-end: 126px"></i>
   <i class="down" style="inset-inline-end: 436.5px"></i>

@@ -80,7 +80,7 @@ h1, .display {
   font-size: calc(var(--large) * var(--display-scale));
   font-weight: var(--display-weight);
   font-variation-settings: var(--display-axes);
-  line-height: 0.93;
+  line-height: calc(1em + var(--display-low));
   letter-spacing: var(--display-tight);
   padding-block-end: var(--display-low);
   text-wrap: balance;

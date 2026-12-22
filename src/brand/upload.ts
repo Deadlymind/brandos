@@ -34,7 +34,9 @@ export async function readUpload(file: File): Promise<Upload> {
   } catch {
     throw new ToolError("This font is damaged. Try the original file or another format.");
   }
-  return { name: file.name.replace(/\.[^.]*$/, "").slice(0, 70), file: new Blob([file], { type: "font/sfnt" }), ...measure(face) };
+  const { readFont } = await import("@/files/font");
+  const drawn = (await readFont(new Uint8Array(await file.arrayBuffer())).catch(() => null)) === null;
+  return { name: file.name.replace(/\.[^.]*$/, "").slice(0, 70), file: new Blob([file], { type: "font/sfnt" }), ...measure(face), drawn };
 }
 
 /** Keeps the uploaded font of the brand known to the page. */

@@ -4,7 +4,7 @@ import { Check, X } from "lucide-react";
 import { uploaded } from "@/brand/faces";
 import { type Brand, familyOf, limits } from "@/brand/model";
 import { t } from "@/i18n";
-import { largeSize, type PageProps, Sheet, Title, u } from "./parts";
+import { large, type PageProps, Sheet, Title } from "./parts";
 import { Words } from "./Words";
 
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 &?!%@";
@@ -12,7 +12,7 @@ const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 01234567
 export function TypePlate({ brand }: PageProps) {
   return (
     <Sheet ground="accent" className="type-plate">
-      <span className="large" translate="no" style={{ fontSize: u(largeSize(brand, "Aa", 540, 410, 1)) }}>
+      <span className="large" translate="no" style={large(brand, "Aa", { most: 410, lines: 1 })}>
         Aa
       </span>
     </Sheet>
@@ -57,10 +57,9 @@ export function TypeText({ brand }: PageProps) {
 const put = (brand: Brand, at: number, text: string): Partial<Brand> => ({ voice: brand.voice.map((old, index) => (index === at ? text : old)) });
 
 export function VoicePlate({ brand, texts, edit }: PageProps) {
-  const size = Math.min(...texts.words.map((word) => largeSize(brand, word || "a", 540, 150, 1)));
   return (
     <Sheet ground="ink" className="pad split">
-      <h2 className="large" style={{ fontSize: u(size) }}>
+      <h2 className="large" style={large(brand, texts.words, { most: 150, tall: 478 })}>
         {texts.words.map((word, index) => (
           <Words
             // biome-ignore lint/suspicious/noArrayIndexKey: three fixed places

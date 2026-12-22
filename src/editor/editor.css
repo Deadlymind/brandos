@@ -57,6 +57,7 @@
 .contents { grid-area: contents; container-type: inline-size; position: relative; min-width: 0; overflow-y: auto; padding: 0 22px; border-inline-start: 1px solid var(--line); scrollbar-width: thin; }
 .part { border-block-start: 1px solid var(--line); }
 .part:first-child { border-block-start-color: transparent; }
+.part h2 { scroll-margin-block: 6px; }
 .part h2 button { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; min-height: 43px; padding-block: 9px; line-height: 1.5; }
 .part-pages { white-space: nowrap; }
 .part h2 button:hover .part-name { text-decoration: underline; text-underline-offset: 0.2em; }

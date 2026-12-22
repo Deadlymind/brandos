@@ -106,7 +106,7 @@ export function ColourPart({ files }: { files: Files }) {
     try {
       change({ colours: await coloursOf(brand.mark) });
     } catch (error) {
-      toast.error(describe(error, t("This file could not be made.")));
+      toast.error(describe(error, t("The colours of this logo could not be read.")));
     }
   };
   return (
@@ -188,6 +188,7 @@ export function TypePart({ onOpen }: { onOpen: () => void }) {
         </select>
       </div>
       {guest ? <p className="hint">{t("{name} belongs to your device and cannot travel along. In the PDF its words become pictures.", { name: guest.id })}</p> : null}
+      {upload?.drawn && [display, body].includes(uploaded) ? <p className="hint">{t("This font file cannot go into a PDF, so its words become pictures there. A TTF or OTF file with a single weight usually can.")}</p> : null}
       <div className="stack">
         <button type="button" className="plain" onClick={onOpen}>
           <FolderOpen size={17} aria-hidden="true" />

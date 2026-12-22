@@ -5,7 +5,7 @@ import { inkOn } from "@/brand/colour";
 import { fitMark, isSolid, limits, ratioOf } from "@/brand/model";
 import { t } from "@/i18n";
 import { clearSpace, drowning, foreign, millimetre, onScreen, sizeSteps } from "./measures";
-import { largeSize, MarkArt, MarkIn, type PageProps, Sheet, tied, Title, u } from "./parts";
+import { large, MarkArt, MarkIn, type PageProps, Sheet, tied, Title, u } from "./parts";
 import { Words } from "./Words";
 
 export function Cover({ brand, texts, edit }: PageProps) {
@@ -14,7 +14,7 @@ export function Cover({ brand, texts, edit }: PageProps) {
       <Words
         as="h2"
         className="large"
-        style={{ fontSize: u(largeSize(brand, texts.name, 540, 110, 2)) }}
+        style={large(brand, texts.name, { most: 110, lines: 2, tall: 270 })}
         value={texts.name}
         most={limits.name}
         label={t("Brand name")}
@@ -199,7 +199,7 @@ export function NeverStart(props: PageProps) {
   return (
     <Sheet ground="white" className="quarter">
       <div className="on-main never-title">
-        <Title brand={props.brand} room={240} most={92} lines={2}>
+        <Title brand={props.brand} room={240} lines={2} tall={160}>
           {t("Never")}
         </Title>
         <p>{t("All of these are drawn from the real logo, so that nobody has to imagine them.")}</p>

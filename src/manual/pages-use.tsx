@@ -4,7 +4,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { inkOn } from "@/brand/colour";
 import { t } from "@/i18n";
-import { largeSize, Lockup, MarkIn, type PageProps, Sheet, Title, u } from "./parts";
+import { large, Lockup, MarkIn, type PageProps, Sheet, TitleLine, u } from "./parts";
 
 /** A rectangle on the page, in units from the left and the top. */
 function Box({ x, y, width, height, colour, ink, radius = 0, className, style, children }: { x: number; y: number; width: number; height: number; colour?: string; ink?: string; radius?: number; className?: string; style?: CSSProperties; children?: ReactNode }) {
@@ -20,9 +20,7 @@ export function Letterhead({ brand, texts }: PageProps) {
   return (
     <Sheet ground="main">
       <div className="pad over">
-        <Title brand={brand} lines={1}>
-          {t("On paper")}
-        </Title>
+        <TitleLine brand={brand}>{t("On paper")}</TitleLine>
       </div>
       <div role="img" aria-label={t("A letterhead with the mark in the upper left corner")}>
         <Box x={122} y={168} width={356} height={440} colour="#ffffff" ink={ink} className="letterhead">
@@ -85,9 +83,7 @@ export function Website({ brand, texts }: PageProps) {
   return (
     <Sheet ground="accent">
       <div className="pad over">
-        <Title brand={brand} lines={1}>
-          {t("On screen")}
-        </Title>
+        <TitleLine brand={brand}>{t("On screen")}</TitleLine>
       </div>
       <div role="img" aria-label={t("A website in the colours and typefaces of the brand")}>
         <Box x={30} y={168} width={570} height={440} colour="#ffffff" ink={ink}>
@@ -106,7 +102,7 @@ export function Website({ brand, texts }: PageProps) {
             </span>
           </Box>
           <Box x={0} y={96} width={570} height={236} colour="var(--c0)" ink="var(--o0)" className="site-hero">
-            <span className="large" style={{ fontSize: u(largeSize(brand, sentence, 490, 70, 2)) }}>
+            <span className="large" style={large(brand, sentence, { room: 490, most: 70, lines: 2, tall: 200 })}>
               {sentence}
             </span>
           </Box>
@@ -155,9 +151,7 @@ export function Shopfront({ brand, texts }: PageProps) {
   return (
     <Sheet ground="light">
       <div className="pad over">
-        <Title brand={brand} lines={1}>
-          {t("On the street")}
-        </Title>
+        <TitleLine brand={brand}>{t("On the street")}</TitleLine>
       </div>
       <div role="img" aria-label={t("A shop front with the mark and the name above the window")}>
         <Box x={0} y={176} width={600} height={424} colour="var(--c4)" />

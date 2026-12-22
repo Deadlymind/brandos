@@ -4,7 +4,7 @@
 import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { dressPages } from "@/brand/dress";
 import { type Brand, fitMark, ratioOf } from "@/brand/model";
-import { largeSize, Lockup, MarkArt, MarkIn, type PageProps, u } from "@/manual/parts";
+import { large, Lockup, MarkArt, MarkIn, type PageProps, u } from "@/manual/parts";
 import { social, type SocialFile } from "./list";
 import "@/manual/manual.css";
 import "./art.css";
@@ -34,7 +34,7 @@ const Cover = ({ brand, texts, art }: PageProps & { art: Art }) => (
 
 const Post = ({ brand, texts }: PageProps) => (
   <Flood className="post">
-    <span className="large" style={{ fontSize: u(largeSize(brand, texts.write[2], 930, 220, 4)) }}>
+    <span className="large" style={large(brand, texts.write[2], { room: 930, most: 220, lines: 4, tall: 760 })}>
       {texts.write[2]}
     </span>
     <MarkIn brand={brand} width={220} height={130} part={0.9} tone="var(--o0)" ground="var(--c0)" style={{ justifyContent: "flex-start", alignItems: "flex-end" }} />
@@ -46,7 +46,7 @@ const Story = ({ brand, texts }: PageProps) => {
   return (
     <Flood className="post story">
       <MarkArt mark={brand.mark} tone="var(--o0)" ground="var(--c0)" style={{ display: "block", flex: "none", width: u(size.width), height: u(size.height) }} />
-      <span className="large" style={{ fontSize: u(largeSize(brand, texts.write[0], 900, 200, 3)) }}>
+      <span className="large" style={large(brand, texts.write[0], { room: 900, most: 200, tall: 1380 - size.height })}>
         {texts.write[0]}
       </span>
     </Flood>
@@ -55,7 +55,7 @@ const Story = ({ brand, texts }: PageProps) => {
 
 const LinkPreview = ({ brand, texts }: PageProps) => (
   <Flood className="post">
-    <span className="large" style={{ fontSize: u(largeSize(brand, texts.tagline || texts.name, 1060, 150, 2)) }}>
+    <span className="large" style={large(brand, texts.tagline || texts.name, { room: 1060, most: 150, lines: 2, tall: 370 })}>
       {texts.tagline || texts.name}
     </span>
     <Lockup brand={brand} texts={texts} height={92} width={900} tone="var(--o0)" ground="var(--c0)" />

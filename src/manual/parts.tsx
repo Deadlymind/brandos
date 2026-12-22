@@ -3,7 +3,7 @@
 // the width of a page, so a page looks the same as a thumbnail, on a screen
 // and on paper.
 import type { CSSProperties, ReactNode } from "react";
-import { fitType, roughWidth } from "@/brand/faces";
+import { fitType, lineOf, roughWidth } from "@/brand/faces";
 import { type Brand, displayFace, fitMark, isCut, type Mark, ratioOf, shapesOf, type Texts } from "@/brand/model";
 import { addressOfBlob } from "@/files/pictures";
 
@@ -83,16 +83,25 @@ export function Sheet({ ground, className = "", children }: { ground: Ground; cl
   return <div className={`sheet on-${ground} ${className}`}>{children}</div>;
 }
 
-/** The size for very large type that fits into this many units and lines. */
-export const largeSize = (brand: Brand, text: string, room = 540, most = 92, lines = 3): number => {
+/** How much room there is for very large type, in units, and the size it would like. */
+type Room = { room?: number; most?: number; lines?: number; tall?: number };
+/** Very large type, as large as the room allows. Every entry of a list stands on a line of its own. */
+export function large(brand: Brand, text: string | readonly string[], { room = 540, most = 92, lines = 3, tall }: Room = {}): CSSProperties {
   const face = displayFace(brand);
-  return fitType(text, room, most * face.scale, lines, face);
-};
+  return { fontSize: u(fitType(text, room, most * face.scale, lines, face, tall)), "--line": lineOf([text].flat().join(" "), face) } as CSSProperties;
+}
 
-export function Title({ brand, children, room, most, lines }: { brand: Brand; children: string; room?: number; most?: number; lines?: number }) {
+export function Title({ brand, children, ...room }: { brand: Brand; children: string } & Room) {
   return (
-    // Where there is room for one line only, something is drawn below it.
-    <h2 className="large" style={{ fontSize: u(largeSize(brand, children, room, most, lines)), whiteSpace: lines === 1 ? "nowrap" : undefined }}>
+    <h2 className="large" style={large(brand, children, room)}>
+      {children}
+    </h2>
+  );
+}
+/** A title on one line, above something that is drawn from a fixed height on. */
+export function TitleLine({ brand, children }: { brand: Brand; children: string }) {
+  return (
+    <h2 className="large" style={{ ...large(brand, children, { lines: 1, tall: 132 }), whiteSpace: "nowrap" }}>
       {children}
     </h2>
   );

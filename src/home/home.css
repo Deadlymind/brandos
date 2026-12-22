@@ -62,7 +62,7 @@ body:has(.home) .k-toasts { bottom: 116px; }
 /* The kit */
 .kit-wall { padding: clamp(40px, 6vw, 96px) var(--gutter); border-block-start: 1px solid var(--line); }
 .kit-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px var(--gutter); align-items: end; }
-.kit-wall h2, .yours h2 { font-family: var(--display); font-size: calc(var(--large) * var(--display-scale)); font-weight: var(--display-weight); font-variation-settings: var(--display-axes); line-height: 0.93; letter-spacing: var(--display-tight); padding-block-end: var(--display-low); text-wrap: balance; }
+.kit-wall h2, .yours h2 { font-family: var(--display); font-size: calc(var(--large) * var(--display-scale)); font-weight: var(--display-weight); font-variation-settings: var(--display-axes); line-height: calc(1em + var(--display-low)); letter-spacing: var(--display-tight); padding-block-end: var(--display-low); text-wrap: balance; }
 .kit-head p { max-inline-size: 34em; margin-block-end: 20px; }
 .kit-head .button { font-variant-numeric: tabular-nums; }
 /* Every picture has its true proportions. The columns are calculated so that all
@@ -126,7 +126,8 @@ body:has(.home) .k-toasts { bottom: 116px; }
 }
 @media (max-width: 760px) {
   .home { --bar: 162px; }
-  .hero-mark { --side: min(62vw, 29svh); }
+  /* What the words and the bar leave of the window. The mark shares it with its clear space. */
+  .hero-mark { --words: 568px; --side: clamp(110px, (100svh - var(--words) - env(safe-area-inset-bottom)) / (var(--high) + 2 * var(--gap)), 62vw); }
   .pick { grid-template-columns: repeat(6, minmax(0, 48px)); justify-content: center; gap: 0; padding-inline: 12px; }
   .pick-colour { grid-template-columns: repeat(8, minmax(0, 46px)); padding-inline: 8px; }
   .picker[data-open="mark"] #pick-mark, .picker[data-open="colour"] #pick-colour, .picker[data-open="type"] #pick-type { display: grid; }
@@ -145,7 +146,7 @@ body:has(.home) .k-toasts { bottom: 116px; }
 @media (max-width: 760px) and (max-height: 770px) {
   .home { --large: clamp(2.6rem, 11.5vw, 3.2rem); }
   .hero { gap: 14px; }
-  .hero-mark { margin-block-start: calc(min(var(--clear), 22vw) + 16px); }
+  .hero-mark { --words: 512px; margin-block-start: calc(min(var(--clear), 22vw) + 16px); }
 }
 @media (hover: none) {
   .for-keys { display: none; }

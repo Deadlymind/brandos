@@ -142,6 +142,17 @@ test("a logo becomes a guide, and undo gives the sample back", async ({ page }) 
   expect(problems).toEqual([]);
 });
 
+test("of two files given in quick succession the last one counts", async ({ page }) => {
+  await open(page, "/editor/");
+  await give(page, png(2400, 2400, (x, y) => [x % 256, y % 256, 120, 255], "large.png"));
+  await give(page, kite);
+  await expect(page.locator("h1")).toHaveText("Kite brand guide");
+  // The large picture takes longer to read, and must not come in afterwards.
+  await expect(page.locator(".contents").getByRole("button", { name: "Open logo" })).toBeEnabled();
+  await settle(page, 1500);
+  await expect(page.locator("h1")).toHaveText("Kite brand guide");
+});
+
 test("everything can be changed on the page and in the column, and taken back", async ({ page }) => {
   const problems = watch(page);
   await open(page, "/editor/");
@@ -471,6 +482,9 @@ test("a phone does the same job", async ({ browser, baseURL }) => {
 test("headings keep their words whole and stay on the page, in every typeface", async ({ page }) => {
   test.setTimeout(120_000);
   await open(page, "/editor/");
+  // Words that reach far above and below their lines.
+  await part(page, "Voice").click();
+  for (const [at, word] of ["Happy", "Überlegt", "Joyful"].entries()) await page.locator(".contents").getByRole("textbox", { name: `Adjective ${at + 1}` }).fill(word);
   await part(page, "Typography").click();
   const tiles = page.locator(".contents .family input");
   const wrong: string[] = [];
@@ -494,6 +508,8 @@ test("headings keep their words whole and stay on the page, in every typeface", 
             }
           }
         }
+        // Pages that are set in lines from the top to the foot have room for all of them.
+        for (const sheet of document.querySelectorAll(".strip .sheet:is(.split, .cover-page, .mark-text)")) if (sheet.scrollHeight > sheet.clientHeight + 8) found.push(`${tile}: page ${sheet.closest(".page")?.getAttribute("data-page")} is too full by ${sheet.scrollHeight - sheet.clientHeight}`);
         return found;
       }, at)),
     );
@@ -530,4 +546,13 @@ test("looks right in other sizes and languages", async ({ page }) => {
     expect(await overflow(page), name).toEqual([]);
     await shoot(page, `brandos-of-${name}`);
   }
+  // The visitor's own words in a script with signs above and below the letters.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/editor/?lang=ar");
+  await page.waitForFunction(() => document.documentElement.lang === "ar");
+  await page.locator(".strip button").nth(7).click();
+  const adjectives = page.locator(".table .large .words");
+  for (const [at, word] of ["هادئ", "دافئ", "دقيق"].entries()) await adjectives.nth(at).fill(word);
+  await settle(page, 400);
+  await shoot(page, "brandos-of-arabic-words");
 });

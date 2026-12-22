@@ -12,8 +12,8 @@ export type Mark =
   | { kind: "shapes"; width: number; height: number; shapes: Shape[]; main?: string }
   /** Pixels: the picture in its colours, and a stencil for one-colour versions unless it is a photograph. */
   | { kind: "picture"; width: number; height: number; image: Blob; stencil: Blob | null; plain: boolean };
-/** `wide` and `low` are measured, see Face. They are missing in work from before that. */
-export type Upload = { name: string; file: Blob; wide?: number; low?: number };
+/** `wide` and `low` are measured, see Face. They are missing in work from before that. `drawn`: a PDF cannot hold this file, so its words become pictures there. */
+export type Upload = { name: string; file: Blob; wide?: number; low?: number; drawn?: boolean };
 
 /** The parts of the brand that are words. `null` means nobody has written them yet: the sample's text stands in. */
 export type Words = {

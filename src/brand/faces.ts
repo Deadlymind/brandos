@@ -70,6 +70,9 @@ function advance(letter: string, face: Face): number {
   return width * face.wide;
 }
 
+/** Room below the last line of very large type, in em. The same number stands in manual.css. */
+const belowLast = 0.06;
+
 /** Rough width of a line of bold letters in em. Good enough to choose a size before the browser has drawn anything. */
 export function roughWidth(text: string, face: Face = faces[0], spacing = face.tight): number {
   // Accents stand above their letter and take no room of their own.
@@ -78,28 +81,45 @@ export function roughWidth(text: string, face: Face = faces[0], spacing = face.t
 }
 
 /**
- * The size at which a heading fits: no word wider than `room`, and no more
- * than `lines` lines. All in the same unit as `most`, the size it would like.
+ * The distance between the lines of very large type, in em: as tight as these
+ * letters allow before a "p" touches the dot of the "i" below it.
  */
-export function fitType(text: string, room: number, most: number, lines: number, face: Face = faces[0]): number {
+export function lineOf(text: string, face: Face = faces[0]): number {
+  const letters = text.normalize("NFD");
+  if (/[\u0600-\u06ff\u0900-\u09ff]/.test(letters)) return 1.3;
+  const below = /[gjpqyQ,;ţşçруфцщдЦЩД\u0323\u0327]/.test(letters) ? 0.2 + (face.low ?? 0) : 0;
+  // Capitals with an accent, and letters with two of them, are the tallest.
+  const above = /\p{Lu}\p{Mn}|\p{Mn}{2}/u.test(letters) ? 0.96 : 0.78;
+  return +Math.max(0.94, below + above + 0.02).toFixed(3);
+}
+
+/**
+ * The size at which a heading fits: no word wider than `room`, no more than
+ * `lines` lines, and all of them together no higher than `tall`. All in the
+ * same unit as `most`, the size it would like. A list has a new line for every entry.
+ */
+export function fitType(text: string | readonly string[], room: number, most: number, lines: number, face: Face = faces[0], tall = Number.POSITIVE_INFINITY): number {
+  const parts = [text].flat();
   // Scripts without spaces may break anywhere.
-  const words = /[\u3040-\u30ff\u4e00-\u9fff]/u.test(text) ? [...text] : text.split(/\s+/).filter(Boolean);
-  const widths = words.map((word) => roughWidth(word, face));
+  const words = parts.map((part) => (/[\u3040-\u30ff\u4e00-\u9fff]/u.test(part) ? [...part] : part.split(/\s+/).filter(Boolean)).map((word) => roughWidth(word, face)));
   const space = roughWidth(" ", face);
+  const high = lineOf(parts.join(" "), face);
   let size = most;
-  for (let step = 0; step < 120; step += 1) {
-    let count = 1;
-    let line = 0;
+  for (let step = 0; step < 160; step += 1) {
+    let count = parts.length;
     let fits = true;
-    for (const width of widths) {
-      const wide = width * size;
-      if (wide > room) fits = false;
-      if (line && line + space * size + wide > room) {
-        count += 1;
-        line = wide;
-      } else line += (line ? space * size : 0) + wide;
+    for (const widths of words) {
+      let line = 0;
+      for (const width of widths) {
+        const wide = width * size;
+        if (wide > room) fits = false;
+        if (line && line + space * size + wide > room) {
+          count += 1;
+          line = wide;
+        } else line += (line ? space * size : 0) + wide;
+      }
     }
-    if (fits && count <= lines) break;
+    if (fits && count <= lines && (count * high + belowLast + (face.low ?? 0)) * size <= tall) break;
     size *= 0.98;
   }
   return Math.floor(size * 10) / 10;
