@@ -19,13 +19,14 @@ import "./home.css";
 
 const shown = ["space", "never", "colour", "pairs", "type", "voice", "screen", "street"].map(spreadOf);
 const shownPages = shown.reduce((sum, spread) => sum + spread.pages.length, 0);
+const goTo = (top: number) => scrollTo({ top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 
 export function Home() {
   useLocale();
   const { brand, texts } = useBrand();
   const { take, busy } = useTake();
   const book = useRef<HTMLDivElement>(null);
-  const intake = useIntake({ accept: logoFiles, dropText: t("Drop your logo to put it on every page"), onFiles: (files) => void take(files).then(() => scrollTo({ top: 0, behavior: "smooth" })) });
+  const intake = useIntake({ accept: logoFiles, dropText: t("Drop your logo to put it on every page"), onFiles: (files) => void take(files).then(() => goTo(0)) });
 
   /** Goes to the spread before or after the one on screen. */
   const turn = useCallback((step: 1 | -1) => {
@@ -33,7 +34,7 @@ export function Home() {
     const tops = [0, ...[...(book.current?.children ?? [])].map((spread) => spread.getBoundingClientRect().top + scrollY - band)];
     const now = scrollY;
     const next = step > 0 ? tops.find((top) => top > now + 8) : tops.findLast((top) => top < now - 8);
-    if (next !== undefined) scrollTo({ top: next, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    if (next !== undefined) goTo(next);
   }, []);
   const across = (step: 1 | -1) => () => turn(document.dir === "rtl" ? (-step as 1 | -1) : step);
   useCommands([

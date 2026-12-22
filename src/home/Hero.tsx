@@ -19,7 +19,7 @@ export function Hero() {
       <div className="hero-words">
         <p>Pick a mark, a colour and a typeface, or drop your own logo. This page and the whole guide below change with it.</p>
       </div>
-      <div className="hero-mark" style={{ "--wide": size.width, "--high": size.height, "--gap": size.height * brand.space } as CSSProperties} data-wears="">
+      <div className="hero-mark" style={{ "--mark-wide": size.width, "--mark-high": size.height, "--mark-gap": size.height * brand.space } as CSSProperties} data-wears="">
         {lines.map((line) => (
           <i key={line} className={`rule ${line}`} />
         ))}

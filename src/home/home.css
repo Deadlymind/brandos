@@ -3,6 +3,12 @@ html:has(.home) { scroll-padding-block-end: 120px; }
 body:has(.home) .small-print { padding-block-end: 128px; }
 body:has(.home) { --k-toast-bottom: 116px; }
 
+/* From one mark to the next its shape and its clear space glide. The size of
+   the window is not part of that, so nothing lags behind it. */
+@property --mark-wide { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --mark-high { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --mark-gap { syntax: "<number>"; inherits: false; initial-value: 0; }
+
 /* First screen, down to the edge of the window: the bar lies on top of it. The
    paragraph and the mark stand on one line. The outermost lines mark the clear
    space, and end where the page has its margin. */
@@ -10,9 +16,9 @@ body:has(.home) { --k-toast-bottom: 116px; }
 .hero h1 { position: relative; z-index: 1; }
 .hero-words { position: relative; z-index: 1; grid-row: 2; align-self: end; padding-block-end: 14px; }
 .hero-words p { max-inline-size: 33em; }
-.hero-mark { --side: min(30vw, 52svh); --clear: calc(var(--gap) * var(--side)); --far: calc(var(--clear) * -1); position: relative; grid-area: 1 / 2 / 3; place-self: end; margin-inline-end: min(var(--clear), 9vw); width: calc(var(--wide) * var(--side)); height: calc(var(--high) * var(--side)); transition: width 220ms ease-out, height 220ms ease-out; }
+.hero-mark { --side: min(30vw, 52svh); --clear: calc(var(--mark-gap) * var(--side)); --far: calc(var(--clear) * -1); position: relative; grid-area: 1 / 2 / 3; place-self: end; margin-inline-end: min(var(--clear), 9vw); width: calc(var(--mark-wide) * var(--side)); height: calc(var(--mark-high) * var(--side)); transition: --mark-wide 220ms ease-out, --mark-high 220ms ease-out, --mark-gap 220ms ease-out; }
 .hero-mark > svg, .hero-mark > img, .hero-mark > span { position: absolute; inset: 0; width: 100%; height: 100%; }
-.rule { position: absolute; background: currentColor; opacity: 0.5; transition: inset 220ms ease-out; }
+.rule { position: absolute; background: currentColor; opacity: 0.5; }
 .rule:is(.top, .bottom) { inset-inline: -150vw; height: 1px; animation: draw 620ms cubic-bezier(0.2, 0.7, 0.1, 1) both; }
 .rule:is(.left, .right) { inset-block: -150vh; width: 1px; animation: drop 620ms cubic-bezier(0.2, 0.7, 0.1, 1) both; }
 /* These two would strike the headline through. */
@@ -136,7 +142,7 @@ body:has(.home) { --k-toast-bottom: 116px; }
 @media (max-width: 599px), (max-width: 760px) and (min-height: 521px) {
   .home { --bar: 162px; }
   /* What the words and the bar leave of the window. The mark shares it with its clear space. */
-  .hero-mark { --words: calc(568px + var(--high-letters, 0px)); --side: clamp(110px, (100svh - var(--words) - env(safe-area-inset-bottom)) / (var(--high) + 2 * var(--gap)), 62vw); }
+  .hero-mark { --words: calc(568px + var(--high-letters, 0px)); --side: clamp(110px, (100svh - var(--words) - env(safe-area-inset-bottom)) / (var(--mark-high) + 2 * var(--mark-gap)), 62vw); }
   .pick { grid-template-columns: repeat(6, minmax(0, 48px)); justify-content: center; gap: 0; padding-inline: 12px; }
   .pick-colour { grid-template-columns: repeat(8, minmax(0, 46px)); padding-inline: 8px; }
   .picker[data-open="mark"] #pick-mark, .picker[data-open="colour"] #pick-colour, .picker[data-open="type"] #pick-type { display: grid; }
