@@ -12,5 +12,4 @@ export const samples = [
   { id: "viaduct", name: "Dawdle", tagline: "By rail, the long way round.", width: 100, height: 76, d: "M0 0L100 0L100 76L0 76ZM8 76L44 76L44 54A18 18 0 0 0 8 54ZM56 76L92 76L92 54A18 18 0 0 0 56 54ZM8 27L22 27L22 16A7 7 0 0 0 8 16ZM30 27L44 27L44 16A7 7 0 0 0 30 16ZM56 27L70 27L70 16A7 7 0 0 0 56 16ZM78 27L92 27L92 16A7 7 0 0 0 78 16Z" },
 ] as const satisfies readonly Sample[];
 
-export type SampleId = (typeof samples)[number]["id"];
 export const sampleOf = (id: string): Sample | undefined => samples.find((sample) => sample.id === id);

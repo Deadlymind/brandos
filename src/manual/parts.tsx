@@ -3,9 +3,8 @@
 // the width of a page, so a page looks the same as a thumbnail, on a screen
 // and on paper.
 import type { CSSProperties, ReactNode } from "react";
-import { luminance } from "@/brand/colour";
 import { faceOf, fitType, roughWidth } from "@/brand/faces";
-import { type Brand, fitMark, type Mark, ratioOf, shapesOf, type Texts } from "@/brand/model";
+import { type Brand, fitMark, isCut, type Mark, ratioOf, shapesOf, type Texts } from "@/brand/model";
 import { addressOfBlob } from "@/files/pictures";
 
 /** Changes to the brand that are made on the page itself. Missing on pages that are only shown. */
@@ -24,7 +23,7 @@ export function MarkArt({ mark, tone, ground = "#ffffff", main = "var(--c0)", cl
     const paint = (colour: string | null | undefined) => {
       if (!colour) return "none";
       if (tone === "own") return colour === "brand" ? main : colour;
-      return colour !== "brand" && luminance(colour) > 0.8 && drawing.shapes.length > 1 ? ground : tone;
+      return isCut(colour, drawing.shapes) ? ground : tone;
     };
     return (
       <svg className={className} style={style} viewBox={`0 0 ${drawing.width} ${drawing.height}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true" data-wears="">
@@ -77,13 +76,8 @@ export function Lockup({ brand, texts, height, width, tone, ground, ink }: { bra
 
 type Ground = "main" | "accent" | "light" | "ink" | "support" | "paper" | "white";
 /** One page. "white" is white in every theme, for marks that are shown in their own colours. */
-export function Sheet({ ground, className = "", children, side, folio }: { ground: Ground; className?: string; children: ReactNode; side?: "start" | "end"; folio?: number }) {
-  return (
-    <div className={`sheet on-${ground} ${className}`}>
-      {children}
-      {folio ? <span className={`folio folio-${side}`}>{folio}</span> : null}
-    </div>
-  );
+export function Sheet({ ground, className = "", children }: { ground: Ground; className?: string; children: ReactNode }) {
+  return <div className={`sheet on-${ground} ${className}`}>{children}</div>;
 }
 
 /** The size for very large type that fits into this many units and lines. */
@@ -98,9 +92,4 @@ export function Title({ brand, children, room, most, lines }: { brand: Brand; ch
       {children}
     </h2>
   );
-}
-
-/** A thin straight line across the page. */
-export function Hair({ at, down = false, colour = "var(--c0)" }: { at: number; down?: boolean; colour?: string }) {
-  return <i className={down ? "hair hair-down" : "hair"} style={{ [down ? "insetInlineStart" : "top"]: u(at), backgroundColor: colour }} />;
 }

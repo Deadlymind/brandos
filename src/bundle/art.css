@@ -7,6 +7,8 @@
 .sheet.art { --u: calc(100cqw / var(--wide)); --small: calc(28 * var(--u)); width: 100%; height: calc(var(--high) * var(--u)); }
 .art.post { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: calc(70 * var(--u)); }
 .art.story { padding: calc(230 * var(--u)) calc(90 * var(--u)); }
+.bare { container-type: inline-size; font-optical-sizing: none; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.bare > * { --u: calc(100cqw / 1600); }
 @media (prefers-reduced-motion: reduce) {
   .art-frame { transition: none; }
 }

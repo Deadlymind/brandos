@@ -1,7 +1,7 @@
 // Draws sheets on a canvas, for PNG files.
 import type { Matrix, Segment } from "./path";
 import { canvasFrom, canvasOf } from "./pictures";
-import type { Pixels, Sheet, Tint, Word } from "./sheet";
+import { joined, type Pixels, type Sheet, type Tint, type Word } from "./sheet";
 import { rgb } from "@/brand/colour";
 
 function trace(path: readonly Segment[]): Path2D {
@@ -15,9 +15,6 @@ function trace(path: readonly Segment[]): Path2D {
   return outline;
 }
 const css = ({ hex, alpha }: Tint): string => `rgba(${rgb(hex).join(", ")}, ${alpha})`;
-
-/** Scripts whose letters change with their neighbours have to be drawn as whole words. */
-export const joined = /[\u0590-\u109f\u1780-\u17ff\ufb1d-\ufdff\ufe70-\ufeff]/;
 
 function write(context: CanvasRenderingContext2D, word: Word): void {
   context.font = word.font(word.size);

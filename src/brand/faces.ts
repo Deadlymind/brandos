@@ -17,6 +17,8 @@ export type Face = {
   axes?: string;
   /** Start of the names of its font files in /type/. Missing: the family belongs to the device. */
   file?: string;
+  /** The same for small text, where that has a drawing of its own. */
+  textFile?: string;
 };
 
 export const weights = [400, 500, 600, 700, 800] as const;
@@ -26,7 +28,7 @@ export const uploaded = "Custom";
 
 export const faces: readonly Face[] = [
   { id: "Schibsted Grotesk", css: "var(--f-schibsted), 'Loadout Script', sans-serif", heaviest: 800, scale: 1, tight: -0.045, partner: "Schibsted Grotesk", file: "schibsted-grotesk" },
-  { id: "Bodoni Moda", css: "var(--f-bodoni), 'Loadout Script', serif", heaviest: 800, scale: 1.02, tight: -0.03, partner: "DM Sans", axes: '"opsz" 96', file: "bodoni-moda" },
+  { id: "Bodoni Moda", css: "var(--f-bodoni), 'Loadout Script', serif", heaviest: 800, scale: 1.02, tight: -0.03, partner: "DM Sans", axes: '"opsz" 96', file: "bodoni-moda", textFile: "bodoni-moda-text" },
   { id: "Bitter", css: "var(--f-bitter), 'Loadout Script', serif", heaviest: 800, scale: 0.94, tight: -0.035, partner: "Bitter", file: "bitter" },
   { id: "Oswald", css: "var(--f-oswald), 'Loadout Script', sans-serif", heaviest: 700, scale: 1.12, tight: -0.015, partner: "DM Sans", file: "oswald" },
   { id: "Nunito", css: "var(--f-nunito), 'Loadout Script', sans-serif", heaviest: 800, scale: 0.98, tight: -0.04, partner: "Nunito", file: "nunito" },

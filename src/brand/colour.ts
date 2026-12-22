@@ -138,7 +138,7 @@ const apart = (a: string, b: string): number => Math.hypot(...rgb(a).map((value,
 
 /** Four companions for one colour: a pale neighbour, a paper tone, an ink and a greyed opposite. */
 export function derive(main: string): string[] {
-  const { c, h } = toLch(main);
+  const { l, c, h } = toLch(main);
   // Black, white and greys have no hue to work with, so they get a yellow neighbour.
   const grey = c < 0.03;
   const colours = [
@@ -150,9 +150,10 @@ export function derive(main: string): string[] {
   ];
   // A main colour close to one of its companions would leave two places looking the same.
   for (let at = 1; at < 5; at += 1) {
+    // The ink gets lighter and pale tones get darker. The greyed one moves away from the main colour.
+    const way = at === 3 || (at === 4 && l < toLch(colours[4]).l) ? 1 : -1;
     for (let step = 1; step < 12 && colours.some((other, index) => index !== at && apart(other, colours[at]) < 34); step += 1) {
       const tone = toLch(colours[at]);
-      const way = at === 2 ? -1 : at === 3 ? 1 : tone.l > 0.6 ? -1 : 1;
       colours[at] = fromLch({ ...tone, l: Math.min(0.99, Math.max(0.05, tone.l + way * 0.05)) });
     }
   }

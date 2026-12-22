@@ -3,20 +3,14 @@
 // the sizes that the networks ask for, measured in the pixels of the file.
 import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { dressPages } from "@/brand/dress";
-import { fitMark, ratioOf } from "@/brand/model";
+import { type Brand, fitMark, ratioOf } from "@/brand/model";
 import { largeSize, Lockup, MarkArt, MarkIn, type PageProps, u } from "@/manual/parts";
+import { social, type SocialFile } from "./list";
 import "@/manual/manual.css";
 import "./art.css";
 
-export type Art = {
-  file: string;
-  title: string;
-  width: number;
-  height: number;
-  /** Height of the mark on a cover, as a part of the picture. */
-  share?: number;
-  Art: ComponentType<PageProps & { art: Art }>;
-};
+export type Art = { file: SocialFile; width: number; height: number };
+type Picture = ComponentType<PageProps & { art: Art }>;
 
 function Flood({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`sheet art on-main ${className}`}>{children}</div>;
@@ -29,10 +23,12 @@ const Avatar = ({ brand }: PageProps) => (
   </Flood>
 );
 
+/** Height of the mark on a cover, as a part of the picture. */
+const covers: Partial<Record<SocialFile, number>> = { "x-header": 0.34, "linkedin-cover": 0.42, "facebook-cover": 0.32, "youtube-banner": 0.13 };
 /** Covers are cut differently on every device, so everything stays in the middle. */
 const Cover = ({ brand, texts, art }: PageProps & { art: Art }) => (
   <Flood className="centred">
-    <Lockup brand={brand} texts={texts} height={art.height * (art.share ?? 0.3)} width={art.width * 0.52} tone="var(--o0)" ground="var(--c0)" />
+    <Lockup brand={brand} texts={texts} height={art.height * (covers[art.file] ?? 0.3)} width={art.width * 0.52} tone="var(--o0)" ground="var(--c0)" />
   </Flood>
 );
 
@@ -66,23 +62,24 @@ const LinkPreview = ({ brand, texts }: PageProps) => (
   </Flood>
 );
 
-export const socialArt: readonly Art[] = [
-  { file: "avatar", title: "Avatar", width: 1024, height: 1024, Art: Avatar },
-  { file: "x-header", title: "X header", width: 1500, height: 500, share: 0.34, Art: Cover },
-  { file: "linkedin-cover", title: "LinkedIn cover", width: 1128, height: 191, share: 0.42, Art: Cover },
-  { file: "facebook-cover", title: "Facebook cover", width: 1640, height: 624, share: 0.32, Art: Cover },
-  { file: "youtube-banner", title: "YouTube banner", width: 2560, height: 1440, share: 0.13, Art: Cover },
-  { file: "post", title: "Post", width: 1080, height: 1080, Art: Post },
-  { file: "story", title: "Story", width: 1080, height: 1920, Art: Story },
-  { file: "link-preview", title: "Link preview", width: 1200, height: 630, Art: LinkPreview },
-];
-export const artOf = (file: string): Art => socialArt.find((art) => art.file === file) ?? socialArt[0];
+const pictures: Record<SocialFile, Picture> = { avatar: Avatar, "x-header": Cover, "linkedin-cover": Cover, "facebook-cover": Cover, "youtube-banner": Cover, post: Post, story: Story, "link-preview": LinkPreview };
+export const artOf = (file: SocialFile): Art => social.find((one) => one.file === file) ?? social[0];
 
 /** A picture of the kit, as large as the place it stands in. */
-export function ArtView({ art, brand, texts, style }: { art: Art; style?: CSSProperties } & PageProps) {
+export function ArtView({ art, brand, texts }: { art: Art } & PageProps) {
+  const Picture = pictures[art.file];
   return (
-    <div className="art-frame" style={{ ...(dressPages(brand) as CSSProperties), "--wide": art.width, "--high": art.height, ...style } as CSSProperties} data-art={art.file} data-user-content="">
-      <art.Art brand={brand} texts={texts} art={art} />
+    <div className="art-frame" style={{ ...dressPages(brand), "--wide": art.width, "--high": art.height } as CSSProperties} data-art={art.file} data-user-content="">
+      <Picture brand={brand} texts={texts} art={art} />
+    </div>
+  );
+}
+
+/** A place without paper, for what is saved on its own. One unit is 1/1600 of its width. */
+export function Bare({ brand, children }: { brand: Brand; children: ReactNode }) {
+  return (
+    <div className="bare" style={dressPages(brand) as CSSProperties} data-user-content="">
+      {children}
     </div>
   );
 }

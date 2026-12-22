@@ -12,8 +12,8 @@ export type PdfOptions = {
   rightToLeft?: boolean;
   /** Width of a page in millimetres. */
   width: number;
-  /** The font for a family and weight, or null when there is none to embed. */
-  font: (family: string, weight: number) => Font | null;
+  /** The font that a word is set in, or null when there is none to embed. */
+  font: (word: Word) => Font | null;
   /** Draws a text whose font cannot be embedded, or whose script needs a layout engine. */
   picture: (word: Word) => { pixels: Pixels; matrix: Matrix } | null;
   time?: Date;
@@ -129,7 +129,7 @@ export async function writePdf(sheets: readonly Sheet[], options: PdfOptions): P
   };
 
   const letters = async (word: Word): Promise<string> => {
-    const font = plain.test(word.text) ? options.font(word.family, word.weight) : null;
+    const font = plain.test(word.text) ? options.font(word) : null;
     const signs = [...word.text];
     const glyphs = font ? signs.map(font.glyph) : [];
     if (!font || glyphs.includes(0)) {

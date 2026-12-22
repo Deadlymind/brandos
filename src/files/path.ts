@@ -8,7 +8,6 @@ export type Segment =
 /** [a b c d e f], as in an SVG transform. */
 export type Matrix = readonly [number, number, number, number, number, number];
 
-export const identity: Matrix = [1, 0, 0, 1, 0, 0];
 /** First `inner`, then `outer`. */
 export const chain = (outer: Matrix, inner: Matrix): Matrix => [
   outer[0] * inner[0] + outer[2] * inner[1],

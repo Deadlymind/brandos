@@ -6,7 +6,7 @@ import { currentName, faceOf, faces, uploaded, type Weight, weights } from "./fa
 import { type Brand, first, limits, type Shape, sizes, spaces } from "./model";
 import { sampleOf } from "./samples";
 
-export type StoredLogo = { kind: "sample"; id: string } | { kind: "svg"; width: number; height: number; shapes: Shape[] } | { kind: "png"; data: string };
+export type StoredLogo = { kind: "sample"; id: string } | { kind: "svg"; width: number; height: number; shapes: Shape[]; main?: string } | { kind: "png"; data: string };
 export type StoredFont = { name: string; data: string };
 /** A brand with its files as text. */
 export type Project = Omit<Brand, "mark" | "upload"> & { logo: StoredLogo; font: StoredFont | null };
@@ -73,7 +73,10 @@ function shape(value: unknown): Shape {
 function logo(value: unknown): StoredLogo {
   if (!isRecord(value)) throw wrong();
   if (value.kind === "png") return png(value.data);
-  if (value.kind === "svg" && Array.isArray(value.shapes) && value.shapes.length <= 4000) return { kind: "svg", width: amount(value.width, 1e-3, 1e6), height: amount(value.height, 1e-3, 1e6), shapes: value.shapes.map(shape) };
+  if (value.kind === "svg" && Array.isArray(value.shapes) && value.shapes.length <= 4000) {
+    const main = value.main === undefined ? null : paint(value.main);
+    return { kind: "svg", width: amount(value.width, 1e-3, 1e6), height: amount(value.height, 1e-3, 1e6), shapes: value.shapes.map(shape), ...(main && main !== "brand" ? { main } : {}) };
+  }
   if (value.kind === "sample" && typeof value.id === "string" && sampleOf(value.id)) return { kind: "sample", id: value.id };
   throw wrong();
 }
@@ -172,7 +175,7 @@ export async function toProject({ mark, upload, ...brand }: Brand): Promise<Proj
     mark.kind === "sample"
       ? { kind: "sample", id: mark.id }
       : mark.kind === "shapes"
-        ? { kind: "svg", width: mark.width, height: mark.height, shapes: mark.shapes }
+        ? { ...mark, kind: "svg" }
         : { kind: "png", data: `data:image/png;base64,${await toBase64(mark.image)}` };
   return { ...brand, logo: kept, font: upload && { name: upload.name, data: await toBase64(upload.file) } };
 }

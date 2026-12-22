@@ -1,8 +1,9 @@
 "use client";
 // The palette in the proportions it is meant for, and which colours may stand on which.
-import { cmyk, hsl, inkOn, ratio, rgb } from "@/brand/colour";
+import { cmyk, hsl, inkOn, rgb } from "@/brand/colour";
 import { roles, shares } from "@/brand/model";
-import { locale, plural, t } from "@/i18n";
+import { plural, t } from "@/i18n";
+import { bestPairs, pairsOf, readableRatio } from "./measures";
 import { type PageProps, Sheet, Title } from "./parts";
 
 function Values({ hex, full = false }: { hex: string; full?: boolean }) {
@@ -52,25 +53,6 @@ export function ColourBands({ brand }: PageProps) {
   );
 }
 
-export type Pair = { ground: string; ink: string; ratio: number; use: "text" | "shapes" | "none" };
-/** Every colour on every other, white and black included. */
-export function pairsOf(colours: readonly string[]): { all: string[]; rows: (Pair | null)[][]; count: number; text: number } {
-  const every = [...colours, "#ffffff", "#000000"];
-  const all = every.filter((colour, index) => every.indexOf(colour) === index);
-  const rows = all.map((ground) =>
-    all.map((ink): Pair | null => {
-      if (ink === ground) return null;
-      const value = ratio(ground, ink);
-      return { ground, ink, ratio: value, use: value >= 4.5 ? "text" : value >= 3 ? "shapes" : "none" };
-    }),
-  );
-  const pairs = rows.flat().filter((pair) => pair !== null);
-  return { all, rows, count: pairs.length, text: pairs.filter((pair) => pair.use === "text").length };
-}
-
-/** Rounded down, so that 4.46 never looks like a pass. */
-export const readableRatio = (value: number): string => (Math.floor(value * 10) / 10).toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-
 export function PairMatrix({ brand }: PageProps) {
   const { all, rows } = pairsOf(brand.colours);
   const name = (colour: string) => {
@@ -104,14 +86,14 @@ export function PairMatrix({ brand }: PageProps) {
                     {readableRatio(pair.ratio)}
                   </td>
                 ) : pair.use === "shapes" ? (
-                  <td key={all[at]} className="weak" style={{ background: pair.ground, color: inkOn(pair.ground) }}>
+                  <td key={all[at]} style={{ background: pair.ground, color: inkOn(pair.ground) }}>
                     <svg viewBox="0 0 10 10" aria-hidden="true">
                       <path d="M10 5V10H5Z" fill={pair.ink} />
                     </svg>
                     {readableRatio(pair.ratio)}
                   </td>
                 ) : (
-                  <td key={all[at]} className="weak weak-none">
+                  <td key={all[at]} className="weak-none">
                     <svg viewBox="0 0 10 10" aria-hidden="true">
                       <path d="M0 0L10 10" stroke="#c4c4c4" strokeWidth="0.13" />
                     </svg>
@@ -125,19 +107,6 @@ export function PairMatrix({ brand }: PageProps) {
       </table>
     </Sheet>
   );
-}
-
-/** The strongest pairs of the palette itself, without repeating a ground. */
-export function bestPairs(colours: readonly string[], most = 3): Pair[] {
-  const pairs = pairsOf(colours)
-    .rows.flat()
-    .filter((pair) => pair?.use === "text" && colours.includes(pair.ground) && colours.includes(pair.ink)) as Pair[];
-  const chosen: Pair[] = [];
-  // The main colour comes first, wherever it can carry text.
-  for (const pair of pairs.sort((a, b) => Number(b.ground === colours[0]) - Number(a.ground === colours[0]) || b.ratio - a.ratio)) {
-    if (chosen.length < most && !chosen.some((other) => other.ground === pair.ground)) chosen.push(pair);
-  }
-  return chosen;
 }
 
 export function PairText({ brand, texts }: PageProps) {

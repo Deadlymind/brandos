@@ -1,50 +1,89 @@
 // Which files a brand kit holds. The page shows this list before the kit is
 // made, and the kit is made from it, so the two cannot disagree.
-import { type Brand, shapesOf, slug, type Texts } from "@/brand/model";
 import { faceOf } from "@/brand/faces";
+import { type Brand, type Mark, shapesOf, slug, type Texts } from "@/brand/model";
 
-export const logoSizes = [256, 512, 1024, 2048] as const;
-export const icons = [
-  { file: "favicon-16.png", size: 16 },
-  { file: "favicon-32.png", size: 32 },
-  { file: "favicon-48.png", size: 48 },
-  { file: "apple-touch-icon.png", size: 180 },
-  { file: "icon-192.png", size: 192 },
-  { file: "icon-512.png", size: 512 },
-  { file: "icon-maskable-512.png", size: 512 },
+/** Pictures for social networks, in the sizes that they ask for. */
+export const social = [
+  { file: "avatar", width: 1024, height: 1024 },
+  { file: "x-header", width: 1500, height: 500 },
+  { file: "linkedin-cover", width: 1128, height: 191 },
+  { file: "facebook-cover", width: 1640, height: 624 },
+  { file: "youtube-banner", width: 2560, height: 1440 },
+  { file: "post", width: 1080, height: 1080 },
+  { file: "story", width: 1080, height: 1920 },
+  { file: "link-preview", width: 1200, height: 630 },
 ] as const;
-const social = ["avatar-1024x1024", "x-header-1500x500", "linkedin-cover-1128x191", "facebook-cover-1640x624", "youtube-banner-2560x1440", "post-1080x1080", "story-1080x1920", "link-preview-1200x630"];
+export type SocialFile = (typeof social)[number]["file"];
 
-/** The families whose files may travel with the kit. */
-export const packedFaces = (brand: Brand) => [...new Set([brand.display, brand.body])].map(faceOf).filter((face) => face.file);
-/** Weights that are used of a family. */
-export function weightsOf(brand: Brand, id: string): number[] {
-  const wanted = new Set<number>();
-  if (brand.display === id) wanted.add(brand.weight);
-  if (brand.body === id) wanted.add(400).add(700);
-  return [...wanted].sort((a, b) => a - b);
+/** `part` is the share of the square that the mark covers: more where there are few pixels, less where a circle is cut out. */
+export const icons = [
+  { file: "favicon-16.png", size: 16, part: 0.72 },
+  { file: "favicon-32.png", size: 32, part: 0.62 },
+  { file: "favicon-48.png", size: 48, part: 0.56 },
+  { file: "apple-touch-icon.png", size: 180, part: 0.42 },
+  { file: "icon-192.png", size: 192, part: 0.42 },
+  { file: "icon-512.png", size: 512, part: 0.42 },
+  { file: "icon-maskable-512.png", size: 512, part: 0.28 },
+] as const;
+
+const logoSizes = [256, 512, 1024, 2048];
+/** Pixels are never blown up: a logo of 700 pixels comes in 256, 512 and 700. */
+export function logoSizesOf(mark: Mark): number[] {
+  if (mark.kind !== "picture") return logoSizes;
+  const own = Math.max(mark.width, mark.height);
+  return own > 2048 ? logoSizes : [...logoSizes.filter((size) => size < own), own];
 }
+
+/** What comes after the name of a logo file. A photograph has no versions in one colour. */
+export const tonesOf = (mark: Mark): { ending: string; tone: string }[] => [
+  { ending: "", tone: "own" },
+  ...(mark.kind !== "picture" || mark.stencil
+    ? [
+        { ending: "-black", tone: "#141414" },
+        { ending: "-white", tone: "#ffffff" },
+      ]
+    : []),
+];
+
+/** The font files that the brand uses and that may be passed on. */
+export function fontFilesOf({ display, body, weight }: Pick<Brand, "display" | "body" | "weight">): string[] {
+  const large = faceOf(display);
+  const small = faceOf(body);
+  const text = small.textFile ?? small.file;
+  return [
+    ...new Set([
+      ...(large.file ? [`${large.file}-${weight}.ttf`] : []),
+      ...(text ? [`${text}-400.ttf`, `${text}-700.ttf`] : []),
+      ...[large, small].flatMap(({ file }) => (file ? [`${file}-licence.txt`] : [])),
+    ]),
+  ].sort();
+}
+
+/** Start of the file names. */
+export const baseOf = (texts: Pick<Texts, "name">): string => slug(texts.name) || "brand";
+export const hasLockup = (brand: Brand, texts: Texts): boolean => !brand.named && texts.name.trim() !== "";
 
 export type Folder = { name: string; files: string[] };
 export function kitFolders(brand: Brand, texts: Texts): Folder[] {
-  const base = slug(texts.name) || "brand";
+  const base = baseOf(texts);
   const drawn = shapesOf(brand.mark) !== null;
-  // A photograph has no version in one colour.
-  const flat = drawn || (brand.mark.kind === "picture" && brand.mark.stencil !== null);
-  const tones = ["", ...(flat ? ["-black", "-white"] : [])];
+  const tones = tonesOf(brand.mark);
+  const fonts = fontFilesOf(brand);
   return [
     { name: "", files: ["readme.txt", `${base}-guide.pdf`, `${base}.brandos.json`] },
     {
       name: "logo",
-      files: [
-        ...tones.flatMap((tone) => [...(drawn ? [`${base}-logo${tone}.svg`] : []), ...logoSizes.map((size) => `${base}-logo${tone}-${size}.png`)]),
-        ...(brand.named || !texts.name ? [] : tones.map((tone) => `${base}-logo-with-name${tone}.png`)),
-      ],
+      files: tones.flatMap(({ ending }) => [
+        ...(drawn ? [`${base}-logo${ending}.svg`] : []),
+        ...logoSizesOf(brand.mark).map((size) => `${base}-logo${ending}-${size}.png`),
+        ...(hasLockup(brand, texts) ? [`${base}-logo-with-name${ending}.svg`, `${base}-logo-with-name${ending}.png`] : []),
+      ]),
     },
-    { name: "social", files: social.map((file) => `${base}-${file}.png`) },
+    { name: "social", files: social.map(({ file, width, height }) => `${base}-${file}-${width}x${height}.png`) },
     { name: "favicon", files: ["favicon.ico", ...(drawn ? ["favicon.svg"] : []), ...icons.map((icon) => icon.file), "site.webmanifest", "head.html"] },
     { name: "colours", files: ["tokens.css", "tokens.json", "palette.json", `${base}.ase`] },
-    ...(packedFaces(brand).length ? [{ name: "fonts", files: packedFaces(brand).flatMap((face) => [...weightsOf(brand, face.id).map((weight) => `${face.file}-${weight}.ttf`), `${face.file}-licence.txt`]) }] : []),
+    ...(fonts.length ? [{ name: "fonts", files: fonts }] : []),
   ];
 }
 export const kitCount = (folders: readonly Folder[]): number => folders.reduce((sum, folder) => sum + folder.files.length, 0);

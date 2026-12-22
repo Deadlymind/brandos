@@ -44,9 +44,11 @@ export function Home() {
   return (
     <div className="home">
       <Hero />
-      <Picker onLogo={intake.pick} busy={busy} onTurn={turn} />
+      <Picker onLogo={intake.pick} busy={busy} />
       <section className="book" aria-label={t("Pages of the guide")}>
-        <p className="book-note">{t("Below are {some} of the {all} pages of the guide. The left and right arrow keys turn them.", { some: shownPages, all: pageCount })}</p>
+        <p className="book-note">
+          <span>{t("Below are {some} of the {all} pages of the guide.", { some: shownPages, all: pageCount })}</span> <span className="for-keys">{t("The left and right arrow keys turn them.")}</span>
+        </p>
         <div ref={book}>
           {shown.map((spread) => (
             <SpreadView key={spread.id} spread={spread} brand={brand} texts={texts} flowing />
@@ -64,7 +66,7 @@ export function Home() {
               {busy ? t("Reading your logo") : t("Use my logo")}
             </button>
             <Link href="/editor/" className="button quiet">
-              {t("Open this in the editor")}
+              {t("Open editor")}
             </Link>
           </div>
         </div>

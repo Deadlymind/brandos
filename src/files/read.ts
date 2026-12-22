@@ -157,6 +157,7 @@ class Reader {
         steps: letters.map((one, index) => ((letters[index + 1]?.left ?? one.right) - one.left) * this.unit),
         family,
         weight,
+        axes: style.fontVariationSettings,
         tint,
         font: (units) => setting.replace("100px", `${units}px`),
         spacing,
@@ -184,12 +185,15 @@ class Reader {
   }
 }
 
-/** Reads one page. `width` is the width of the page in its own units. */
-export async function readSheet(page: HTMLElement, width: number, title: string): Promise<Sheet> {
+export type PictureCache = Map<string, Promise<Pixels>>;
+/**
+ * Reads one page. `width` is the width of the page in its own units. Pages
+ * that share a cache also share their pictures, which then go into a file once.
+ */
+export async function readSheet(page: HTMLElement, width: number, title: string, pictures: PictureCache = new Map()): Promise<Sheet> {
   const box = page.getBoundingClientRect();
   const reader = new Reader(box.left, box.top, width / box.width);
   reader.element(page);
-  const pictures = new Map<string, Promise<Pixels>>();
   await Promise.all(
     reader.waiting.map(async ({ address, use, at }) => {
       let pixels = pictures.get(address);

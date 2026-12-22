@@ -92,7 +92,7 @@ h1, .display {
 .button:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .button.quiet { background: transparent; border-color: var(--edge); color: var(--ink); }
 .button.quiet:hover { border-color: var(--ink); }
-.button:disabled { background: transparent; border-color: var(--line); color: var(--quiet); }
+.button:is(:disabled, [aria-disabled="true"]) { background: transparent; border-color: var(--line); color: var(--quiet); }
 
 /* The band on top of every page */
 .band { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 28px; height: var(--band); padding-inline: var(--gutter); background: var(--brand); color: var(--on-brand); }
@@ -126,6 +126,13 @@ h1, .display {
 @media (max-width: 900px) {
   :root { --band: 58px; }
   .band { gap: 8px; }
+  .band-pages a { padding-inline: 9px; }
+  /* Most languages have longer words than English. */
+  html:not([lang="en"]) .band-pages { display: none; }
+  html:not([lang="en"]) .band-tools { margin-inline-start: auto; }
+  html:not([lang="en"]) .band-menu { display: inline-grid; }
+}
+@media (max-width: 740px) {
   .band-pages { display: none; }
   .band-tools { margin-inline-start: auto; }
   .band-menu { display: inline-grid; }

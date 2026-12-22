@@ -1,10 +1,11 @@
 // From a file to a mark: finds out what kind of picture it is, cleans it and
 // reads its colours.
-import { addressOfBlob, canvasFrom, canvasOf, pixelsOf, toPng } from "@/files/pictures";
+import { addressOfBlob, canvasFrom, pixelsOf, toPng } from "@/files/pictures";
 import type { Pixels } from "@/files/sheet";
 import { palette, rgb } from "./colour";
+import { drawShapes } from "./drawn";
 import { ToolError } from "./errors";
-import { type Mark, nameFrom, type Shape } from "./model";
+import { type Mark, nameFrom, shapesOf } from "./model";
 import { cleanSvg, readOutlines } from "./outlines";
 import { contentOf, isOneColour, removeGround, stencilOf } from "./pixels";
 
@@ -44,27 +45,13 @@ export async function markFromPicture(address: string): Promise<{ mark: Mark; co
   };
 }
 
-/** Draws outlines small, to see how much of each colour there is. */
-export function drawShapes(width: number, height: number, shapes: readonly Shape[], main: string, size: number): CanvasRenderingContext2D {
-  const scale = size / Math.max(width, height);
-  const context = canvasOf(width * scale, height * scale);
-  context.scale(scale, scale);
-  const colour = (value: string) => (value === "brand" ? main : value);
-  for (const { d, fill, rule, stroke, line, cap, join } of shapes) {
-    const path = new Path2D(d);
-    if (fill) {
-      context.fillStyle = colour(fill);
-      context.fill(path, rule ?? "nonzero");
-    }
-    if (stroke) {
-      context.strokeStyle = colour(stroke);
-      context.lineWidth = line ?? 1;
-      context.lineCap = cap ?? "butt";
-      context.lineJoin = join ?? "miter";
-      context.stroke(path);
-    }
-  }
-  return context;
+/** The five colours of a mark, read again from its pixels. */
+export async function coloursOf(mark: Mark): Promise<string[]> {
+  if (mark.kind === "picture") return palette((await pixelsOf(addressOfBlob(mark.image), 600)).data);
+  const drawing = shapesOf(mark);
+  if (!drawing) throw new ToolError("No visible colours. Choose a different image.");
+  const context = drawShapes(drawing, "own", (mark.kind === "shapes" && mark.main) || "#000000", 300);
+  return palette(context.getImageData(0, 0, context.canvas.width, context.canvas.height).data);
 }
 
 export async function readLogo(file: File): Promise<Logo> {
@@ -79,10 +66,8 @@ export async function readLogo(file: File): Promise<Logo> {
   const svg = cleanSvg(await file.text());
   const outlines = readOutlines(svg);
   if (outlines) {
-    const { main = "#000000", ...drawing } = outlines;
-    const context = drawShapes(drawing.width, drawing.height, drawing.shapes, main, 300);
-    const colours = palette(context.getImageData(0, 0, context.canvas.width, context.canvas.height).data);
-    return { mark: { kind: "shapes", ...drawing }, colours, name, note: null };
+    const mark: Mark = { kind: "shapes", ...outlines };
+    return { mark, colours: await coloursOf(mark), name, note: null };
   }
   // The browser draws it once, large.
   const { width, height } = svg.viewBox.baseVal;

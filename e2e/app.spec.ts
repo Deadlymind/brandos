@@ -1,0 +1,470 @@
+// The journeys of this app: restyling the first page, making a guide out of a
+// logo, changing it where it stands, and taking the files along.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { inflateRawSync } from "node:zlib";
+import AxeBuilder from "@axe-core/playwright";
+import { type Download, expect, type Locator, type Page, test } from "@playwright/test";
+import { decodePDFRawStream, PDFDocument, PDFRawStream } from "pdf-lib";
+import { png, samples } from "./samples";
+import { overflow, settle, shoot, sizes, watch } from "./site";
+
+/** A kite in one colour, as a drawing program would save it. */
+const kite = { name: "kite-logo-final.svg", mimeType: "image/svg+xml", buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><g fill="#0b57d0"><path d="M100 20 150 80 100 150 50 80z"/><path d="m100 150 14 34H86z"/></g></svg>') };
+/** The same idea as a picture: a red ring on white paper. */
+const ring = png(420, 420, (x, y) => (Math.abs(Math.hypot(x - 210, y - 210) - 130) < 40 ? [216, 16, 31, 255] : [255, 255, 255, 255]), "ring.png");
+
+const open = async (page: Page, address: string) => {
+  await page.goto(address);
+  await settle(page);
+};
+const give = (page: Page, file: { name: string; mimeType: string; buffer: Buffer }) => page.locator('input[type="file"]').setInputFiles(file);
+const part = (page: Page, name: string) => page.locator(".contents").getByRole("button", { name });
+const brandColour = (page: Page) => page.locator("header").evaluate((band) => getComputedStyle(band).backgroundColor);
+
+async function saved(page: Page, click: () => Promise<void>): Promise<{ name: string; bytes: Buffer }> {
+  const waiting: Promise<Download> = page.waitForEvent("download", { timeout: 100_000 });
+  await click();
+  const file = await waiting;
+  return { name: file.suggestedFilename(), bytes: readFileSync(await file.path()) };
+}
+/** Keeps a file next to the pictures, for people to look at. */
+const keep = (name: string, bytes: Buffer) => {
+  mkdirSync("e2e/.shots", { recursive: true });
+  writeFileSync(`e2e/.shots/${name}`, bytes);
+};
+const pick = async (page: Page, title: string) => {
+  await page.getByRole("button", { name: "Other files" }).click();
+  await page.locator(".file-menu").getByRole("button", { name: title }).click();
+};
+
+/** Reads a ZIP by the list at its end. */
+function unzip(bytes: Buffer): Map<string, Buffer> {
+  const files = new Map<string, Buffer>();
+  const end = bytes.length - 22;
+  let at = bytes.readUInt32LE(end + 16);
+  for (let left = bytes.readUInt16LE(end + 10); left > 0; left -= 1) {
+    const [size, name, start] = [bytes.readUInt32LE(at + 20), bytes.readUInt16LE(at + 28), bytes.readUInt32LE(at + 42)];
+    const body = bytes.subarray(start + 30 + name, start + 30 + name + size);
+    files.set(bytes.toString("utf8", at + 46, at + 46 + name), bytes.readUInt16LE(at + 10) ? inflateRawSync(body) : body);
+    at += 46 + name;
+  }
+  return files;
+}
+const sizeOf = (picture: Buffer) => `${picture.readUInt32BE(16)}x${picture.readUInt32BE(20)}`;
+
+const serious = async (page: Page) => {
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  return violations.filter(({ impact }) => impact === "serious" || impact === "critical").map((found) => `${found.id}: ${found.nodes.slice(0, 3).map((node) => `${node.target.join(" ")} ${node.any[0]?.message ?? ""}`).join(" | ")}`);
+};
+
+test("the first page puts on the visitor's brand and hands it to the editor", async ({ page }) => {
+  const problems = watch(page);
+  await open(page, "/");
+  expect(await brandColour(page)).toBe("rgb(216, 16, 31)");
+  await page.getByRole("radio", { name: "Night Shift" }).check({ force: true });
+  await page.getByRole("radio", { name: "Blue" }).check({ force: true });
+  await page.getByRole("radio", { name: "Bodoni Moda" }).check({ force: true });
+  await expect.poll(() => brandColour(page)).toBe("rgb(11, 87, 208)");
+  await expect(page.locator(".book")).toContainText("An observatory for light sleepers.");
+  expect(await page.locator("h1").evaluate((title) => getComputedStyle(title).fontFamily)).toMatch(/bodoni/i);
+  await settle(page, 500);
+  await shoot(page, "brandos-of-another-brand");
+  await page.getByRole("link", { name: "Open editor" }).first().click();
+  await expect(page.locator("h1")).toHaveText("Night Shift brand guide");
+  expect(await brandColour(page)).toBe("rgb(11, 87, 208)");
+  // Tomorrow it is still there, and it is there before anything else is drawn.
+  await page.waitForTimeout(700);
+  await page.goto("/", { waitUntil: "commit" });
+  await page.waitForSelector("header");
+  expect(await brandColour(page)).toBe("rgb(11, 87, 208)");
+  await expect(page.getByRole("radio", { name: "Night Shift" })).toBeChecked();
+  expect(problems).toEqual([]);
+});
+
+test("the first page works with the keyboard alone", async ({ page }) => {
+  await open(page, "/");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await page.getByRole("radio", { name: "Slow Post" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("radio", { name: "Late Riser" })).toBeChecked();
+  await expect(page.locator(".book")).toContainText("Objects for slow mornings.");
+  // Choosing with the arrow keys does not turn the pages.
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("radio", { name: "Red" })).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => brandColour(page)).toBe("rgb(255, 106, 19)");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("radio", { name: "Schibsted Grotesk" })).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("radio", { name: "Bodoni Moda" })).toBeChecked();
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".picker").getByRole("link", { name: "Open editor" })).toBeFocused();
+  // Outside of a group the same keys turn the pages of the guide.
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => page.locator(".book .spread").first().evaluate((spread) => Math.round(spread.getBoundingClientRect().top - (document.querySelector("header")?.offsetHeight ?? 0)))).toBe(0);
+  await page.keyboard.press("ArrowLeft");
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+});
+
+test("a logo becomes a guide, and undo gives the sample back", async ({ page }) => {
+  const problems = watch(page);
+  await open(page, "/editor/");
+  await expect(page.locator("h1")).toHaveText("Slow Post brand guide");
+  await give(page, kite);
+  await expect(page.locator("h1")).toHaveText("Kite brand guide");
+  await expect.poll(() => brandColour(page)).toBe("rgb(11, 87, 208)");
+  // The logo stays a drawing: its two outlines are on the page.
+  await expect(page.locator(".table .mark-in svg path").first()).toBeAttached();
+  await settle(page, 400);
+  await shoot(page, "brandos-of-a-logo");
+  await page.locator(".k-toast").getByRole("button", { name: "Undo" }).click();
+  await expect(page.locator("h1")).toHaveText("Slow Post brand guide");
+  await page.keyboard.press("ControlOrMeta+Shift+z");
+  await expect(page.locator("h1")).toHaveText("Kite brand guide");
+  await give(page, ring);
+  await expect(page.locator(".k-toast").filter({ hasText: "Its white background was removed." })).toBeVisible();
+  await expect(page.locator("h1")).toHaveText("Ring brand guide");
+  await expect.poll(() => brandColour(page)).toBe("rgb(216, 16, 31)");
+  await page.locator(".strip").getByRole("button", { name: "Never" }).click();
+  await settle(page, 500);
+  await shoot(page, "brandos-of-a-picture");
+  expect(problems).toEqual([]);
+});
+
+test("everything can be changed on the page and in the column, and taken back", async ({ page }) => {
+  const problems = watch(page);
+  await open(page, "/editor/");
+  await part(page, "Voice").click();
+  const word = page.locator(".table").getByRole("textbox", { name: "Adjective 1" });
+  await word.click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.type("Patient");
+  await expect(page.locator(".contents").getByRole("textbox", { name: "Adjective 1" })).toHaveValue("Patient");
+  await page.keyboard.press("Enter");
+  await settle(page, 300);
+  await shoot(page, "brandos-of-the-voice");
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(word).toHaveText("Calm");
+  await page.keyboard.press("ControlOrMeta+Shift+z");
+  await expect(word).toHaveText("Patient");
+
+  await part(page, "Colour").click();
+  const primary = page.locator(".contents").getByRole("textbox", { name: "Primary" });
+  await primary.fill("#0b57");
+  await expect(page.getByText("Use #RGB or #RRGGBB")).toBeVisible();
+  await primary.fill("#007a4d");
+  await expect.poll(() => brandColour(page)).toBe("rgb(0, 122, 77)");
+  await page.getByRole("button", { name: "Match the other four to the primary colour" }).click();
+  await settle(page, 400);
+  await shoot(page, "brandos-of-the-colours");
+  await page.getByRole("radio", { name: "Palette 2" }).check({ force: true });
+  await expect.poll(() => brandColour(page)).toBe("rgb(24, 63, 56)");
+  await page.getByRole("button", { name: "Make Accent the primary colour" }).click();
+  await expect.poll(() => brandColour(page)).toBe("rgb(212, 244, 111)");
+
+  await part(page, "The mark").click();
+  await page.getByRole("spinbutton", { name: "Clear space" }).fill("50");
+  await expect(page.getByRole("slider", { name: "Clear space" })).toHaveValue("50");
+  await expect(page.locator(".strip")).toContainText("50 % of the height of the mark");
+  // Numbers that make no sense end at the limit.
+  await page.getByRole("spinbutton", { name: "Smallest height" }).fill("999");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("spinbutton", { name: "Smallest height" })).toHaveValue("40");
+
+  await part(page, "Typography").click();
+  await page.getByRole("radio", { name: "Oswald" }).check({ force: true });
+  await expect(page.locator(".table")).toContainText("Oswald 700");
+  await settle(page, 400);
+  await shoot(page, "brandos-of-the-type");
+  await give(page, samples.font());
+  await expect(page.locator(".table")).toContainText("Geist-Regular");
+  await page.getByRole("button", { name: "Remove font" }).click();
+  await expect(page.locator(".table")).not.toContainText("Geist-Regular");
+
+  await part(page, "Name").click();
+  await page.locator(".contents").getByRole("textbox", { name: "Brand name" }).fill("");
+  await expect(page.locator("h1")).toHaveText("Your brand guide");
+  await page.locator(".contents").getByRole("textbox", { name: "Brand name" }).fill("A name of thirty-six letters, no more");
+  await expect(page.locator(".contents").getByRole("textbox", { name: "Brand name" })).toHaveValue("A name of thirty-six letters, no mor");
+  await settle(page, 300);
+  await shoot(page, "brandos-of-the-name");
+  await page.getByRole("button", { name: "Restore sample" }).click();
+  await expect(page.locator("h1")).toHaveText("Slow Post brand guide");
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(page.locator("h1")).toHaveText("A name of thirty-six letters, no mor brand guide");
+  expect(problems).toEqual([]);
+});
+
+test("the brand kit holds every file that the first page lists", async ({ page }) => {
+  test.setTimeout(150_000);
+  const problems = watch(page);
+  await open(page, "/");
+  const promised = await page.locator(".kit-list > div").evaluateAll((folders) =>
+    folders.flatMap((folder) => [...folder.querySelectorAll("li")].map((file) => `${folder.querySelector("strong")?.textContent ?? ""}${file.textContent}`)),
+  );
+  expect(promised.length).toBeGreaterThan(40);
+  await open(page, "/editor/");
+  await expect(page.locator(".kit-button")).toContainText(`${promised.length} files in one ZIP`);
+  const { name, bytes } = await saved(page, async () => {
+    await page.getByRole("button", { name: "Download brand kit" }).click();
+    await expect(page.locator(".kit-button progress")).toBeVisible();
+    await shoot(page, "brandos-of-a-download");
+  });
+  expect(name).toBe("slow-post-brand-kit.zip");
+  await expect(page.locator(".k-toast").filter({ hasText: "Saved slow-post-brand-kit.zip" })).toBeVisible();
+  const files = unzip(bytes);
+  expect([...files.keys()].sort()).toEqual([...promised].sort());
+  const file = (path: string) => files.get(path) ?? Buffer.alloc(0);
+  // Pictures have the size that their name says.
+  for (const [path, picture] of files) {
+    const [, size] = path.match(/-(\d+x\d+)\.png$/) ?? [];
+    if (size) expect(sizeOf(picture), path).toBe(size);
+    if (path.endsWith(".png")) expect(picture.subarray(0, 8).toString("latin1"), path).toBe("\x89PNG\r\n\x1a\n");
+    if (path.endsWith(".svg")) expect(picture.toString(), path).toMatch(/^<svg xmlns[^>]+viewBox/);
+    if (path.endsWith(".ttf")) expect(picture.readUInt32BE(0), path).toBe(0x00010000);
+    expect(picture.length, path).toBeGreaterThan(20);
+  }
+  expect(sizeOf(file("favicon/icon-192.png"))).toBe("192x192");
+  expect(sizeOf(file("logo/slow-post-logo-1024.png"))).toBe("1024x831");
+  expect(file("favicon/favicon.ico").readUInt16LE(4)).toBe(3);
+  expect(file("colours/tokens.css").toString()).toContain("--brand-primary: #d8101f;");
+  expect(JSON.parse(file("colours/tokens.json").toString()).brand.color.primary.$value.hex).toBe("#d8101f");
+  expect(file("readme.txt").toString()).toContain("Slow Post, Brand kit");
+  expect(file("fonts/schibsted-grotesk-licence.txt").toString()).toContain("SIL OPEN FONT LICENSE");
+  for (const path of ["logo/slow-post-logo-with-name.png", "logo/slow-post-logo-with-name-black.svg", "logo/slow-post-logo.svg", "social/slow-post-story-1080x1920.png", "social/slow-post-linkedin-cover-1128x191.png", "social/slow-post-post-1080x1080.png", "social/slow-post-link-preview-1200x630.png", "favicon/favicon-16.png"]) keep(`kit-${path.split("/")[1]}`, file(path));
+
+  // The guide is a document: 22 square pages, words that can be searched, and its typeface inside.
+  const guide = file("slow-post-guide.pdf");
+  keep("kit-guide.pdf", guide);
+  const pdf = await PDFDocument.load(guide, { updateMetadata: false });
+  expect(pdf.getPageCount()).toBe(22);
+  expect(pdf.getPage(3).getWidth()).toBeCloseTo(595.28, 1);
+  expect(pdf.getTitle()).toContain("Slow Post");
+  const parts = pdf.context.enumerateIndirectObjects().map(([, object]) => object);
+  const streams = parts.filter((object) => object instanceof PDFRawStream);
+  const pages = streams.filter((stream) => !stream.dict.toString().includes("/Type") && !stream.dict.toString().includes("/Length1")).map((stream) => Buffer.from(decodePDFRawStream(stream).decode()).toString("latin1"));
+  expect(pages.filter((content) => content.includes("BT /F")).length).toBeGreaterThan(17);
+  expect(parts.filter((object) => object.toString().includes("/FontFile2")).length).toBeGreaterThan(1);
+  // The sample logo and all letters are outlines, so there is no picture in the file at all.
+  expect(streams.filter((stream) => stream.dict.toString().includes("/Subtype /Image")).length).toBe(0);
+  expect(problems).toEqual([]);
+});
+
+test("single files: pages as pictures, colours for other programs, and the project", async ({ page }) => {
+  test.setTimeout(120_000);
+  const problems = watch(page);
+  await open(page, "/editor/");
+  await give(page, kite);
+  await expect(page.locator("h1")).toHaveText("Kite brand guide");
+  await page.getByRole("button", { name: "Other files" }).click();
+  await expect(page.locator(".file-menu")).toBeVisible();
+  await shoot(page, "brandos-of-the-other-files");
+  expect(await serious(page)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".file-menu")).toBeHidden();
+
+  await page.locator(".strip").getByRole("button", { name: "Clear space" }).click();
+  const picture = await saved(page, () => pick(page, "Save pages 4–5 as PNG"));
+  expect(picture.name).toBe("kite-pages-4-5.png");
+  expect(sizeOf(picture.bytes)).toBe("2400x1200");
+  keep("pages-4-5.png", picture.bytes);
+  const drawing = await saved(page, () => pick(page, "Save pages 4–5 as SVG"));
+  expect(drawing.bytes.toString()).toMatch(/^<svg xmlns="[^"]+" width="1200" height="600"/);
+  expect(drawing.bytes.toString()).not.toContain("<text");
+  keep("pages-4-5.svg", drawing.bytes);
+  const css = await saved(page, () => pick(page, "Export CSS"));
+  expect(css.name).toBe("kite-tokens.css");
+  expect(css.bytes.toString()).toContain("--brand-primary: #0b57d0;");
+  const swatches = await saved(page, () => pick(page, "Swatches"));
+  expect(swatches.bytes.toString("latin1", 0, 4)).toBe("ASEF");
+  const list = await saved(page, () => pick(page, "Palette JSON"));
+  expect(JSON.parse(list.bytes.toString()).colors[0].hex).toBe("#0b57d0");
+
+  const project = await saved(page, () => pick(page, "Save project"));
+  expect(project.name).toBe("kite.brandos.json");
+  await part(page, "Name").click();
+  await page.getByRole("button", { name: "Restore sample" }).click();
+  await expect(page.locator("h1")).toHaveText("Slow Post brand guide");
+  await give(page, { name: project.name, mimeType: "application/json", buffer: project.bytes });
+  await expect(page.locator("h1")).toHaveText("Kite brand guide");
+  await expect.poll(() => brandColour(page)).toBe("rgb(11, 87, 208)");
+  expect(problems).toEqual([]);
+});
+
+test("work survives closing the page, and can be forgotten", async ({ page }) => {
+  await open(page, "/editor/");
+  await give(page, ring);
+  await expect(page.locator("h1")).toHaveText("Ring brand guide");
+  await part(page, "Name").click();
+  await page.locator(".contents").getByRole("textbox", { name: "Tagline" }).fill("Round, mostly.");
+  await expect(page.getByText("Saved on this device")).toBeVisible();
+  await page.waitForTimeout(700);
+  await page.reload();
+  await expect(page.locator("h1")).toHaveText("Ring brand guide");
+  await part(page, "Name").click();
+  await expect(page.locator(".contents").getByRole("textbox", { name: "Tagline" })).toHaveValue("Round, mostly.");
+  await open(page, "/privacy/");
+  await page.getByRole("button", { name: "Clear saved work" }).click();
+  await page.waitForTimeout(500);
+  await open(page, "/editor/");
+  await expect(page.locator("h1")).toHaveText("Slow Post brand guide");
+});
+
+test("work from the first version of BrandOS is still there", async ({ page }) => {
+  await page.goto("/privacy/");
+  await page.evaluate(() => {
+    const draft = { format: "brandos", version: 1, brand: "Fern & Sons", tagline: "Since Tuesday", notes: "Keep it upright.", colors: ["#183f38", "#d4f46f", "#e6ede0", "#314842", "#30ae82"], logo: null, face: null, font: "Space Grotesk Variable", body: "Georgia", weight: 700, pages: ["cover"] };
+    localStorage.setItem("brandos.draft.v1", JSON.stringify(draft));
+  });
+  await open(page, "/editor/");
+  await expect(page.locator("h1")).toHaveText("Fern & Sons brand guide");
+  expect(await brandColour(page)).toBe("rgb(24, 63, 56)");
+});
+
+test("files that cannot be used are refused in plain words, and nothing is lost", async ({ page }) => {
+  await open(page, "/editor/");
+  const refused = (text: string): Locator => page.locator(".k-toast").filter({ hasText: text });
+  await give(page, { name: "broken.svg", mimeType: "image/svg+xml", buffer: Buffer.from("<svg><path") });
+  await expect(refused("This SVG file is damaged.")).toBeVisible();
+  await give(page, { name: "broken.png", mimeType: "image/png", buffer: Buffer.from("not a picture") });
+  await expect(refused("This picture cannot be read.")).toBeVisible();
+  await give(page, { name: "blank.png", mimeType: "image/png", buffer: png(20, 20, () => [0, 0, 0, 0]).buffer });
+  await expect(refused("No visible colours.")).toBeVisible();
+  await give(page, { name: "font.ttf", mimeType: "font/ttf", buffer: Buffer.from("not a font at all") });
+  await expect(refused("Use a TTF, OTF, WOFF or WOFF2 file up to 4 MB.")).toBeVisible();
+  await give(page, { name: "other.json", mimeType: "application/json", buffer: Buffer.from('{"format":"something else"}') });
+  await expect(refused("Choose a valid BrandOS project file.")).toBeVisible();
+  await expect(page.locator("h1")).toHaveText("Slow Post brand guide");
+  // Nothing in an SVG can run, move or load anything.
+  await give(page, { name: "sly.svg", mimeType: "image/svg+xml", buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" onload="document.title=1"><script>document.title=2</script><image href="https://example.com/x.png" width="10" height="10"/><path d="M0 0H10V10H0z" fill="#007a4d"/></svg>') });
+  await expect(page.locator("h1")).toHaveText("Sly brand guide");
+  expect(await page.title()).not.toMatch(/^[12]$/);
+});
+
+test("without its typeface the guide is not saved half done", async ({ page }) => {
+  test.setTimeout(90_000);
+  await open(page, "/editor/");
+  await page.route("**/type/**", (route) => route.abort());
+  await pick(page, "Download PDF");
+  const toast = page.locator(".k-toast").filter({ hasText: "The typeface for this file could not be loaded." });
+  await expect(toast).toBeVisible({ timeout: 40_000 });
+  await page.unroute("**/type/**");
+  const { name, bytes } = await saved(page, () => toast.getByRole("button", { name: "Try again" }).click());
+  expect(name).toBe("slow-post-guide.pdf");
+  expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
+});
+
+test("turning pages and changing them by keyboard", async ({ page }) => {
+  await open(page, "/editor/");
+  const pages = page.locator(".pager").getByRole("status");
+  await expect(pages).toHaveText("2–3 of 22");
+  await page.locator("body").press("ArrowRight");
+  await expect(pages).toHaveText("4–5 of 22");
+  await page.locator("body").press("ArrowRight");
+  await page.locator("body").press("ArrowRight");
+  await expect(pages).toHaveText("8–9 of 22");
+  // The settings follow the pages.
+  await expect(part(page, "Colour")).toHaveAttribute("aria-expanded", "true");
+  await part(page, "The mark").focus();
+  await page.keyboard.press("Enter");
+  await expect(pages).toHaveText("2–3 of 22");
+  await page.getByRole("slider", { name: "Clear space" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("slider", { name: "Clear space" })).toHaveValue("30");
+  await expect(pages).toHaveText("2–3 of 22");
+  await page.getByRole("button", { name: "Zoom in" }).press("Enter");
+  await page.keyboard.press("Enter");
+  await settle(page, 300);
+  await shoot(page, "brandos-of-a-closer-look");
+  const zipped = await saved(page, () => page.keyboard.press("ControlOrMeta+s"));
+  expect(zipped.name).toBe("slow-post-brand-kit.zip");
+});
+
+test("every part of the settings is accessible and has something to say", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "/editor/");
+  for (const [name, dark] of [["Name", false], ["Colour", true], ["Typography", false], ["Voice", true], ["At work", false]] as const) {
+    await page.emulateMedia({ colorScheme: dark ? "dark" : "light", reducedMotion: "reduce" });
+    await part(page, name).click();
+    await settle(page, 200);
+    expect(await serious(page), name).toEqual([]);
+  }
+  await shoot(page, "brandos-of-the-work");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await part(page, "Typography").click();
+  await settle(page, 300);
+  await shoot(page, "brandos-of-the-dark");
+});
+
+test("a phone does the same job", async ({ browser, baseURL }) => {
+  test.setTimeout(150_000);
+  const context = await browser.newContext({ baseURL, viewport: sizes.phone, hasTouch: true, isMobile: true, acceptDownloads: true, locale: "en-US", serviceWorkers: "block" });
+  const page = await context.newPage();
+  const problems = watch(page);
+  await open(page, "/");
+  await page.getByRole("button", { name: "Colour" }).tap();
+  await page.getByRole("radio", { name: "Yellow" }).check({ force: true });
+  await expect.poll(() => brandColour(page)).toBe("rgb(255, 200, 0)");
+  await settle(page, 400);
+  await shoot(page, "brandos-of-a-phone-in-yellow");
+  await page.locator(".hero").getByRole("link", { name: "Open editor" }).tap();
+  await expect(page.locator("h1")).toHaveText("Slow Post brand guide");
+  await give(page, kite);
+  await expect(page.locator("h1")).toHaveText("Kite brand guide");
+  await settle(page, 400);
+  await shoot(page, "brandos-of-a-phone");
+  await part(page, "Name").tap();
+  const tagline = page.locator(".contents").getByRole("textbox", { name: "Tagline" });
+  await tagline.fill("Up, mostly.");
+  await expect(page.locator(".table")).toContainText("Up, mostly.");
+  await expect(page.locator(".table")).toBeInViewport({ ratio: 0.9 });
+  await expect(page.getByRole("button", { name: "Download brand kit" })).toBeInViewport({ ratio: 1 });
+  await settle(page, 300);
+  await shoot(page, "brandos-of-a-phone-at-the-name");
+  await page.getByRole("button", { name: "Undo" }).first().tap();
+  await expect(page.locator(".table")).not.toContainText("Up, mostly.");
+  await part(page, "Colour").tap();
+  await settle(page, 300);
+  await shoot(page, "brandos-of-a-phone-at-the-colours");
+  expect(await overflow(page)).toEqual([]);
+  await page.getByRole("button", { name: "Other files" }).tap();
+  await settle(page, 200);
+  await shoot(page, "brandos-of-a-phone-with-other-files");
+  await page.keyboard.press("Escape");
+  const { name, bytes } = await saved(page, () => page.getByRole("button", { name: "Download brand kit" }).tap());
+  expect(name).toBe("kite-brand-kit.zip");
+  expect(unzip(bytes).size).toBeGreaterThan(40);
+  expect(problems).toEqual([]);
+  await context.close();
+});
+
+test("looks right in other sizes and languages", async ({ page }) => {
+  test.setTimeout(150_000);
+  for (const [name, address, width, height] of [
+    ["home-1280", "/", 1280, 720],
+    ["home-1024", "/", 1024, 768],
+    ["home-1920", "/", 1920, 1080],
+    ["home-360", "/", 360, 740],
+    ["editor-1024", "/editor/", 1024, 768],
+    ["editor-1920", "/editor/", 1920, 1080],
+    ["editor-360", "/editor/", 360, 740],
+    ["home-de", "/?lang=de", 1440, 900],
+    ["editor-de", "/editor/?lang=de", 1440, 900],
+    ["editor-ar", "/editor/?lang=ar", 1440, 900],
+    ["editor-ja", "/editor/?lang=ja", 1440, 900],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto(address);
+    const [, lang] = address.split("lang=");
+    if (lang) await page.waitForFunction((wanted) => document.documentElement.lang === wanted, lang);
+    await settle(page, 500);
+    expect(await overflow(page), name).toEqual([]);
+    await shoot(page, `brandos-of-${name}`);
+  }
+});

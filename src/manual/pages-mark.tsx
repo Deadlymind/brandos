@@ -1,16 +1,12 @@
 "use client";
 // Cover, the mark, its clear space, and what never to do with it.
 import type { CSSProperties, ReactNode } from "react";
-import { fromLch, inkOn, ratio, toLch } from "@/brand/colour";
+import { inkOn } from "@/brand/colour";
 import { fitMark, limits, ratioOf } from "@/brand/model";
 import { t } from "@/i18n";
+import { clearSpace, drowning, foreign, millimetre, onScreen, sizeSteps } from "./measures";
 import { largeSize, MarkArt, MarkIn, type PageProps, Sheet, Title, u } from "./parts";
 import { Words } from "./Words";
-
-/** One millimetre on a page that is 210 millimetres wide. */
-export const millimetre = 600 / 210;
-/** Pixels of a millimetre at 96 to the inch, which is what browsers count with. */
-export const onScreen = (height: number): number => Math.round((height * 96) / 25.4);
 
 export function Cover({ brand, texts, edit }: PageProps) {
   return (
@@ -53,7 +49,7 @@ export function MarkText({ brand, texts, edit }: PageProps) {
     <Sheet ground="paper" className="mark-text">
       <div className="pad">
         <Title brand={brand}>{t("The mark")}</Title>
-        <div className="cols low">
+        <div className="cols">
           <Words value={texts.notes} most={limits.notes} label={t("Logo usage")} onChange={edit && ((notes) => edit({ notes }, "notes"))} />
           <p>{t("On white it has its own colours. On a colour it is white or black, whichever is easier to read.")}</p>
         </div>
@@ -67,13 +63,6 @@ export function MarkText({ brand, texts, edit }: PageProps) {
       </div>
     </Sheet>
   );
-}
-
-/** Where the lines of the clear-space drawing run, all in units of the page. */
-export function clearSpace(shape: number, space: number, room = 470): { width: number; height: number; gap: number } {
-  const size = fitMark(shape, 330);
-  const scale = Math.min(1, room / (size.width + 2 * space * size.height), room / (size.height * (1 + 2 * space)));
-  return { width: size.width * scale, height: size.height * scale, gap: size.height * scale * space };
 }
 
 export function SpacePlate({ brand }: PageProps) {
@@ -102,12 +91,6 @@ export function SpacePlate({ brand }: PageProps) {
       ) : null}
     </Sheet>
   );
-}
-
-/** How many times the smallest size: that size itself, and two larger ones when the row has room for them. */
-export function sizeSteps(shape: number, smallest: number): number[] {
-  const most = Math.min(3, 170 / smallest, (480 / (smallest * shape) - 1.5) / 1.5);
-  return most < 1.3 ? [1] : [most, (1 + most) / 2, 1];
 }
 
 export function SpaceText({ brand }: PageProps) {
@@ -145,26 +128,11 @@ function Sample({ brand, tone = "own", ground, main, size = 150, style }: { bran
   );
 }
 
-/** A tone so close to the main colour that the mark drowns in it. */
-export function drowning(main: string): string {
-  const tone = toLch(main);
-  const way = tone.l > 0.55 ? -1 : 1;
-  for (let step = 0.05; step < 0.4; step += 0.02) {
-    const ground = fromLch({ ...tone, l: tone.l + way * step });
-    if (ratio(ground, main) > 1.32) return ground;
-  }
-  return "#8a8a8a";
-}
-/** A colour that has nothing to do with the palette. */
-const foreign = (main: string): string => {
-  const { l, c, h } = toLch(main);
-  return fromLch({ l: Math.min(0.74, Math.max(0.55, l)), c: Math.max(0.16, c), h: h + 150 });
-};
-
-export function mistakes(brand: PageProps["brand"]): { id: string; rule: string; ground?: string; art: ReactNode }[] {
+function mistakes(brand: PageProps["brand"]): { id: string; rule: string; ground?: string; art: ReactNode }[] {
   const [main] = brand.colours;
-  const fit = fitMark(ratioOf(brand.mark), 150, 150, 0.7);
-  const near = Math.min(10, brand.space * fit.height * 0.3);
+  const narrow = 126;
+  const fit = fitMark(ratioOf(brand.mark), narrow, narrow, 0.7);
+  const near = Math.min(9, brand.space * fit.height * 0.3);
   return [
     { id: "stretch", rule: t("Do not stretch it."), art: <Sample brand={brand} style={{ transform: "scale(1.42, 0.62)" }} /> },
     { id: "turn", rule: t("Do not turn it."), art: <Sample brand={brand} style={{ transform: "rotate(-24deg)" }} /> },
@@ -180,7 +148,7 @@ export function mistakes(brand: PageProps["brand"]): { id: string; rule: string;
           <i style={{ right: 0, top: u(30 + near), width: u(46), height: u(fit.height) }} />
           <i style={{ left: 0, right: u(40), bottom: u(18), height: u(12) }} />
           <i style={{ left: 0, right: u(110), bottom: 0, height: u(12) }} />
-          <Sample brand={brand} style={{ position: "absolute", left: u(46 + near), top: u(30 + near) }} />
+          <Sample brand={brand} size={narrow} style={{ position: "absolute", left: u(46 + near), top: u(30 + near) }} />
         </span>
       ),
     },
@@ -195,19 +163,21 @@ export function mistakes(brand: PageProps["brand"]): { id: string; rule: string;
         </span>
       ),
     },
-    { id: "cut", rule: t("Do not cut it off."), art: <Sample brand={brand} size={330} style={{ position: "absolute", left: "42%", top: "34%" }} /> },
+    { id: "cut", rule: t("Do not cut it off."), art: <Sample brand={brand} size={330} style={{ position: "absolute", left: u(112), top: u(-74) }} /> },
   ];
 }
 
-function Mistake({ rule, ground = "#ffffff", art, id }: ReturnType<typeof mistakes>[number]) {
+function Mistake({ rule, ground = "#ffffff", art }: ReturnType<typeof mistakes>[number]) {
   const ink = inkOn(ground);
   return (
-    <div className={`mistake mistake-${id}`} style={{ background: ground, color: ink }}>
-      <div className="mistake-art">{art}</div>
-      <svg className="cross" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 0L300 300M300 0L0 300" fill="none" stroke={ink} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-      </svg>
-      <p style={{ background: ground }}>{rule}</p>
+    <div className="mistake" style={{ background: ground, color: ink }}>
+      <div className="mistake-art">
+        {art}
+        <svg className="cross" viewBox="0 0 240 190" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 0L240 190M240 0L0 190" fill="none" stroke={ink} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        </svg>
+      </div>
+      <p>{rule}</p>
     </div>
   );
 }

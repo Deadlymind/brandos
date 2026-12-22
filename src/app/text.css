@@ -19,7 +19,7 @@
 .answers summary::-webkit-details-marker { display: none; }
 .answers summary svg { transition: transform 160ms ease-out; }
 .answers details[open] summary svg { transform: rotate(45deg); }
-.answers details p { padding-block-end: 26px; margin-inline-start: calc((100% + var(--gutter)) / 3); }
+.answers details p { padding-block-end: 26px; margin-inline-start: calc(100% / 3 + var(--gutter) * 2 / 3); }
 
 .lost { min-height: calc(100svh - var(--band) - 80px); display: flex; flex-direction: column; justify-content: space-between; }
 .lost p { max-inline-size: 34em; margin-block-end: 24px; }

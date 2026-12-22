@@ -24,6 +24,8 @@ type Store = Omit<History<Brand>, "value" | "set"> & {
   savedAt: number | null;
   /** This device does not store anything. */
   refused: boolean;
+  /** Puts the sample back. Undo brings the work back. */
+  restore: () => void;
   /** Removes the stored work and starts with the sample. */
   forget: () => Promise<void>;
 };
@@ -88,6 +90,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
       }, label),
     [set],
   );
+  const restore = useCallback(() => set(first), [set]);
   const forget = useCallback(async () => {
     reset(first);
     await drop();
@@ -96,7 +99,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
   // The sample's texts change with the language of the page.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the language is read inside of textsOf
   const texts = useMemo(() => textsOf(brand), [brand, language]);
-  const store = useMemo<Store>(() => ({ brand, texts, change, own, ready: moved, savedAt, refused, forget, undo, redo, canUndo, canRedo, reset }), [brand, texts, change, own, moved, savedAt, refused, forget, undo, redo, canUndo, canRedo, reset]);
+  const store = useMemo<Store>(() => ({ brand, texts, change, own, ready: moved, savedAt, refused, restore, forget, undo, redo, canUndo, canRedo, reset }), [brand, texts, change, own, moved, savedAt, refused, restore, forget, undo, redo, canUndo, canRedo, reset]);
   return <Context value={store}>{children}</Context>;
 }
 

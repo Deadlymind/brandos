@@ -1,6 +1,8 @@
 // Reads TrueType and OpenType fonts as far as a PDF needs them: which glyph
 // belongs to a letter, how wide it is, and a copy with only the used glyphs.
 import { ascii, inflate, join } from "./bytes";
+import { glyphOutline } from "./glyph";
+import type { Segment } from "./path";
 
 type Tables = Map<string, Uint8Array<ArrayBuffer>>;
 export type Font = {
@@ -15,6 +17,8 @@ export type Font = {
   slant: number;
   glyph: (letter: string) => number;
   advance: (glyph: number) => number;
+  /** The shape of a glyph, y pointing up, or null for fonts with outlines of the PostScript kind. */
+  outline: (glyph: number) => Segment[] | null;
   /** The font file for a PDF, reduced to these glyphs where the format allows it. */
   file: (used: ReadonlySet<number>) => Uint8Array<ArrayBuffer>;
 };
@@ -228,6 +232,7 @@ export async function readFont(file: Uint8Array<ArrayBuffer>, fallbackName = "Fo
     slant: tables.has("post") ? view(tables.get("post") as Uint8Array).getInt32(4) / 65_536 : 0,
     glyph: (letter) => map.get(letter.codePointAt(0) ?? 0) ?? 0,
     advance,
+    outline: (glyph) => (outlines === "truetype" ? glyphOutline(body, glyph) : null),
     file: (used) => (outlines === "cff" ? buildFont(ascii("OTTO"), tables) : subset(used)),
   };
 }

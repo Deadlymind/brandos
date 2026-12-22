@@ -1,6 +1,6 @@
 // What a brand is here: a mark, five colours, two typefaces and some words.
 import { t } from "@/i18n";
-import { derive } from "./colour";
+import { derive, luminance } from "./colour";
 import { faceOf, type Weight } from "./faces";
 import { sampleOf, samples } from "./samples";
 
@@ -8,8 +8,8 @@ import { sampleOf, samples } from "./samples";
 export type Shape = { d: string; fill: string | null; rule?: "evenodd"; stroke?: string; line?: number; cap?: "round" | "square"; join?: "round" | "bevel" };
 export type Mark =
   | { kind: "sample"; id: string }
-  /** Outlines, from an SVG file. */
-  | { kind: "shapes"; width: number; height: number; shapes: Shape[] }
+  /** Outlines, from an SVG file. `main` is the colour that the file had where the shapes now say "brand". */
+  | { kind: "shapes"; width: number; height: number; shapes: Shape[]; main?: string }
   /** Pixels: the picture in its colours, and a stencil for one-colour versions unless it is a photograph. */
   | { kind: "picture"; width: number; height: number; image: Blob; stencil: Blob | null; plain: boolean };
 export type Upload = { name: string; file: Blob };
@@ -131,16 +131,17 @@ export function ratioOf(mark: Mark): number {
   return sample.width / sample.height;
 }
 
+export type Drawing = { width: number; height: number; shapes: readonly Shape[] };
+/** Light details of a logo in several colours. In a version with one colour they take the colour of the ground. */
+export const isCut = (colour: string, shapes: readonly Shape[]): boolean => colour !== "brand" && shapes.length > 1 && luminance(colour) > 0.8;
+
 /** The mark as outlines, or null when it is made of pixels. */
-export function shapesOf(mark: Mark): { width: number; height: number; shapes: readonly Shape[] } | null {
+export function shapesOf(mark: Mark): Drawing | null {
   if (mark.kind === "picture") return null;
   if (mark.kind === "shapes") return mark;
   const { width, height, d } = sampleOf(mark.id) ?? samples[0];
   return { width, height, shapes: [{ d, fill: "brand" }] };
 }
-
-/** Whether the mark has one colour only and therefore follows the main colour. */
-export const isPlain = (mark: Mark): boolean => (mark.kind === "picture" ? mark.plain : mark.kind === "sample" || mark.shapes.every((shape) => (shape.fill === null || shape.fill === "brand") && (!shape.stroke || shape.stroke === "brand")));
 
 /**
  * The size of a logo in a box. Wide logos get more width and tall ones more

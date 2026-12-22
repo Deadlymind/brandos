@@ -9,6 +9,9 @@ export const familyOf = (brand: Pick<Brand, "upload">, id: string): string => (i
 const quoted = (family: string): string => `"${family.replace(/["\\\n]/g, "")}"`;
 const kind = (id: string): string => faceOf(id).css.split(", ").at(-1) as string;
 
+/** Names and values for a palette in another program. */
+export const swatchesOf = (brand: Brand, label: (role: string) => string): { name: string; hex: string }[] => brand.colours.map((hex, at) => ({ name: label(roles[at]), hex }));
+
 /** CSS custom properties: every colour, the ink that is readable on it, and the typefaces. */
 export function tokensCss(brand: Brand): string {
   const lines = [

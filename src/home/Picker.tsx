@@ -1,7 +1,7 @@
 "use client";
 // The bar at the bottom of the first page: three choices that restyle
 // everything at once, and the way into the editor.
-import { ChevronLeft, ChevronRight, Pipette, Upload } from "lucide-react";
+import { Pipette, Upload } from "lucide-react";
 import Link from "next/link";
 import { type CSSProperties, type KeyboardEvent, type ReactNode, useState } from "react";
 import { derive, inkOn } from "@/brand/colour";
@@ -30,7 +30,7 @@ function Choice({ name, label, checked, onPick, children, style }: { name: strin
   );
 }
 
-export function Picker({ onLogo, busy, onTurn }: { onLogo: () => void; busy: boolean; onTurn: (step: 1 | -1) => void }) {
+export function Picker({ onLogo, busy }: { onLogo: () => void; busy: boolean }) {
   useLocale();
   const { brand, change } = useBrand();
   // On a phone one group is open at a time.
@@ -57,8 +57,8 @@ export function Picker({ onLogo, busy, onTurn }: { onLogo: () => void; busy: boo
           </Choice>
         ))}
         <button type="button" className="own-logo" onClick={onLogo} disabled={busy} data-chosen={brand.mark.kind !== "sample"}>
-          <Upload size={17} aria-hidden="true" />
-          {busy ? t("Reading your logo") : t("Use my logo")}
+          <Upload size={18} aria-hidden="true" />
+          <span>{busy ? t("Reading your logo") : t("Use my logo")}</span>
         </button>
       </fieldset>
       <fieldset id="pick-colour" className="pick pick-colour" onKeyDown={keepArrows}>
@@ -75,7 +75,7 @@ export function Picker({ onLogo, busy, onTurn }: { onLogo: () => void; busy: boo
           </span>
         </label>
       </fieldset>
-      <fieldset id="pick-type" className="pick pick-type" onKeyDown={keepArrows}>
+      <fieldset id="pick-type" className="pick" onKeyDown={keepArrows}>
         <legend>{t("Typeface")}</legend>
         {chosen.map((face) => (
           <Choice key={face.id} name="typeface" label={face.id} checked={brand.display === face.id} onPick={() => change((now) => withFace(now, face.id))}>
@@ -85,17 +85,9 @@ export function Picker({ onLogo, busy, onTurn }: { onLogo: () => void; busy: boo
           </Choice>
         ))}
       </fieldset>
-      <div className="picker-go">
-        <button type="button" className="turn" aria-label={t("Previous spread")} title={t("Previous spread")} onClick={() => onTurn(-1)}>
-          <ChevronLeft size={20} aria-hidden="true" />
-        </button>
-        <button type="button" className="turn" aria-label={t("Next spread")} title={t("Next spread")} onClick={() => onTurn(1)}>
-          <ChevronRight size={20} aria-hidden="true" />
-        </button>
-        <Link href="/editor/" className="button">
-          {t("Open this in the editor")}
-        </Link>
-      </div>
+      <Link href="/editor/" className="button picker-go">
+        {t("Open editor")}
+      </Link>
     </section>
   );
 }

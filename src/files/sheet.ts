@@ -32,10 +32,15 @@ export type Word = {
   steps: number[];
   family: string;
   weight: number;
+  /** Settings of a variable font, as the browser reports them: `"opsz" 96`, or "normal". */
+  axes: string;
   tint: Tint;
   /** The whole font setting in the notation of CSS, with the size in units of the page. */
   font: (size: number) => string;
   spacing: number;
 };
+
+/** Scripts whose letters change with their neighbours have to be drawn as whole words. */
+export const joined = /[\u0590-\u109f\u1780-\u17ff\ufb1d-\ufdff\ufe70-\ufeff]/;
 
 export type Sheet = { title: string; width: number; height: number; ops: Op[] };
