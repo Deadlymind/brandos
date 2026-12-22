@@ -22,6 +22,8 @@ type Store = Omit<History<Brand>, "value" | "set"> & {
   /** True once the last session is back, or it is clear that there was none. */
   ready: boolean;
   savedAt: number | null;
+  /** A change waits to be stored. */
+  pending: boolean;
   /** This device does not store anything. */
   refused: boolean;
   /** Puts the sample back. Undo brings the work back. */
@@ -61,7 +63,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
   const [moved, setMoved] = useState(false);
   const own = brand !== first;
   const draft = useDraft<Brand>("brandos", own ? brand : null, (stored) => reset({ ...first, ...stored }), 2, 350);
-  const { ready, savedAt, refused, forget: drop } = draft;
+  const { ready, savedAt, pending, refused, forget: drop } = draft;
   useUpload(brand.upload);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: every change of the brand counts
@@ -122,7 +124,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
   // The sample's texts change with the language of the page.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the language is read inside of textsOf
   const texts = useMemo(() => textsOf(brand), [brand, language]);
-  const store = useMemo<Store>(() => ({ brand, texts, change, own, ready: moved, savedAt, refused, restore, forget, undo, redo, canUndo, canRedo, reset }), [brand, texts, change, own, moved, savedAt, refused, restore, forget, undo, redo, canUndo, canRedo, reset]);
+  const store = useMemo<Store>(() => ({ brand, texts, change, own, ready: moved, savedAt, pending, refused, restore, forget, undo, redo, canUndo, canRedo, reset }), [brand, texts, change, own, moved, savedAt, pending, refused, restore, forget, undo, redo, canUndo, canRedo, reset]);
   return <Context value={store}>{children}</Context>;
 }
 

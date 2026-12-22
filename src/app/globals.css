@@ -32,7 +32,9 @@
 
   --large: clamp(3.4rem, 9.1vw, 9.4rem);
   --small: 1.0625rem;
-  --gutter: clamp(20px, 2.8vw, 44px);
+  /* What the camera of a phone takes from the page when it lies on its side. */
+  --notch: max(env(safe-area-inset-left), env(safe-area-inset-right));
+  --gutter: max(clamp(20px, 2.8vw, 44px), var(--notch));
   --band: 64px;
 
   --k-paper: var(--paper);
@@ -155,6 +157,11 @@ h1, .display {
 @media (max-width: 420px) {
   .band-name { gap: 8px; }
   .band .ld-lang, .band .band-button, .band .k-loadout { width: 40px; min-width: 40px; }
+}
+/* A phone on its side needs its height for the page. */
+@media (max-width: 1023px) and (max-height: 520px) {
+  html { scroll-padding-block-start: 12px; }
+  .band { position: relative; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

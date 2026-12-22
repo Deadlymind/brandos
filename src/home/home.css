@@ -1,7 +1,7 @@
 .home { --bar: 100px; --low: clamp(72px, 14svh, 132px); }
 html:has(.home) { scroll-padding-block-end: 120px; }
 body:has(.home) .small-print { padding-block-end: 128px; }
-body:has(.home) .k-toasts { bottom: 116px; }
+body:has(.home) { --k-toast-bottom: 116px; }
 
 /* First screen, down to the edge of the window: the bar lies on top of it. The
    paragraph and the mark stand on one line. The outermost lines mark the clear
@@ -59,6 +59,7 @@ body:has(.home) .k-toasts { bottom: 116px; }
 
 /* The book */
 .book-note { padding: 24px var(--gutter); }
+.book > div { padding-inline: var(--notch); }
 .book .spread { max-inline-size: 1840px; margin-inline: auto; border-block-start: 1px solid var(--line); }
 .book .page + .page::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 1px; background: color-mix(in srgb, #808080 36%, transparent); }
 .dark .book .spread { --p-paper: #161616; --p-ink: #ffffff; --p-quiet: #adadad; --p-line: #3d3d3d; }
@@ -116,11 +117,11 @@ body:has(.home) .k-toasts { bottom: 116px; }
   .pick-colour .choice-face { width: 42px; }
   .own-logo { max-inline-size: none; }
   .picker-go { position: absolute; inset-inline-end: var(--gutter); bottom: calc(15px + env(safe-area-inset-bottom)); height: 44px; }
-  html:has(.home) { scroll-padding-block-end: 130px; }
-  body:has(.home) .k-toasts { bottom: 130px; }
-  body:has(.home) .small-print { padding-block-end: 142px; }
+  html:has(.home) { scroll-padding-block-end: calc(130px + env(safe-area-inset-bottom)); }
+  body:has(.home) { --k-toast-bottom: calc(130px + env(safe-area-inset-bottom)); }
+  body:has(.home) .small-print { padding-block-end: calc(142px + env(safe-area-inset-bottom)); }
 }
-@media (max-width: 760px), (max-width: 1023px) and (orientation: portrait) {
+@media (max-width: 599px), (max-width: 760px) and (min-height: 521px), (max-width: 1023px) and (orientation: portrait) {
   .hero { grid-template: auto auto minmax(0, 1fr) / 100%; padding-block-end: calc(var(--bar) + env(safe-area-inset-bottom)); }
   .hero-words { align-self: start; padding: 0; }
   .hero-mark { --side: min(70vw, 43svh); grid-area: 3 / 1; margin-inline-end: min(var(--clear), 16vw); margin-block: calc(min(var(--clear), 22vw) + 26px) calc(min(var(--clear), 22vw) + 14px); }
@@ -129,6 +130,10 @@ body:has(.home) .k-toasts { bottom: 116px; }
   .rule:is(.left, .right) { top: calc(var(--far) - 22px); }
 }
 @media (max-width: 760px) {
+  .kit-head { grid-template-columns: 100%; }
+  .kit-art { gap: 2.4cqi; grid-template: "x x round" "story post post" "story tube tube" "link link link" "face face face" "in in in" "icons five five" / minmax(0, 463.7fr) minmax(0, 244.3fr) minmax(0, 244fr); }
+}
+@media (max-width: 599px), (max-width: 760px) and (min-height: 521px) {
   .home { --bar: 162px; }
   /* What the words and the bar leave of the window. The mark shares it with its clear space. */
   .hero-mark { --words: calc(568px + var(--high-letters, 0px)); --side: clamp(110px, (100svh - var(--words) - env(safe-area-inset-bottom)) / (var(--high) + 2 * var(--gap)), 62vw); }
@@ -140,17 +145,32 @@ body:has(.home) .k-toasts { bottom: 116px; }
   .pick > .own-logo, .pick > .pick-name { position: absolute; inset-inline-start: 12px; top: 52px; width: calc(50% - 16px); margin: 0; }
   .pick > .pick-name { display: grid; align-content: center; height: 44px; line-height: 1.2; overflow-wrap: anywhere; }
   .picker-go { inset-inline-end: 12px; width: calc(50% - 16px); padding: 0 10px; }
-  .kit-head { grid-template-columns: 100%; }
-  .kit-art { gap: 2.4cqi; grid-template: "x x round" "story post post" "story tube tube" "link link link" "face face face" "in in in" "icons five five" / minmax(0, 463.7fr) minmax(0, 244.3fr) minmax(0, 244fr); }
-  html:has(.home) { scroll-padding-block-end: 178px; }
-  body:has(.home) .k-toasts { bottom: 176px; }
-  body:has(.home) .small-print { padding-block-end: 188px; }
+  html:has(.home) { scroll-padding-block-end: calc(178px + env(safe-area-inset-bottom)); }
+  body:has(.home) { --k-toast-bottom: calc(176px + env(safe-area-inset-bottom)); }
+  body:has(.home) .small-print { padding-block-end: calc(188px + env(safe-area-inset-bottom)); }
 }
 /* Phones whose browser takes a good part of the height for itself. */
-@media (max-width: 760px) and (max-height: 770px) {
+@media (max-width: 599px) and (max-height: 770px), (max-width: 760px) and (min-height: 521px) and (max-height: 770px) {
   .home { --large: clamp(2.6rem, 11.5vw, 3.2rem); }
   .hero { gap: 14px; }
   .hero-mark { --words: calc(512px + var(--high-letters, 0px)); margin-block-start: calc(min(var(--clear), 22vw) + 16px); }
+}
+/* A phone on its side is too low for a bar that stays. It follows the first
+   screen instead, and its upper line can be seen from there. */
+@media (min-width: 600px) and (max-width: 1023px) and (max-height: 520px) {
+  .home { --low: 40px; }
+  .hero { --large: clamp(2.3rem, 11.5svh, 3.7rem); gap: 10px var(--gutter); min-height: calc(100svh - var(--band) - 50px); padding-block: 16px var(--low); }
+  .hero h1 { max-inline-size: calc(5.8em / (var(--display-scale) * var(--head, 1))); }
+  .hero-words { padding-block-end: 10px; }
+  .hero-mark { --side: min(27vw, 50svh); }
+  .picker { position: relative; height: var(--bar); }
+  .picker[data-open=""] { padding-block-end: 0; }
+  .picker-tabs { padding-inline: var(--notch); }
+  .picker-go { bottom: 15px; }
+  .own-logo svg { display: none; }
+  html:has(.home) { scroll-padding-block-end: 12px; }
+  body:has(.home) { --k-toast-bottom: 16px; }
+  body:has(.home) .small-print { padding-block-end: 30px; }
 }
 @media (hover: none) {
   .for-keys { display: none; }

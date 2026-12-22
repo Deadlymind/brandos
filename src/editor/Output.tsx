@@ -7,7 +7,7 @@ import { shapesOf } from "@/brand/model";
 import { useBrand } from "@/brand/state";
 import { kitCount, kitFolders } from "@/bundle/list";
 import type { Files } from "@/bundle/useFiles";
-import { plural, t } from "@/i18n";
+import { plural, rtl, t } from "@/i18n";
 import { SendMenu } from "@/kit";
 import { pageCount, pagesOf, type Spread } from "@/manual/manual";
 
@@ -24,7 +24,8 @@ export function OtherFiles({ files, spread, onOpen }: { files: Files; spread: Sp
     const from = button.current?.getBoundingClientRect();
     if (!from || !menu.current) return;
     const wide = Math.min(420, innerWidth - 16);
-    Object.assign(menu.current.style, { width: `${wide}px`, left: `${Math.min(Math.max(8, from.left), innerWidth - wide - 8)}px`, bottom: `${innerHeight - from.top + 6}px`, maxHeight: `${from.top - 14}px` });
+    const start = rtl() ? from.right - wide : from.left;
+    Object.assign(menu.current.style, { width: `${wide}px`, left: `${Math.min(Math.max(8, start), innerWidth - wide - 8)}px`, bottom: `${innerHeight - from.top + 6}px`, maxHeight: `${from.top - 14}px` });
   };
   const item = (title: string, about: string, make: () => unknown) => (
     <button

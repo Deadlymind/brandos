@@ -24,7 +24,7 @@ const zooms = [1, 1.25, 1.5, 2, 3];
 
 export function Editor() {
   useLocale();
-  const { brand, texts, change, own, savedAt, refused, undo, redo, canUndo, canRedo, restore } = useBrand();
+  const { brand, texts, change, own, savedAt, pending, refused, undo, redo, canUndo, canRedo, restore } = useBrand();
   const { take, busy } = useTake();
   const files = useFiles();
   const [chosen, setChosen] = useState(() => spreadOf("mark"));
@@ -32,7 +32,7 @@ export function Editor() {
   const [way, setWay] = useState(0);
   const [zoom, setZoom] = useState(0);
   // On a small screen the letters on the pages are too small to write in. The fields below them are not.
-  const small = useMedia("(max-width: 900px)");
+  const small = useMedia("(max-width: 900px), (max-width: 1023px) and (max-height: 520px)");
   const intake = useIntake({ accept: everyFile, multiple: true, dropText: t("Drop a logo, a font or a project to put it in the guide"), onFiles: (list) => void take(list) });
 
   const at = spreads.indexOf(chosen);
@@ -90,7 +90,7 @@ export function Editor() {
       <div className="desk">
         <div className="desk-top">
           <h1>{texts.name && texts.name !== t("Your brand") ? t("{name} brand guide", { name: texts.name }) : t("Your brand guide")}</h1>
-          <p className="saved">{!own ? t("This is a sample") : refused ? t("This browser does not keep drafts") : savedAt ? t("Saved on this device") : t("Saving")}</p>
+          <p className="saved">{!own ? t("This is a sample") : refused ? t("This browser does not keep drafts") : savedAt && !pending ? t("Saved on this device") : t("Saving")}</p>
           <div className="tools">
             {tool(t("Undo"), <Undo2 size={19} aria-hidden="true" />, undo, !canUndo)}
             {tool(t("Redo"), <Redo2 size={19} aria-hidden="true" />, redo, !canRedo)}

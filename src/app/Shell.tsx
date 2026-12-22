@@ -10,17 +10,12 @@ import { BrandProvider, useBrand } from "@/brand/state";
 import { Tab } from "@/brand/Tab";
 import { t } from "@/i18n";
 import { Kit, LoadoutButton } from "@/kit";
-import { setCurrentApp } from "@/kit/save";
 import { useLocale } from "@/use-locale";
 import { AppMark } from "./AppMark";
 import { headSize } from "./Headline";
 import { LanguageMenu } from "./language";
 import { product } from "./product";
 import { SmallPrint } from "./SmallPrint";
-
-// Known before anything is drawn: the list behind "Send to" leaves this app out,
-// and has to be the same on the server and in the browser.
-setCurrentApp(product.id);
 
 const pages = [
   { href: "/editor/", title: "Editor" },

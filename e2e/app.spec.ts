@@ -418,6 +418,28 @@ test("work survives closing the page, and can be forgotten", async ({ page }) =>
   await expect(page.locator("h1")).toHaveText("Slow Post brand guide");
 });
 
+test("of different work in two tabs the later one counts, and the other one can be had back", async ({ page, context }) => {
+  const rename = async (tab: Page, name: string) => {
+    await part(tab, "Name").click();
+    await tab.locator(".contents").getByRole("textbox", { name: "Brand name" }).fill(name);
+    await expect(tab.locator(".saved")).toHaveText("Saved on this device");
+  };
+  await open(page, "/editor/");
+  const second = await context.newPage();
+  await open(second, "/editor/");
+  // What changes in the first second comes from the page itself and not from a person.
+  await second.waitForTimeout(1200);
+  await rename(page, "First Tab");
+  await rename(second, "Second Tab");
+  await second.close();
+  await open(page, "/editor/");
+  await expect(page.locator("h1")).toHaveText("Second Tab brand guide");
+  await page.locator(".k-toast").getByRole("button", { name: "Show the other one" }).click();
+  await expect(page.locator("h1")).toHaveText("First Tab brand guide");
+  await page.locator(".k-toast").getByRole("button", { name: "Switch back" }).click();
+  await expect(page.locator("h1")).toHaveText("Second Tab brand guide");
+});
+
 test("work from the first version of BrandOS is still there", async ({ page }) => {
   await page.goto("/privacy/");
   const old = () => page.evaluate(() => localStorage.getItem("brandos.draft.v1"));
@@ -583,6 +605,76 @@ test("a phone does the same job", async ({ browser, baseURL }) => {
   expect(unzip(bytes).size).toBeGreaterThan(40);
   expect(problems).toEqual([]);
   await context.close();
+});
+
+test("words and buttons keep clear of a phone's camera and of the line at its bottom", async ({ page }) => {
+  test.setTimeout(90_000);
+  const client = await page.context().newCDPSession(page);
+  /** What a phone keeps of its screen for itself. */
+  const inset = async (side: number, bottom: number) => {
+    await client.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 0, left: side, right: side, bottom } });
+    const given = () =>
+      page.evaluate(() => {
+        const probe = document.body.appendChild(document.createElement("i"));
+        probe.style.padding = "0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";
+        const { padding } = getComputedStyle(probe);
+        probe.remove();
+        return padding;
+      });
+    await expect.poll(given).toBe(`0px ${side}px ${bottom}px`);
+    await settle(page);
+  };
+  /** Texts beside the camera, without those that only scroll past it. */
+  const beside = (side: number) =>
+    page.evaluate((room) => {
+      const found: string[] = [];
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const parent = node.parentElement;
+        if (!node.textContent?.trim() || !parent?.checkVisibility({ visibilityProperty: true }) || parent.closest(".strip, [popover]")) continue;
+        let cut = false;
+        for (let one: Element | null = parent; one; one = one.parentElement) cut ||= getComputedStyle(one).clipPath !== "none";
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const { left, right } = range.getBoundingClientRect();
+        if (!cut && right > left && (left < room - 1 || right > innerWidth - room + 1)) found.push(`${node.textContent.trim().slice(0, 30)}: ${Math.round(left)} to ${Math.round(right)}`);
+      }
+      return found;
+    }, side);
+
+  await page.setViewportSize({ width: 844, height: 390 });
+  for (const [name, address] of [["home", "/"], ["editor", "/editor/"], ["guide", "/guide/"]] as const) {
+    await open(page, address);
+    await inset(47, 21);
+    expect.soft(await beside(47), name).toEqual([]);
+    expect.soft(await overflow(page), name).toEqual([]);
+    await shoot(page, `brandos-of-${name}-on-its-side`);
+  }
+  // The first screen shows what this is about without scrolling, also on a smaller phone.
+  for (const [name, width, height] of [["small", 667, 375], ["wide", 932, 430]] as const) {
+    await page.setViewportSize({ width, height });
+    await open(page, "/");
+    for (const what of ["h1", ".hero-mark"]) await expect.soft(page.locator(what), `${what}, ${name}`).toBeInViewport({ ratio: 0.98 });
+    await page.locator(".picker").scrollIntoViewIfNeeded();
+    expect.soft(await piled(page), name).toEqual([]);
+    expect.soft(await overflow(page), name).toEqual([]);
+    await shoot(page, `brandos-of-the-bar-on-its-side-${name}`);
+  }
+
+  // Upright, messages stand above the bar, however high the phone makes it.
+  await page.setViewportSize(sizes.phone);
+  for (const [name, address, bar] of [["home", "/", ".picker"], ["editor", "/editor/", ".output"]] as const) {
+    await open(page, address);
+    await inset(0, 34);
+    await give(page, kite);
+    const message = page.locator(".k-toast").filter({ hasText: "Your logo is in place" });
+    await expect(message).toBeVisible();
+    await settle(page, 400);
+    const top = (await page.locator(bar).boundingBox())?.y ?? 0;
+    const box = await message.boundingBox();
+    expect.soft((box?.y ?? 0) + (box?.height ?? 0), name).toBeLessThanOrEqual(top);
+    await shoot(page, `brandos-of-a-message-on-the-${name}`);
+  }
 });
 
 test("headings keep their words whole and stay on the page, in every typeface", async ({ page }) => {
