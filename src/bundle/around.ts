@@ -1,11 +1,10 @@
 // The small text files of the kit: a readme, and what a website needs to show
 // the icons.
 import { faceOf, uploaded } from "@/brand/faces";
-import { type Brand, roles, type Texts } from "@/brand/model";
+import { type Brand, familyOf, roles, type Texts } from "@/brand/model";
 import { locale, t } from "@/i18n";
 import { bestPairs, onScreen, readableRatio } from "@/manual/measures";
 import { baseOf, fontFilesOf, hasLockup } from "./list";
-import { familyOf } from "./tokens";
 
 const line = "-".repeat(60);
 

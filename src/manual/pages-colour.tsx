@@ -87,15 +87,15 @@ export function PairMatrix({ brand }: PageProps) {
                   </td>
                 ) : pair.use === "shapes" ? (
                   <td key={all[at]} style={{ background: pair.ground, color: inkOn(pair.ground) }}>
-                    <svg viewBox="0 0 10 10" aria-hidden="true">
+                    <svg viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true">
                       <path d="M10 5V10H5Z" fill={pair.ink} />
                     </svg>
                     {readableRatio(pair.ratio)}
                   </td>
                 ) : (
                   <td key={all[at]} className="weak-none">
-                    <svg viewBox="0 0 10 10" aria-hidden="true">
-                      <path d="M0 0L10 10" stroke="#c4c4c4" strokeWidth="0.13" />
+                    <svg viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true">
+                      <path d="M0 0L10 10" stroke="#c4c4c4" vectorEffect="non-scaling-stroke" />
                     </svg>
                     <span>{readableRatio(pair.ratio)}</span>
                   </td>

@@ -36,7 +36,7 @@
   hyphens: manual;
   overflow-wrap: break-word;
 }
-.sheet :is(p, h2, th, td, dt, dd) { font-family: inherit !important; line-height: inherit !important; letter-spacing: inherit; margin: 0; hyphens: manual !important; }
+.sheet :is(p, h2, th, td, dt, dd) { font-family: inherit !important; line-height: inherit !important; letter-spacing: inherit; margin: 0; hyphens: manual !important; overflow-wrap: break-word; }
 .sheet strong { font-weight: 700; }
 .sheet .large, .sheet .large * {
   font-family: var(--p-display) !important;
@@ -97,7 +97,7 @@ html:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="bn"]) .sheet .large { line
 .scale-row > span { display: grid; gap: calc(8 * var(--u)); }
 
 /* Never */
-.quarter { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(calc(300 * var(--u)), auto); }
+.quarter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(calc(300 * var(--u)), auto); }
 .never-title { padding: calc(28 * var(--u)) calc(30 * var(--u)); display: flex; flex-direction: column; justify-content: space-between; gap: calc(12 * var(--u)); }
 .mistake { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: calc(10 * var(--u)); padding: calc(30 * var(--u)) calc(30 * var(--u)) calc(26 * var(--u)); box-shadow: inset 0 0 0 calc(0.4 * var(--u)) var(--p-line); }
 .mistake-art { position: relative; height: calc(190 * var(--u)); display: grid; place-items: center; }

@@ -4,7 +4,7 @@ import { type ReactNode, useId, useState } from "react";
 
 export function TextField({ label, value, most, lines = 1, hidden = false, onChange }: { label: string; value: string; most: number; lines?: number; /** For fields of a group that has one heading: the label is only read out. */ hidden?: boolean; onChange: (value: string) => void }) {
   const id = useId();
-  const field = { id, value, maxLength: most, onChange: (event: { target: { value: string } }) => onChange(event.target.value) };
+  const field = { id, value, maxLength: most, onChange: (event: { target: { value: string } }) => onChange(event.target.value.slice(0, most)) };
   return (
     <div className="field">
       <label htmlFor={id} className={hidden ? "only-read" : undefined}>

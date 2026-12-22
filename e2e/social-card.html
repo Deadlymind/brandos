@@ -1,0 +1,30 @@
+<style>
+  .card { --side: 252px; --gap: 63px; position: absolute; inset: 0; overflow: hidden; background: #d8101f; color: #ffffff; }
+  .card i { position: absolute; background: #ffffff; opacity: 0.5; }
+  .card .across { inset-inline: 0; height: 1.5px; }
+  .card .down { inset-block: 0; width: 1.5px; }
+  .card svg { position: absolute; inset-inline-end: 126px; bottom: 103px; width: 310.5px; height: 252px; }
+  .card h2 { position: absolute; inset-inline-start: 56px; top: 48px; width: 850px; max-height: 372px; margin: 0; font-family: var(--f-schibsted), "Loadout Script", sans-serif; font-weight: 700; font-size: 104px; line-height: 0.96; letter-spacing: -0.045em; text-align: start; text-wrap: balance; overflow-wrap: normal; hyphens: manual; }
+  .card strong { position: absolute; inset-inline-start: 58px; bottom: 97px; font: 700 34px/1 var(--f-schibsted), sans-serif; letter-spacing: -0.01em; }
+  /* Longer sentences and longer words. */
+  html:is([lang="fr"], [lang="de"], [lang="es"], [lang="it"], [lang="pt"], [lang="nl"], [lang="pl"], [lang="tr"], [lang="id"], [lang="vi"]) .card h2 { font-size: 88px; }
+  html:is([lang="ru"], [lang="uk"]) .card h2 { font-size: 82px; }
+  /* Letters with signs above and below need air between the lines. */
+  html:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="bn"]) .card h2 { font-size: 78px; line-height: 1.32; letter-spacing: 0; }
+  html:is([lang="ja"], [lang="zh"], [lang="ko"]) .card h2 { font-size: 88px; line-height: 1.12; letter-spacing: -0.02em; }
+  html:is([lang="ja"], [lang="zh"]) .card h2 { word-break: auto-phrase; }
+  html[lang="ko"] .card h2 { word-break: keep-all; }
+</style>
+<div class="card">
+  <i class="across" style="top: 212px"></i>
+  <i class="across" style="top: 275px"></i>
+  <i class="across" style="top: 527px"></i>
+  <i class="across" style="top: 590px"></i>
+  <i class="down" style="inset-inline-end: 63px"></i>
+  <i class="down" style="inset-inline-end: 126px"></i>
+  <i class="down" style="inset-inline-end: 436.5px"></i>
+  <i class="down" style="inset-inline-end: 499.5px"></i>
+  <svg viewBox="0 0 103.5 84" aria-hidden="true"><path fill="#ffffff" d="M42 84A42 42 0 0 1 42 0A35 35 0 0 1 42 70A28 28 0 0 1 42 14A21 21 0 0 1 42 56A14 14 0 0 1 42 28L42 37A5 5 0 0 0 42 47A12 12 0 0 0 42 23A19 19 0 0 0 42 61A26 26 0 0 0 42 9A33 33 0 0 0 42 75L81 75A6 6 0 0 0 87 69L87 46L79.5 27.5L84.6 25.5L91.5 42.6L98.4 25.5L103.5 27.5L96 46L96 69A15 15 0 0 1 81 84Z"/></svg>
+  <h2 data-fit>{{text}}</h2>
+  <strong>{{name}}</strong>
+</div>

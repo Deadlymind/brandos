@@ -1,19 +1,21 @@
-.home { --bar: 100px; --low: clamp(64px, 14svh, 128px); }
+.home { --bar: 100px; --low: clamp(72px, 14svh, 132px); }
 html:has(.home) { scroll-padding-block-end: 120px; }
 body:has(.home) .small-print { padding-block-end: 128px; }
 body:has(.home) .k-toasts { bottom: 116px; }
 
-/* First screen. The paragraph and the mark share one base line. */
+/* First screen. The paragraph and the mark stand on one line. The outermost lines
+   mark the clear space, and end where the page has its margin. */
 .hero { position: relative; overflow: hidden; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 7fr) minmax(0, 5fr); gap: 24px var(--gutter); min-height: max(560px, calc(100svh - var(--band) - var(--bar))); padding: clamp(18px, 2.4vw, 36px) var(--gutter) var(--low); background: var(--brand); color: var(--on-brand); }
 .hero h1 { position: relative; z-index: 1; }
-.hero-words { position: relative; z-index: 1; grid-row: 2; align-self: end; }
+.hero-words { position: relative; z-index: 1; grid-row: 2; align-self: end; padding-block-end: 14px; }
 .hero-words p { max-inline-size: 33em; }
-.hero-mark { --side: min(33vw, 54svh); position: relative; grid-area: 1 / 2 / 3; place-self: end center; width: calc(var(--wide) * var(--side)); height: calc(var(--high) * var(--side)); transition: width 220ms ease-out, height 220ms ease-out; }
+.hero-mark { --side: min(30vw, 52svh); --clear: calc(var(--gap) * var(--side)); --far: calc(var(--clear) * -1); position: relative; grid-area: 1 / 2 / 3; place-self: end; margin-inline-end: min(var(--clear), 9vw); width: calc(var(--wide) * var(--side)); height: calc(var(--high) * var(--side)); transition: width 220ms ease-out, height 220ms ease-out; }
 .hero-mark > svg, .hero-mark > img, .hero-mark > span { position: absolute; inset: 0; width: 100%; height: 100%; }
-.rule { --far: calc(var(--gap) * var(--side) * -1); position: absolute; background: currentColor; opacity: 0.5; transition: inset 220ms ease-out; }
+.rule { position: absolute; background: currentColor; opacity: 0.5; transition: inset 220ms ease-out; }
 .rule:is(.top, .bottom) { inset-inline: -150vw; height: 1px; animation: draw 620ms cubic-bezier(0.2, 0.7, 0.1, 1) both; }
 .rule:is(.left, .right) { inset-block: -150vh; width: 1px; animation: drop 620ms cubic-bezier(0.2, 0.7, 0.1, 1) both; }
-.rule.top { top: 0; }
+/* These two would strike the headline through. */
+.rule.top { top: 0; inset-inline-start: calc(var(--far) - 48px); }
 .rule.bottom { bottom: 0; }
 .rule.left { left: 0; }
 .rule.right { right: 0; }
@@ -23,14 +25,13 @@ body:has(.home) .k-toasts { bottom: 116px; }
 .rule.right.far { right: var(--far); }
 @keyframes draw { from { transform: scaleX(0); } }
 @keyframes drop { from { transform: scaleY(0); } }
-.hero .hero-go { display: none; background: var(--on-brand); border-color: var(--on-brand); color: var(--brand); }
-.hero .hero-go:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 
 /* The bar with the three choices: one line of labels, one line of controls. */
-.picker { --cell: clamp(34px, 3.05vw, 44px); position: fixed; z-index: 30; inset-inline: 0; bottom: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; height: var(--bar, 100px); padding: 12px var(--gutter) 16px; background: var(--paper); border-block-start: 1px solid var(--line); }
-.picker-tabs { display: none; }
+.picker { --cell: clamp(34px, 3.05vw, 44px); position: fixed; z-index: 30; inset-inline: 0; bottom: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; height: var(--bar); padding: 12px var(--gutter) 16px; background: var(--paper); border-block-start: 1px solid var(--line); }
+.picker-tabs, .pick > .pick-name { display: none; }
 .pick { position: relative; display: flex; align-items: center; padding-block-start: 28px; }
-.pick legend { position: absolute; top: 0; inset-inline-start: 0; line-height: 22px; white-space: nowrap; }
+.pick legend { position: absolute; top: 0; inset-inline-start: 0; max-inline-size: calc(100% + 56px); overflow: hidden; line-height: 22px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.pick-name { margin-inline-start: 4px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .choice { position: relative; display: block; flex: none; cursor: pointer; }
 .choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .choice-face { display: grid; place-items: center; width: var(--cell); height: 44px; border: 2px solid transparent; }
@@ -39,12 +40,16 @@ body:has(.home) .k-toasts { bottom: 116px; }
 .choice input:checked + .choice-face { border-color: var(--ink); }
 .choice input:focus-visible + .choice-face { outline: 3px solid var(--ink); outline-offset: 2px; }
 .pick-colour .choice-face { width: calc(var(--cell) * 0.88); border-color: var(--paper); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent); background: var(--swatch); }
-.pick-colour .choice input:checked + .choice-face, .own-colour[data-chosen="true"] .choice-face { border-color: var(--ink); box-shadow: inset 0 0 0 3px var(--paper); }
+.dark .pick-colour .choice-face { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 50%, transparent); }
+.pick-colour .choice input:checked + .choice-face, .pick .own-colour[data-chosen="true"] .choice-face { border-color: var(--ink); box-shadow: inset 0 0 0 3px var(--paper); }
 .own-colour .choice-face svg { width: 17px; height: 17px; }
-.own-logo { display: inline-flex; align-items: center; gap: 8px; max-inline-size: 11em; height: 44px; margin-inline-start: 8px; padding: 0 11px; border: 1px solid var(--edge); line-height: 1.15; font-weight: 700; }
+.own-logo { display: inline-flex; align-items: center; justify-content: center; gap: 8px; max-inline-size: 11em; height: 44px; margin-inline-start: 8px; padding: 0 11px; border: 1px solid var(--edge); line-height: 1.15; font-weight: 700; }
 .own-logo svg { flex: none; }
 .own-logo:hover, .own-logo[data-chosen="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .picker-go { flex: none; min-height: 44px; white-space: nowrap; }
+@media (min-width: 1024px) and (max-width: 1110px) {
+  .own-logo svg { display: none; }
+}
 
 /* The book */
 .book-note { padding: 24px var(--gutter); }
@@ -82,37 +87,58 @@ body:has(.home) .k-toasts { bottom: 116px; }
 .yours p { max-inline-size: 36em; }
 .yours-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
 
-/* With less room the three choices become tabs, and the way on moves up to the words. */
-@media (max-width: 979px) {
-  .home { --bar: 126px; }
-  .hero .hero-go { display: inline-flex; margin-block-start: 22px; }
-  .picker { display: block; height: auto; padding: 0 0 env(safe-area-inset-bottom); }
-  .picker-go { display: none; }
+/* With less room the three choices become tabs. The bar keeps its height whichever is open. */
+@media (max-width: 1023px) {
+  .home { --bar: 114px; }
+  .picker { display: block; height: calc(var(--bar) + env(safe-area-inset-bottom)); padding: 0; }
+  .picker[data-open=""] { height: auto; padding-block-end: env(safe-area-inset-bottom); }
+  .picker[data-open=""] .picker-go { display: none; }
   .picker-tabs { display: grid; grid-template-columns: repeat(3, 1fr); }
   .picker-tabs button { min-height: 50px; padding: 6px 8px; border-block-start: 3px solid transparent; font-weight: 700; text-align: center; }
   .picker-tabs button[aria-expanded="true"] { border-block-start-color: var(--ink); }
-  .pick { display: none; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 4px 12px 14px; }
+  .pick { display: none; gap: 4px; padding-block: 4px 0; padding-inline: var(--gutter) 200px; }
   .picker[data-open="mark"] #pick-mark, .picker[data-open="colour"] #pick-colour, .picker[data-open="type"] #pick-type { display: flex; }
-  .pick legend { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .pick legend { width: 1px; height: 1px; clip-path: inset(50%); }
+  .pick > .pick-name { display: block; margin-inline-start: 10px; }
   .choice-face { width: 46px; }
   .pick-colour .choice-face { width: 42px; }
   .own-logo { max-inline-size: none; }
-  body:has(.home) .k-toasts { bottom: 140px; }
-  body:has(.home) .small-print { padding-block-end: 160px; }
+  .picker-go { position: absolute; inset-inline-end: var(--gutter); bottom: calc(15px + env(safe-area-inset-bottom)); height: 44px; }
+  html:has(.home) { scroll-padding-block-end: 130px; }
+  body:has(.home) .k-toasts { bottom: 130px; }
+  body:has(.home) .small-print { padding-block-end: 142px; }
 }
-@media (max-width: 760px), (max-width: 979px) and (orientation: portrait) {
-  .hero { grid-template: auto auto minmax(0, 1fr) / 100%; }
-  .hero-words { align-self: start; }
-  /* The lines pass behind the words, not through them. */
-  .hero-words p { background: var(--brand); }
-  .hero-mark { --side: min(62vw, 34svh); grid-area: 3 / 1; justify-self: end; margin-inline-end: 9vw; margin-block-start: 8vw; }
+@media (max-width: 760px), (max-width: 1023px) and (orientation: portrait) {
+  .hero { grid-template: auto auto minmax(0, 1fr) / 100%; padding-block-end: 0; }
+  .hero-words { align-self: start; padding: 0; }
+  .hero-mark { --side: min(70vw, 43svh); grid-area: 3 / 1; margin-inline-end: min(var(--clear), 16vw); margin-block: calc(min(var(--clear), 22vw) + 26px) calc(min(var(--clear), 22vw) + 14px); }
+  /* The mark has the whole width to itself, and the words are above it. */
+  .rule.top { inset-inline-start: -150vw; }
+  .rule:is(.left, .right) { top: calc(var(--far) - 22px); }
 }
 @media (max-width: 760px) {
-  .home { --bar: 164px; --low: 46px; }
+  .home { --bar: 162px; }
+  .hero-mark { --side: min(62vw, 29svh); }
+  .pick { grid-template-columns: repeat(6, minmax(0, 48px)); justify-content: center; gap: 0; padding-inline: 12px; }
+  .pick-colour { grid-template-columns: repeat(8, minmax(0, 46px)); padding-inline: 8px; }
+  .picker[data-open="mark"] #pick-mark, .picker[data-open="colour"] #pick-colour, .picker[data-open="type"] #pick-type { display: grid; }
+  .choice-face, .pick-colour .choice-face { width: 100%; }
+  /* The second line: something of one's own or the name of the choice, and the way into the editor. */
+  .pick > .own-logo, .pick > .pick-name { position: absolute; inset-inline-start: 12px; top: 52px; width: calc(50% - 16px); margin: 0; }
+  .pick > .pick-name { display: grid; align-content: center; height: 44px; line-height: 1.2; overflow-wrap: anywhere; }
+  .picker-go { inset-inline-end: 12px; width: calc(50% - 16px); padding: 4px 10px; white-space: normal; }
   .kit-head, .kit-body { grid-template-columns: 100%; }
   .kit-art { order: -1; }
   .wall-low { grid-template-columns: 3fr 4fr; }
   .wall-low > :last-child { grid-column: 1 / -1; }
+  html:has(.home) { scroll-padding-block-end: 178px; }
+  body:has(.home) .k-toasts { bottom: 176px; }
+  body:has(.home) .small-print { padding-block-end: 188px; }
+}
+/* Phones whose browser takes a good part of the height for itself. */
+@media (max-width: 760px) and (max-height: 720px) {
+  .home { --large: clamp(2.6rem, 11.5vw, 3.2rem); }
+  .hero { gap: 14px; }
 }
 @media (hover: none) {
   .for-keys { display: none; }

@@ -98,7 +98,7 @@ h1, .display {
 .band { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 28px; height: var(--band); padding-inline: var(--gutter); background: var(--brand); color: var(--on-brand); }
 .band-name { display: inline-flex; align-items: center; gap: 11px; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .band-pages { display: flex; gap: 4px; margin-inline-start: auto; }
-.band-pages a { padding: 10px 12px; text-decoration: none; line-height: 1.2; }
+.band .band-pages a { padding: 10px 12px; font-size: inherit; text-decoration: none; line-height: 1.2; }
 .band-pages a:hover, .band-pages a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
 .band-tools { display: flex; align-items: center; gap: 2px; }
 .band-button { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; }
@@ -114,7 +114,7 @@ h1, .display {
 .drawer[open] { display: flex; flex-direction: column; }
 .drawer .band-button { margin-inline-start: auto; }
 .drawer nav { display: grid; gap: 10px; margin-block: auto; }
-.drawer nav a { font-family: var(--display); font-size: calc(3.1rem * var(--display-scale)); font-weight: var(--display-weight); line-height: 1.05; letter-spacing: var(--display-tight); text-decoration: none; }
+.band .drawer nav a { padding: 0; font-family: var(--display); font-size: calc(3.1rem * var(--display-scale)); font-weight: var(--display-weight); line-height: 1.05; letter-spacing: var(--display-tight); text-decoration: none; }
 .drawer nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 4px; }
 
 .small-print { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 40px; padding: 26px var(--gutter) 30px; border-top: 1px solid var(--line); }
@@ -126,7 +126,7 @@ h1, .display {
 @media (max-width: 900px) {
   :root { --band: 58px; }
   .band { gap: 8px; }
-  .band-pages a { padding-inline: 9px; }
+  .band .band-pages a { padding-inline: 8px; }
   /* Most languages have longer words than English. */
   html:not([lang="en"]) .band-pages { display: none; }
   html:not([lang="en"]) .band-tools { margin-inline-start: auto; }

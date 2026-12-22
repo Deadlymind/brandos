@@ -1,11 +1,9 @@
 // The colours and typefaces of a brand in the notations that other programs read.
 import { inkOn, rgb } from "@/brand/colour";
-import { faceOf, uploaded } from "@/brand/faces";
-import { type Brand, roles, type Texts } from "@/brand/model";
+import { faceOf } from "@/brand/faces";
+import { type Brand, familyOf, roles, type Texts } from "@/brand/model";
 
 const nameOf = (at: number): string => roles[at].toLowerCase();
-/** The real name of a family, also for an uploaded one. */
-export const familyOf = (brand: Pick<Brand, "upload">, id: string): string => (id === uploaded ? (brand.upload?.name ?? faceOf(id).partner) : id);
 const quoted = (family: string): string => `"${family.replace(/["\\\n]/g, "")}"`;
 const kind = (id: string): string => faceOf(id).css.split(", ").at(-1) as string;
 

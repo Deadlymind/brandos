@@ -3,13 +3,16 @@
 // the width of a page, so a page looks the same as a thumbnail, on a screen
 // and on paper.
 import type { CSSProperties, ReactNode } from "react";
-import { faceOf, fitType, roughWidth } from "@/brand/faces";
-import { type Brand, fitMark, isCut, type Mark, ratioOf, shapesOf, type Texts } from "@/brand/model";
+import { fitType, roughWidth } from "@/brand/faces";
+import { type Brand, displayFace, fitMark, isCut, type Mark, ratioOf, shapesOf, type Texts } from "@/brand/model";
 import { addressOfBlob } from "@/files/pictures";
 
 /** Changes to the brand that are made on the page itself. Missing on pages that are only shown. */
 export type Edit = (change: Partial<Brand>, label: string) => void;
 export type PageProps = { brand: Brand; texts: Texts; edit?: Edit };
+
+/** Keeps a number and its unit on one line. */
+export const tied = (text: string): string => text.replace(/(\d) (?=[\p{L}%])/gu, "$1\u00a0");
 
 export const u = (value: number): string => `calc(${+value.toFixed(3)} * var(--u))`;
 
@@ -62,8 +65,8 @@ export function Lockup({ brand, texts, height, width, tone, ground, ink }: { bra
   }
   const size = fitMark(ratio, width * 0.45, height, 1);
   const gap = height * 0.32;
-  const face = faceOf(brand.display);
-  const type = Math.min(height * 0.72, (width - size.width - gap) / (roughWidth(texts.name, face) * 1.04));
+  const face = displayFace(brand);
+  const type = Math.min(height * 0.72, (width - size.width - gap) / roughWidth(texts.name, face, -0.02));
   return (
     <span className="lockup" style={{ gap: u(gap) }}>
       <MarkArt mark={brand.mark} tone={tone} ground={ground} style={{ flex: "none", width: u(size.width), height: u(size.height) }} />
@@ -82,7 +85,7 @@ export function Sheet({ ground, className = "", children }: { ground: Ground; cl
 
 /** The size for very large type that fits into this many units and lines. */
 export const largeSize = (brand: Brand, text: string, room = 540, most = 92, lines = 3): number => {
-  const face = faceOf(brand.display);
+  const face = displayFace(brand);
   return fitType(text, room, most * face.scale, lines, face);
 };
 

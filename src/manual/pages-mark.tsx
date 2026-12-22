@@ -5,7 +5,7 @@ import { inkOn } from "@/brand/colour";
 import { fitMark, limits, ratioOf } from "@/brand/model";
 import { t } from "@/i18n";
 import { clearSpace, drowning, foreign, millimetre, onScreen, sizeSteps } from "./measures";
-import { largeSize, MarkArt, MarkIn, type PageProps, Sheet, Title, u } from "./parts";
+import { largeSize, MarkArt, MarkIn, type PageProps, Sheet, tied, Title, u } from "./parts";
 import { Words } from "./Words";
 
 export function Cover({ brand, texts, edit }: PageProps) {
@@ -102,8 +102,8 @@ export function SpaceText({ brand }: PageProps) {
       <div className="pad">
         <Title brand={brand}>{t("Clear space")}</Title>
         <div className="cols">
-          <p>{t("The space marked x stays empty on every side: no text, no edge, no picture. It is {part} of the height of the mark.", { part: `${Math.round(brand.space * 100)} %` })}</p>
-          <p>{t("In print the mark is never lower than {size} mm, on screen never lower than {pixels} pixels. Printed at full size, this row is true to scale.", { size: brand.smallest, pixels: onScreen(brand.smallest) })}</p>
+          <p>{tied(t("The space marked x stays empty on every side: no text, no edge, no picture. It is {part} of the height of the mark.", { part: `${Math.round(brand.space * 100)} %` }))}</p>
+          <p>{tied(t("In print the mark is never lower than {size} mm, on screen never lower than {pixels} pixels. Printed at full size, this row is true to scale.", { size: brand.smallest, pixels: onScreen(brand.smallest) }))}</p>
         </div>
       </div>
       <div className="scale-row on-white">

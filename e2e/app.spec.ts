@@ -18,7 +18,7 @@ const open = async (page: Page, address: string) => {
   await settle(page);
 };
 const give = (page: Page, file: { name: string; mimeType: string; buffer: Buffer }) => page.locator('input[type="file"]').setInputFiles(file);
-const part = (page: Page, name: string) => page.locator(".contents").getByRole("button", { name });
+const part = (page: Page, name: string) => page.locator(".contents h2").getByRole("button", { name });
 const brandColour = (page: Page) => page.locator("header").evaluate((band) => getComputedStyle(band).backgroundColor);
 
 async function saved(page: Page, click: () => Promise<void>): Promise<{ name: string; bytes: Buffer }> {
@@ -106,7 +106,7 @@ test("the first page works with the keyboard alone", async ({ page }) => {
   // Outside of a group the same keys turn the pages of the guide.
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
   await page.keyboard.press("ArrowRight");
-  await expect.poll(() => page.locator(".book .spread").first().evaluate((spread) => Math.round(spread.getBoundingClientRect().top - (document.querySelector("header")?.offsetHeight ?? 0)))).toBe(0);
+  await expect.poll(() => page.locator(".book .spread").first().evaluate((spread) => Math.abs(spread.getBoundingClientRect().top - (document.querySelector("header")?.offsetHeight ?? 0)))).toBeLessThan(1);
   await page.keyboard.press("ArrowLeft");
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });
@@ -154,7 +154,7 @@ test("everything can be changed on the page and in the column, and taken back", 
   await expect(word).toHaveText("Patient");
 
   await part(page, "Colour").click();
-  const primary = page.locator(".contents").getByRole("textbox", { name: "Primary" });
+  const primary = page.locator(".contents").getByRole("textbox", { name: "Primary", exact: true });
   await primary.fill("#0b57");
   await expect(page.getByText("Use #RGB or #RRGGBB")).toBeVisible();
   await primary.fill("#007a4d");
@@ -413,7 +413,17 @@ test("a phone does the same job", async ({ browser, baseURL }) => {
   await expect.poll(() => brandColour(page)).toBe("rgb(255, 200, 0)");
   await settle(page, 400);
   await shoot(page, "brandos-of-a-phone-in-yellow");
-  await page.locator(".hero").getByRole("link", { name: "Open editor" }).tap();
+  // The bar keeps its height, whichever of the three is open.
+  const height = () => page.locator(".picker").evaluate((bar) => bar.getBoundingClientRect().height);
+  const before = await height();
+  await page.getByRole("button", { name: "Typeface" }).tap();
+  expect(await height()).toBe(before);
+  await page.getByRole("button", { name: "Menu" }).tap();
+  await expect(page.locator(".drawer").getByRole("link", { name: "How it works" })).toBeVisible();
+  await settle(page, 200);
+  await shoot(page, "brandos-of-a-phone-menu");
+  await page.locator(".drawer").getByRole("button", { name: "Close" }).tap();
+  await page.locator(".picker").getByRole("link", { name: "Open editor" }).tap();
   await expect(page.locator("h1")).toHaveText("Slow Post brand guide");
   await give(page, kite);
   await expect(page.locator("h1")).toHaveText("Kite brand guide");
@@ -444,6 +454,60 @@ test("a phone does the same job", async ({ browser, baseURL }) => {
   await context.close();
 });
 
+test("headings keep their words whole and stay on the page, in every typeface", async ({ page }) => {
+  test.setTimeout(120_000);
+  await open(page, "/editor/");
+  await part(page, "Typography").click();
+  const tiles = page.locator(".contents .family input");
+  const wrong: string[] = [];
+  for (let at = 0; at < (await tiles.count()); at += 1) {
+    await tiles.nth(at).check({ force: true });
+    await settle(page, 250);
+    wrong.push(
+      ...(await page.locator(".strip .large, .contents .part-name").evaluateAll((titles, tile) => {
+        const found: string[] = [];
+        for (const title of titles) {
+          const sheet = (title.closest(".page") ?? title.closest(".contents"))?.getBoundingClientRect();
+          const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            for (const word of (node.textContent ?? "").matchAll(/[^\s-]+/g)) {
+              const range = document.createRange();
+              range.setStart(node, word.index);
+              range.setEnd(node, word.index + word[0].length);
+              const box = range.getBoundingClientRect();
+              if (range.getClientRects().length > 1) found.push(`${tile}: ${word[0]} is broken`);
+              if (sheet && (box.left < sheet.left - 0.5 || box.right > sheet.right + 0.5)) found.push(`${tile}: ${word[0]} is cut`);
+            }
+          }
+        }
+        return found;
+      }, at)),
+    );
+  }
+  expect(wrong).toEqual([]);
+});
+
+// TEMPORARY: the real widths of the families, to set Face.wide by.
+test("widths", async ({ page }) => {
+  await open(page, "/editor/");
+  await part(page, "Typography").click();
+  await settle(page, 1000);
+  const widths = await page.locator(".contents .family .tile-face span").evaluateAll(async (names) => {
+    const all: Record<string, unknown> = {};
+    for (const name of names as HTMLElement[]) {
+      const family = getComputedStyle(name).fontFamily;
+      await document.fonts.load(`700 100px ${family}`);
+      const context = document.createElement("canvas").getContext("2d") as CanvasRenderingContext2D;
+      context.font = `700 100px ${family}`;
+      const of = (text: string) => context.measureText(text).width / 100;
+      all[name.textContent ?? ""] = Object.fromEntries(["Handgloves in the rain", "abcdefghijklmnopqrstuvwxyz", "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "Typography", "Never", "Clear space", "Колодец", "Äpfel", " ", "0123456789", "Zeichen"].map((text) => [text, of(text)]));
+      all[`${name.textContent} family`] = family;
+    }
+    return all;
+  });
+  keep("widths.json", Buffer.from(JSON.stringify(widths, null, 1)));
+});
+
 test("looks right in other sizes and languages", async ({ page }) => {
   test.setTimeout(150_000);
   for (const [name, address, width, height] of [
@@ -458,6 +522,12 @@ test("looks right in other sizes and languages", async ({ page }) => {
     ["editor-de", "/editor/?lang=de", 1440, 900],
     ["editor-ar", "/editor/?lang=ar", 1440, 900],
     ["editor-ja", "/editor/?lang=ja", 1440, 900],
+    ["editor-tablet-de", "/editor/?lang=de", 820, 1180],
+    ["home-tablet-ar", "/?lang=ar", 820, 1180],
+    ["home-phone-de", "/?lang=de", 390, 844],
+    ["home-phone-ar", "/?lang=ar", 390, 844],
+    ["editor-phone-de", "/editor/?lang=de", 390, 844],
+    ["editor-phone-ar", "/editor/?lang=ar", 390, 844],
   ] as const) {
     await page.setViewportSize({ width, height });
     await page.goto(address);

@@ -1,14 +1,14 @@
 // The site wears the brand: these variables go on the root element of every page.
 import { inkOn, ratio, readable, soft, white } from "./colour";
 import { faceOf } from "./faces";
-import type { Brand } from "./model";
+import { type Brand, displayFace } from "./model";
 
 export const paper = { light: "#ffffff", dark: "#161616" } as const;
 const storage = "brandos.wear";
 
 /** The contrast guard at work: a pale brand gets a darker tone for text on white, and a dark one a lighter tone on black. */
-export function dress({ colours: [main], display, body, weight }: Pick<Brand, "colours" | "display" | "body" | "weight">): Record<string, string> {
-  const face = faceOf(display);
+export function dress({ colours: [main], display, body, weight, upload }: Pick<Brand, "colours" | "display" | "body" | "weight" | "upload">): Record<string, string> {
+  const face = displayFace({ display, upload });
   return {
     "--brand": main,
     "--on-brand": inkOn(main),
@@ -20,7 +20,7 @@ export function dress({ colours: [main], display, body, weight }: Pick<Brand, "c
     "--brand-edge-dark": readable(main, paper.dark, 3),
     "--display": face.css,
     "--display-weight": String(weight),
-    "--display-scale": String(face.scale),
+    "--display-scale": String(+face.scale.toFixed(3)),
     "--display-tight": `${face.tight}em`,
     "--display-axes": face.axes ?? "normal",
     "--body": faceOf(body).css,

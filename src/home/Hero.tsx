@@ -2,7 +2,6 @@
 // The first screen: one flood of the brand's colour and its mark, with the
 // lines of its clear space drawn across the whole page. The words stand on the
 // same line as the mark.
-import Link from "next/link";
 import type { CSSProperties } from "react";
 import { fitMark, ratioOf } from "@/brand/model";
 import { useBrand } from "@/brand/state";
@@ -17,10 +16,7 @@ export function Hero() {
     <section className="hero">
       <h1>This page is using your brand.</h1>
       <div className="hero-words">
-        <p>Pick a mark, a colour and a typeface, or drop your own logo anywhere on this page. The header, the buttons and every page of the guide below change with it.</p>
-        <Link href="/editor/" className="button hero-go">
-          Open editor
-        </Link>
+        <p>Pick a mark, a colour and a typeface, or drop your own logo. This page and the whole guide below change with it.</p>
       </div>
       <div className="hero-mark" style={{ "--wide": size.width, "--high": size.height, "--gap": size.height * brand.space } as CSSProperties} data-wears="">
         {lines.map((line) => (

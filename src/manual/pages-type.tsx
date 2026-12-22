@@ -1,19 +1,17 @@
 "use client";
 // The two typefaces, and how the brand talks.
 import { Check, X } from "lucide-react";
-import { faceOf, uploaded } from "@/brand/faces";
-import { type Brand, limits } from "@/brand/model";
+import { type Brand, familyOf, limits } from "@/brand/model";
 import { t } from "@/i18n";
 import { largeSize, type PageProps, Sheet, Title, u } from "./parts";
 import { Words } from "./Words";
 
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 &?!%@";
-export const familyName = (brand: Brand, id: string): string => (id === uploaded ? (brand.upload?.name ?? t("Custom font")) : id);
 
 export function TypePlate({ brand }: PageProps) {
   return (
     <Sheet ground="accent" className="type-plate">
-      <span className="large" translate="no" style={{ fontSize: u(410 * faceOf(brand.display).scale) }}>
+      <span className="large" translate="no" style={{ fontSize: u(largeSize(brand, "Aa", 540, 410, 1)) }}>
         Aa
       </span>
     </Sheet>
@@ -31,7 +29,7 @@ export function TypeText({ brand }: PageProps) {
         <div>
           <p>
             <strong>
-              <span translate="no">{familyName(brand, brand.display)}</span> {brand.weight}
+              <span translate="no">{familyOf(brand, brand.display)}</span> {brand.weight}
             </strong>
           </p>
           <p>{t("For headlines, set tight.")}</p>
@@ -42,7 +40,7 @@ export function TypeText({ brand }: PageProps) {
         <div>
           <p>
             <strong>
-              <span translate="no">{familyName(brand, brand.body)}</span> 400, 700
+              <span translate="no">{familyOf(brand, brand.body)}</span> 400, 700
             </strong>
           </p>
           <p>{t("For everything else, with room between the lines.")}</p>

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { type Brand, first, fitMark, isCut, makePrimary, nameFrom, palettes, slug, textsOf, withFace, withSample } from "./model";
+import { type Brand, displayFace, first, fitMark, isCut, makePrimary, nameFrom, palettes, slug, textsOf, withFace, withSample } from "./model";
 import { samples } from "./samples";
 
 const picture: Brand["mark"] = { kind: "picture", width: 400, height: 100, image: new Blob(), stencil: null, plain: false };
@@ -32,6 +32,18 @@ test("another sample brings its name, unless the name was written by hand", () =
 test("a typeface brings its partner and never a weight it does not have", () => {
   expect(withFace({ ...first, weight: 800 }, "Oswald")).toEqual({ display: "Oswald", body: "DM Sans", weight: 700 });
   expect(withFace({ ...first, weight: 500 }, "Bitter")).toEqual({ display: "Bitter", body: "Bitter", weight: 500 });
+});
+
+test("headings in a font of one's own are as wide as those of the first family", () => {
+  const upload = { name: "Own", file: new Blob() };
+  for (const wide of [0.6, 1, 1.4, 2]) {
+    const face = displayFace({ display: "Custom", upload: { ...upload, wide } });
+    expect(face.wide).toBe(wide);
+    expect(face.wide * face.scale).toBeLessThanOrEqual(1.06);
+  }
+  // Work from before fonts were measured, and all other families.
+  expect(displayFace({ display: "Custom", upload }).wide).toBeGreaterThan(1);
+  expect(displayFace({ display: "Bitter", upload: { ...upload, wide: 2 } }).id).toBe("Bitter");
 });
 
 test("making a colour the primary one swaps two places and leaves the original alone", () => {

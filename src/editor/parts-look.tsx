@@ -6,7 +6,7 @@ import { derive, hex } from "@/brand/colour";
 import { describe } from "@/brand/errors";
 import { type Face, faceOf, faces, uploaded, weights } from "@/brand/faces";
 import { coloursOf } from "@/brand/logo";
-import { limits, makePrimary, palettes, roles, sizes, spaces, withFace, withSample } from "@/brand/model";
+import { familyOf, limits, makePrimary, palettes, roles, sizes, spaces, withFace, withSample } from "@/brand/model";
 import { samples } from "@/brand/samples";
 import { useBrand } from "@/brand/state";
 import type { Files } from "@/bundle/useFiles";
@@ -58,7 +58,7 @@ function ColourRow({ at }: { at: number }) {
   return (
     <li className="colour-row">
       <span className="swatch" style={{ "--swatch": colour } as CSSProperties}>
-        <input type="color" aria-label={role} value={colour} onChange={(event) => put(event.target.value)} />
+        <input type="color" aria-label={t("Pick a colour for {name}", { name: role })} value={colour} onChange={(event) => put(event.target.value)} />
       </span>
       <label htmlFor={id}>{role}</label>
       <input
@@ -149,7 +149,6 @@ export function TypePart({ onOpen }: { onOpen: () => void }) {
   const { brand, change } = useBrand();
   const { upload, display, body, weight } = brand;
   const field = useId();
-  const nameOf = (id: string) => (id === uploaded ? (upload?.name ?? t("Custom font")) : id);
   const all: string[] = [...(upload ? [uploaded] : []), ...faces.map((face) => face.id)];
   const guest = [display, body].map(faceOf).find((face: Face) => !face.file && face.id !== uploaded);
   return (
@@ -157,9 +156,9 @@ export function TypePart({ onOpen }: { onOpen: () => void }) {
       <fieldset className="group families">
         <legend>{t("Display typeface")}</legend>
         {all.map((id) => (
-          <Tile key={id} group="display" className="family" label={nameOf(id)} checked={display === id} onPick={() => change((now) => withFace(now, id))}>
+          <Tile key={id} group="display" className="family" label={familyOf(brand, id)} checked={display === id} onPick={() => change((now) => withFace(now, id))}>
             <span style={{ fontFamily: faceOf(id).css, fontWeight: 700 }} translate="no">
-              {nameOf(id)}
+              {familyOf(brand, id)}
             </span>
           </Tile>
         ))}
@@ -182,7 +181,7 @@ export function TypePart({ onOpen }: { onOpen: () => void }) {
         <select id={field} value={body} onChange={(event) => change({ body: event.target.value })} translate="no">
           {all.map((id) => (
             <option key={id} value={id}>
-              {nameOf(id)}
+              {familyOf(brand, id)}
             </option>
           ))}
         </select>

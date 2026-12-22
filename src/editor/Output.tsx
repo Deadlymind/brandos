@@ -19,8 +19,8 @@ export function OtherFiles({ files, spread, onOpen }: { files: Files; spread: Sp
   const place = () => {
     const from = button.current?.getBoundingClientRect();
     if (!from || !menu.current) return;
-    const wide = Math.min(352, innerWidth - 16);
-    Object.assign(menu.current.style, { left: `${Math.min(Math.max(8, from.left), innerWidth - wide - 8)}px`, bottom: `${innerHeight - from.top + 6}px`, maxHeight: `${from.top - 14}px` });
+    const wide = Math.min(420, innerWidth - 16);
+    Object.assign(menu.current.style, { width: `${wide}px`, left: `${Math.min(Math.max(8, from.left), innerWidth - wide - 8)}px`, bottom: `${innerHeight - from.top + 6}px`, maxHeight: `${from.top - 14}px` });
   };
   const pages = pagesOf(spread);
   const item = (title: string, about: string, make: () => unknown) => (

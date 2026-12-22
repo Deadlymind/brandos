@@ -6,8 +6,8 @@ import Link from "next/link";
 import { type CSSProperties, type KeyboardEvent, type ReactNode, useState } from "react";
 import { derive, inkOn } from "@/brand/colour";
 import { chosen } from "@/brand/faces";
-import { starters, withFace, withSample } from "@/brand/model";
-import { samples } from "@/brand/samples";
+import { familyOf, starters, withFace, withSample } from "@/brand/model";
+import { sampleOf, samples } from "@/brand/samples";
 import { useBrand } from "@/brand/state";
 import { t } from "@/i18n";
 import { MarkArt } from "@/manual/parts";
@@ -36,7 +36,18 @@ export function Picker({ onLogo, busy }: { onLogo: () => void; busy: boolean }) 
   // On a phone one group is open at a time.
   const [open, setOpen] = useState<Part | null>("mark");
   const [main] = brand.colours;
-  const known = (starters as readonly string[]).includes(main);
+  const known = starters.find((colour) => colour === main);
+  const names: Record<Part, string> = {
+    mark: brand.mark.kind === "sample" ? (sampleOf(brand.mark.id)?.name ?? "") : t("Your logo"),
+    colour: known ? `${t(colourNames[known])} ${main.toUpperCase()}` : main.toUpperCase(),
+    type: familyOf(brand, brand.display),
+  };
+  // What is chosen stands beside the word on a large screen, and below the choices on a small one.
+  const name = (part: Part) => (
+    <span className="pick-name" aria-hidden="true" translate="no">
+      {names[part]}
+    </span>
+  );
   const tab = (part: Part, text: string) => (
     <button type="button" aria-expanded={open === part} aria-controls={`pick-${part}`} onClick={() => setOpen(open === part ? null : part)}>
       {text}
@@ -50,7 +61,9 @@ export function Picker({ onLogo, busy }: { onLogo: () => void; busy: boolean }) 
         {tab("type", t("Typeface"))}
       </div>
       <fieldset id="pick-mark" className="pick" onKeyDown={keepArrows}>
-        <legend>{t("Mark")}</legend>
+        <legend>
+          {t("Mark")} {name("mark")}
+        </legend>
         {samples.map((sample) => (
           <Choice key={sample.id} name="mark" label={sample.name} checked={brand.mark.kind === "sample" && brand.mark.id === sample.id} onPick={() => change((now) => withSample(now, sample.id))}>
             <MarkArt mark={{ kind: "sample", id: sample.id }} tone="currentColor" />
@@ -62,7 +75,9 @@ export function Picker({ onLogo, busy }: { onLogo: () => void; busy: boolean }) 
         </button>
       </fieldset>
       <fieldset id="pick-colour" className="pick pick-colour" onKeyDown={keepArrows}>
-        <legend>{t("Colour")}</legend>
+        <legend>
+          {t("Colour")} {name("colour")}
+        </legend>
         {starters.map((colour) => (
           <Choice key={colour} name="colour" label={t(colourNames[colour])} checked={main === colour} onPick={() => change({ colours: derive(colour) }, "colour")} style={{ "--swatch": colour } as CSSProperties}>
             {null}
@@ -74,9 +89,12 @@ export function Picker({ onLogo, busy }: { onLogo: () => void; busy: boolean }) 
             <Pipette size={17} />
           </span>
         </label>
+        {name("colour")}
       </fieldset>
       <fieldset id="pick-type" className="pick" onKeyDown={keepArrows}>
-        <legend>{t("Typeface")}</legend>
+        <legend>
+          {t("Typeface")} {name("type")}
+        </legend>
         {chosen.map((face) => (
           <Choice key={face.id} name="typeface" label={face.id} checked={brand.display === face.id} onPick={() => change((now) => withFace(now, face.id))}>
             <span style={{ fontFamily: face.css, fontWeight: 700, fontSize: `${1.35 * face.scale}rem` }} translate="no">
@@ -84,6 +102,7 @@ export function Picker({ onLogo, busy }: { onLogo: () => void; busy: boolean }) 
             </span>
           </Choice>
         ))}
+        {name("type")}
       </fieldset>
       <Link href="/editor/" className="button picker-go">
         {t("Open editor")}

@@ -1,7 +1,7 @@
 // What a brand is here: a mark, five colours, two typefaces and some words.
 import { t } from "@/i18n";
 import { derive, luminance } from "./colour";
-import { faceOf, type Weight } from "./faces";
+import { type Face, faceOf, uploaded, type Weight } from "./faces";
 import { sampleOf, samples } from "./samples";
 
 /** One outline of a logo. The colour "brand" stands for the main colour of the palette. */
@@ -12,7 +12,7 @@ export type Mark =
   | { kind: "shapes"; width: number; height: number; shapes: Shape[]; main?: string }
   /** Pixels: the picture in its colours, and a stencil for one-colour versions unless it is a photograph. */
   | { kind: "picture"; width: number; height: number; image: Blob; stencil: Blob | null; plain: boolean };
-export type Upload = { name: string; file: Blob };
+export type Upload = { name: string; file: Blob; /** See Face.wide. Missing in work from before this was measured. */ wide?: number };
 
 /** The parts of the brand that are words. `null` means nobody has written them yet: the sample's text stands in. */
 export type Words = {
@@ -161,6 +161,15 @@ export const withFace = (brand: Brand, id: string): Partial<Brand> => {
   const face = faceOf(id);
   return { display: id, body: face.partner, weight: Math.min(brand.weight, face.heaviest) as Weight };
 };
+
+/** The name of a family as people know it, also for a font that the visitor uploaded. */
+export const familyOf = (brand: Pick<Brand, "upload">, id: string): string => (id === uploaded ? (brand.upload?.name ?? faceOf(id).partner) : id);
+
+/** The family for very large type, with the measures of the font that the visitor uploaded. */
+export function displayFace({ display, upload }: Pick<Brand, "display" | "upload">): Face {
+  const face = faceOf(display);
+  return display === uploaded && upload?.wide ? { ...face, wide: upload.wide, scale: Math.min(1.1, Math.max(0.45, 1.05 / upload.wide)) } : face;
+}
 
 /** Put another colour of the palette in the first place. */
 export function makePrimary(colours: readonly string[], at: number): string[] {

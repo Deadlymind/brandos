@@ -7,8 +7,10 @@ export type Face = {
   css: string;
   /** The heaviest weight the family has, up to 800. */
   heaviest: 700 | 800;
-  /** Size of very large type, so that wide letters take the same room as narrow ones. */
+  /** Size of very large type, so that all families look equally large. */
   scale: number;
+  /** How much room its bold letters take, compared with those of the first family. */
+  wide: number;
   /** Letter spacing of very large type, in em. */
   tight: number;
   /** The family for small text that goes with it. */
@@ -27,44 +29,48 @@ export type Weight = (typeof weights)[number];
 export const uploaded = "Custom";
 
 export const faces: readonly Face[] = [
-  { id: "Schibsted Grotesk", css: "var(--f-schibsted), 'Loadout Script', sans-serif", heaviest: 800, scale: 1, tight: -0.045, partner: "Schibsted Grotesk", file: "schibsted-grotesk" },
-  { id: "Bodoni Moda", css: "var(--f-bodoni), 'Loadout Script', serif", heaviest: 800, scale: 1.02, tight: -0.03, partner: "DM Sans", axes: '"opsz" 96', file: "bodoni-moda", textFile: "bodoni-moda-text" },
-  { id: "Bitter", css: "var(--f-bitter), 'Loadout Script', serif", heaviest: 800, scale: 0.94, tight: -0.035, partner: "Bitter", file: "bitter" },
-  { id: "Oswald", css: "var(--f-oswald), 'Loadout Script', sans-serif", heaviest: 700, scale: 1.12, tight: -0.015, partner: "DM Sans", file: "oswald" },
-  { id: "Nunito", css: "var(--f-nunito), 'Loadout Script', sans-serif", heaviest: 800, scale: 0.98, tight: -0.04, partner: "Nunito", file: "nunito" },
-  { id: "JetBrains Mono", css: "var(--f-jetbrains), 'Loadout Script', monospace", heaviest: 800, scale: 0.84, tight: -0.07, partner: "JetBrains Mono", file: "jetbrains-mono" },
-  { id: "DM Sans", css: "var(--f-dm), 'Loadout Script', sans-serif", heaviest: 800, scale: 1, tight: -0.045, partner: "DM Sans", file: "dm-sans" },
-  { id: "Space Grotesk", css: "var(--f-space), 'Loadout Script', sans-serif", heaviest: 700, scale: 0.96, tight: -0.045, partner: "Space Grotesk", file: "space-grotesk" },
-  { id: "Georgia", css: "Georgia, 'Loadout Script', serif", heaviest: 700, scale: 0.92, tight: -0.03, partner: "Georgia" },
-  { id: "Arial", css: "Arial, Helvetica, 'Loadout Script', sans-serif", heaviest: 700, scale: 0.95, tight: -0.045, partner: "Arial" },
-  { id: "Verdana", css: "Verdana, Geneva, 'Loadout Script', sans-serif", heaviest: 700, scale: 0.8, tight: -0.05, partner: "Verdana" },
-  { id: "Times New Roman", css: "'Times New Roman', Times, 'Loadout Script', serif", heaviest: 700, scale: 1.04, tight: -0.03, partner: "Times New Roman" },
-  { id: "Courier New", css: "'Courier New', Courier, 'Loadout Script', monospace", heaviest: 700, scale: 0.84, tight: -0.06, partner: "Courier New" },
+  { id: "Schibsted Grotesk", css: "var(--f-schibsted), 'Loadout Script', sans-serif", heaviest: 800, scale: 1, wide: 1, tight: -0.045, partner: "Schibsted Grotesk", file: "schibsted-grotesk" },
+  { id: "Bodoni Moda", css: "var(--f-bodoni), 'Loadout Script', serif", heaviest: 800, scale: 1.02, wide: 1, tight: -0.03, partner: "DM Sans", axes: '"opsz" 96', file: "bodoni-moda", textFile: "bodoni-moda-text" },
+  { id: "Bitter", css: "var(--f-bitter), 'Loadout Script', serif", heaviest: 800, scale: 0.94, wide: 1.02, tight: -0.035, partner: "Bitter", file: "bitter" },
+  { id: "Oswald", css: "var(--f-oswald), 'Loadout Script', sans-serif", heaviest: 700, scale: 1.12, wide: 0.78, tight: -0.015, partner: "DM Sans", file: "oswald" },
+  { id: "Nunito", css: "var(--f-nunito), 'Loadout Script', sans-serif", heaviest: 800, scale: 0.98, wide: 1, tight: -0.04, partner: "Nunito", file: "nunito" },
+  { id: "JetBrains Mono", css: "var(--f-jetbrains), 'Loadout Script', monospace", heaviest: 800, scale: 0.84, wide: 1, tight: -0.07, partner: "JetBrains Mono", file: "jetbrains-mono" },
+  { id: "DM Sans", css: "var(--f-dm), 'Loadout Script', sans-serif", heaviest: 800, scale: 1, wide: 1.02, tight: -0.045, partner: "DM Sans", file: "dm-sans" },
+  { id: "Space Grotesk", css: "var(--f-space), 'Loadout Script', sans-serif", heaviest: 700, scale: 0.96, wide: 1.04, tight: -0.045, partner: "Space Grotesk", file: "space-grotesk" },
+  { id: "Georgia", css: "Georgia, 'Loadout Script', serif", heaviest: 700, scale: 0.92, wide: 1.06, tight: -0.03, partner: "Georgia" },
+  { id: "Arial", css: "Arial, Helvetica, 'Loadout Script', sans-serif", heaviest: 700, scale: 0.95, wide: 0.97, tight: -0.045, partner: "Arial" },
+  { id: "Verdana", css: "Verdana, Geneva, 'Loadout Script', sans-serif", heaviest: 700, scale: 0.8, wide: 1.19, tight: -0.05, partner: "Verdana" },
+  { id: "Times New Roman", css: "'Times New Roman', Times, 'Loadout Script', serif", heaviest: 700, scale: 1.04, wide: 0.9, tight: -0.03, partner: "Times New Roman" },
+  { id: "Courier New", css: "'Courier New', Courier, 'Loadout Script', monospace", heaviest: 700, scale: 0.84, wide: 1, tight: -0.06, partner: "Courier New" },
 ];
 /** The six that the picker on the first page shows. */
 export const chosen = faces.slice(0, 6);
 /** The family name that an uploaded font is registered under. */
 export const uploadFamily = "Brand upload";
 
-const own: Face = { id: uploaded, css: `"${uploadFamily}", var(--f-schibsted), 'Loadout Script', sans-serif`, heaviest: 800, scale: 0.96, tight: -0.03, partner: "Schibsted Grotesk" };
+const own: Face = { id: uploaded, css: `"${uploadFamily}", var(--f-schibsted), 'Loadout Script', sans-serif`, heaviest: 800, scale: 0.96, wide: 1.1, tight: -0.03, partner: "Schibsted Grotesk" };
 export const faceOf = (id: string): Face => (id === uploaded ? own : (faces.find((face) => face.id === id) ?? faces[0]));
 
 /** Earlier versions called two families by the names of their packages. */
 export const currentName = (id: string): string => id.replace(/^(DM Sans|Space Grotesk) Variable$/, "$1");
 
-/** Rough width of a text in em. Good enough to choose a size before the browser has drawn anything. */
-export function roughWidth(text: string, face: Face = faces[0]): number {
-  let width = 0;
-  for (const letter of text) {
-    // Every letter of a monospaced family is as wide as the next.
-    if (face.css.endsWith("monospace")) width += 0.6 * face.scale;
-    else if (/[\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uff60]/u.test(letter)) width += 1;
-    else if (/[iljtfrI.,:;'’|!()[\] ]/.test(letter)) width += 0.32;
-    else if (/[mwMW@%—]/.test(letter)) width += 0.88;
-    else if (/\p{Lu}|\d/u.test(letter)) width += 0.63;
-    else width += 0.55;
-  }
-  return width / face.scale;
+/** How wide the letters of the first family are in bold, in thousandths of the type size. */
+const advances = new Map(
+  [..."a596b628c583d627e597f370g579h604i284j303k607l298m913n617o611p628q628r458s544t380u617v604w880x606y609z542A738B679C717D736E605F584G730H753I426J589K726L579M936N768O768P672Q768R689S648T689U718V714W1008X735Y659Z634 210".matchAll(/(\D)(\d+)/g)].map(([, letter, width]) => [letter, Number(width) / 1000] as const),
+);
+function advance(letter: string, face: Face): number {
+  if (/[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uff60]/u.test(letter)) return 1;
+  // Every letter of a monospaced family is as wide as the next.
+  if (face.css.endsWith("monospace")) return 0.6;
+  const width = advances.get(letter) ?? (/[.,:;'’|!()[\]-]/.test(letter) ? 0.35 : /[жмфшщыюЖМФШЩЫЮДЪ@%—]/.test(letter) ? 0.92 : /\p{Lu}/u.test(letter) ? 0.72 : 0.61);
+  return width * face.wide;
+}
+
+/** Rough width of a line of bold letters in em. Good enough to choose a size before the browser has drawn anything. */
+export function roughWidth(text: string, face: Face = faces[0], spacing = face.tight): number {
+  // Accents stand above their letter and take no room of their own.
+  const letters = [...text.normalize("NFD").replace(/\p{Mn}/gu, "").normalize("NFC")];
+  return letters.reduce((width, letter) => width + advance(letter, face) + spacing, 0);
 }
 
 /**
@@ -75,21 +81,22 @@ export function fitType(text: string, room: number, most: number, lines: number,
   // Scripts without spaces may break anywhere.
   const words = /[\u3040-\u30ff\u4e00-\u9fff]/u.test(text) ? [...text] : text.split(/\s+/).filter(Boolean);
   const widths = words.map((word) => roughWidth(word, face));
+  const space = roughWidth(" ", face);
   let size = most;
-  for (let step = 0; step < 40; step += 1) {
+  for (let step = 0; step < 120; step += 1) {
     let count = 1;
     let line = 0;
     let fits = true;
     for (const width of widths) {
       const wide = width * size;
       if (wide > room) fits = false;
-      if (line && line + 0.26 * size + wide > room) {
+      if (line && line + space * size + wide > room) {
         count += 1;
         line = wide;
-      } else line += (line ? 0.26 * size : 0) + wide;
+      } else line += (line ? space * size : 0) + wide;
     }
     if (fits && count <= lines) break;
-    size *= 0.95;
+    size *= 0.98;
   }
-  return Math.round(size * 10) / 10;
+  return Math.floor(size * 10) / 10;
 }

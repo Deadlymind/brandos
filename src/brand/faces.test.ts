@@ -19,12 +19,24 @@ test("large type is made smaller until the longest word fits", () => {
       const size = fitType(text, 540, 92, 3, face);
       expect(size).toBeLessThanOrEqual(92);
       const longest = Math.max(...text.split(" ").map((word) => roughWidth(word, face)));
-      expect(longest * size).toBeLessThanOrEqual(545);
+      expect(longest * size).toBeLessThanOrEqual(540);
     }
   }
   expect(fitType("Slow Post", 540, 92, 3)).toBe(92);
   // Fewer lines need smaller letters.
   expect(fitType("By rail, the long way round.", 540, 92, 1)).toBeLessThan(fitType("By rail, the long way round.", 540, 92, 3));
+});
+
+test("the width of a line is known before the browser has drawn it", () => {
+  // Measured in Chrome, in the bold of the first family with its tight spacing. Too wide is safe, too narrow is not.
+  for (const [text, width] of [["Never", 2.73], ["Typography", 5.45], ["Clear space", 5.32], ["Colour pairs", 5.44], ["On the street", 5.72]] as const) {
+    expect(roughWidth(text) / width, text).toBeGreaterThan(0.99);
+    expect(roughWidth(text) / width, text).toBeLessThan(1.04);
+  }
+  // Signs above a letter take no room of their own.
+  expect(roughWidth("Äpfel")).toBeCloseTo(roughWidth("Apfel"));
+  // Every letter of a monospaced family is as wide as the next.
+  expect(roughWidth("iii", faceOf("JetBrains Mono"))).toBeCloseTo(roughWidth("MMM", faceOf("JetBrains Mono")));
 });
 
 test("scripts without spaces may break after every sign", () => {

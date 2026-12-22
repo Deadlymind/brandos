@@ -9,10 +9,16 @@ import { type ReactNode, useEffect, useRef } from "react";
 import { BrandProvider } from "@/brand/state";
 import { t } from "@/i18n";
 import { Kit, LoadoutButton } from "@/kit";
+import { setCurrentApp } from "@/kit/save";
 import { useLocale } from "@/use-locale";
 import { AppMark } from "./AppMark";
 import { LanguageMenu } from "./language";
 import { product } from "./product";
+import { SmallPrint } from "./SmallPrint";
+
+// Known before anything is drawn: the list behind "Send to" leaves this app out,
+// and has to be the same on the server and in the browser.
+setCurrentApp(product.id);
 
 const pages = [
   { href: "/editor/", title: "Editor" },
@@ -68,25 +74,8 @@ function Header() {
   );
 }
 
-function Footer() {
-  return (
-    <footer className="small-print">
-      <p>Files stay on your device</p>
-      <nav>
-        <Link href="/privacy/">Privacy</Link>
-        <Link href="/faq/">FAQ</Link>
-        <a href={product.source} target="_blank" rel="noreferrer">
-          View source
-        </a>
-        <a href="https://deadlymind.com/en/loadout" target="_blank" rel="noreferrer" translate="no">
-          Loadout
-        </a>
-      </nav>
-    </footer>
-  );
-}
-
 export function Shell({ children }: { children: ReactNode }) {
+  const workspace = usePathname().startsWith("/editor");
   return (
     <ThemeProvider attribute="class" defaultTheme="system" disableTransitionOnChange>
       <BrandProvider>
@@ -97,9 +86,9 @@ export function Shell({ children }: { children: ReactNode }) {
         <main id="content" tabIndex={-1}>
           {children}
         </main>
-        <Footer />
+        {workspace ? null : <SmallPrint />}
       </BrandProvider>
-      <Kit app="brandos" pages={[{ href: "/", title: "Home" }, ...pages]} />
+      <Kit app={product.id} pages={[{ href: "/", title: "Home" }, ...pages]} />
     </ThemeProvider>
   );
 }

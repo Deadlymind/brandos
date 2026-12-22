@@ -31,8 +31,8 @@ export function Editor() {
   const [open, setOpen] = useState<Section | null>("mark");
   const [way, setWay] = useState(0);
   const [zoom, setZoom] = useState(0);
-  // On a phone the letters on the pages are too small to write in. The fields below them are not.
-  const small = useMedia("(max-width: 760px)");
+  // On a small screen the letters on the pages are too small to write in. The fields below them are not.
+  const small = useMedia("(max-width: 900px)");
   const intake = useIntake({ accept: everyFile, dropText: t("Drop a logo, a font or a project to put it in the guide"), onFiles: (list) => void take(list) });
 
   const at = spreads.indexOf(chosen);
@@ -106,7 +106,7 @@ export function Editor() {
           </div>
         </div>
         {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a place that scrolls has to be reachable by keyboard */}
-        <div className="table" tabIndex={zoom || small ? 0 : undefined} role={zoom || small ? "region" : undefined} aria-label={zoom || small ? t("Pages {pages}", { pages: pagesOf(chosen) }) : undefined} onKeyDown={(event) => zoom && event.key.startsWith("Arrow") && event.stopPropagation()}>
+        <div className="table" role="region" tabIndex={zoom || small ? 0 : undefined} aria-label={t("Pages {pages}", { pages: pagesOf(chosen) })} onKeyDown={(event) => zoom && event.key.startsWith("Arrow") && event.stopPropagation()}>
           <div key={chosen.id} className="table-spread" data-pages={chosen.pages.length} style={{ "--zoom": zooms[zoom], "--way": way } as CSSProperties}>
             <SpreadView spread={chosen} brand={brand} texts={texts} edit={small ? undefined : change} />
           </div>
