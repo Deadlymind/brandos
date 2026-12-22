@@ -76,6 +76,13 @@ export function KitWall() {
               <pre translate="no">{tokensCss(brand).split("\n").slice(0, 7).join("\n")}</pre>
             </div>
           </div>
+          <div className="wall-last">
+            {art("youtube-banner")}
+            <div>
+              {art("facebook-cover")}
+              {art("linkedin-cover")}
+            </div>
+          </div>
         </div>
       </div>
     </section>

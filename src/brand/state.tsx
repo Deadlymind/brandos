@@ -48,6 +48,12 @@ export function BrandProvider({ children }: { children: ReactNode }) {
   const { ready, savedAt, refused, forget: drop } = draft;
   useUpload(brand.upload);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: every change of the brand counts
+  useEffect(() => {
+    if (announced) announced = false;
+    else toast.dismiss("replaced");
+  }, [brand]);
+
   // Work that an earlier version of this site kept in another place.
   const looked = useRef(false);
   useEffect(() => {
@@ -103,5 +109,10 @@ export function BrandProvider({ children }: { children: ReactNode }) {
   return <Context value={store}>{children}</Context>;
 }
 
+/** True from such a message until the change that it speaks of has arrived. The change after that takes the message away: its Undo would mean something else. */
+let announced = false;
 /** Says that something was replaced, with a way back. */
-export const replaced = (text: string, undo: () => void, description?: string) => toast.success(text, { id: "replaced", description, action: { label: t("Undo"), onClick: undo } });
+export function replaced(text: string, undo: () => void, description?: string): void {
+  announced = true;
+  toast.success(text, { id: "replaced", description, action: { label: t("Undo"), onClick: undo } });
+}

@@ -1,7 +1,7 @@
 /* The workspace: a table with the open guide, its contents page as the column
    for settings, and a black contact strip along the bottom. */
 .workspace {
-  --column: clamp(288px, 22.5vw, 380px);
+  --column: clamp(300px, 23vw, 384px);
   display: grid;
   grid-template: "desk contents" minmax(0, 1fr) "desk others" auto "strip kit" auto / minmax(0, 1fr) var(--column);
   height: calc(100dvh - var(--band));
@@ -54,16 +54,16 @@
 .pencil path { fill: none; stroke: var(--brand-edge-dark); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
 
 /* The contents page */
-.contents { grid-area: contents; container-type: inline-size; min-width: 0; overflow-y: auto; padding: 0 22px 8px; border-inline-start: 1px solid var(--line); scrollbar-width: thin; }
+.contents { grid-area: contents; container-type: inline-size; position: relative; min-width: 0; overflow-y: auto; padding: 0 22px; border-inline-start: 1px solid var(--line); scrollbar-width: thin; }
 .part { border-block-start: 1px solid var(--line); }
 .part:first-child { border-block-start-color: transparent; }
-.part h2 button { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; width: 100%; min-height: 43px; padding-block: 9px; line-height: 1.5; }
-.part-pages { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.part h2 button { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; min-height: 43px; padding-block: 9px; line-height: 1.5; }
+.part-pages { white-space: nowrap; }
 .part h2 button:hover .part-name { text-decoration: underline; text-underline-offset: 0.2em; }
 .part[data-open="true"] h2 button { padding-block: 16px 14px; }
 .part[data-open="true"] h2 button:hover .part-name { text-decoration: none; }
 /* As large as the column lets it be: --fit is the size at which the name is one unit wide. */
-.part[data-open="true"] .part-name { min-width: 0; font-family: var(--display); font-size: min(52px * var(--display-scale), var(--fit) * (100cqi - 62px)); font-weight: var(--display-weight); font-variation-settings: var(--display-axes); line-height: 1; letter-spacing: var(--display-tight); overflow-wrap: anywhere; }
+.part[data-open="true"] .part-name { min-width: 0; font-family: var(--display); font-size: min(52px * var(--display-scale), var(--fit) * (100cqi - 70px)); font-weight: var(--display-weight); font-variation-settings: var(--display-axes); line-height: 1; letter-spacing: var(--display-tight); overflow-wrap: anywhere; }
 .part-body { display: grid; gap: 18px; padding-block: 2px 26px; }
 /* With enough height all lines of the contents stay in view, above and below the settings. */
 @media (min-width: 901px) and (min-height: 800px) {
@@ -72,7 +72,7 @@
   .part[data-place="above"] { top: calc(var(--row) * 44px); }
   .part[data-place="below"] { bottom: calc(var(--row) * 44px); }
 }
-.workspace .small-print { display: grid; gap: 8px; padding: 22px 0 14px; }
+.workspace .small-print { display: grid; gap: 8px; padding: 22px 0; }
 .part-body[hidden] { display: none; }
 
 .field label, .group legend { display: block; padding-block-end: 6px; line-height: 1.35; }
@@ -128,14 +128,15 @@
 .palette i { flex: 1; }
 .palette i:first-child { flex: 2; }
 
-.colour-rows { display: grid; gap: 6px; }
-.colour-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 98px 40px; align-items: center; gap: 0 10px; }
-.colour-row label { line-height: 1.25; overflow-wrap: anywhere; }
-.swatch { position: relative; display: block; height: 44px; background: var(--swatch); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent); }
+/* Bars of colour that carry their names, as on the pages of the guide. */
+.colour-rows { display: grid; gap: 4px; }
+.colour-row { display: grid; grid-template-columns: minmax(0, 1fr) 100px 40px; }
+.workspace .colour-row input[type="text"] { min-height: 48px; border-inline-start: 0; }
+.swatch { position: relative; display: grid; align-items: center; min-height: 48px; padding: 4px 12px; background: var(--swatch); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 26%, transparent); line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; }
 .swatch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
-.swatch:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; }
-.colour-row .tool { width: 40px; }
-.wrong { grid-column: 2 / -1; padding-block: 4px; color: #b3132a; }
+.swatch:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; z-index: 1; }
+.colour-row .tool { width: 40px; height: 48px; }
+.wrong { grid-column: 1 / -1; padding-block: 5px 8px; color: #b3132a; }
 .dark .wrong { color: #ff8590; }
 
 /* Files out: always in this corner */
@@ -196,7 +197,7 @@ body:has(.workspace) .k-toasts { bottom: 112px; }
   .desk-top { min-height: 56px; padding-inline-end: 6px; gap: 0; }
   .workspace h1 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; line-height: 1.2; white-space: normal; overflow-wrap: anywhere; }
   /* The strip below shows where in the guide one is. */
-  .pager span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .pager span { position: absolute; width: 1px; min-width: 0; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .table { scroll-snap-type: x mandatory; }
   .table-spread, .table-spread[data-pages="1"] { --leaf: min(86cqw, 100cqh - 26px); padding-inline: calc((100cqw - var(--leaf)) / 2); }
   .table .page { scroll-snap-align: center; }

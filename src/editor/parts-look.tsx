@@ -2,7 +2,7 @@
 // Settings of the parts that are seen: the mark, the colours and the typefaces.
 import { ArrowUpToLine, FolderOpen, Pipette, Send, Trash2, WandSparkles } from "lucide-react";
 import { type CSSProperties, useId, useState } from "react";
-import { derive, hex } from "@/brand/colour";
+import { derive, hex, inkOn } from "@/brand/colour";
 import { describe } from "@/brand/errors";
 import { type Face, faceOf, faces, uploaded, weights } from "@/brand/faces";
 import { coloursOf } from "@/brand/logo";
@@ -57,13 +57,13 @@ function ColourRow({ at }: { at: number }) {
   const put = (value: string) => change((now) => ({ colours: now.colours.map((old, index) => (index === at ? value : old)) }), `colour${at}`);
   return (
     <li className="colour-row">
-      <span className="swatch" style={{ "--swatch": colour } as CSSProperties}>
+      <span className="swatch" style={{ "--swatch": colour, color: inkOn(colour) } as CSSProperties}>
+        <span aria-hidden="true">{role}</span>
         <input type="color" aria-label={t("Pick a colour for {name}", { name: role })} value={colour} onChange={(event) => put(event.target.value)} />
       </span>
-      <label htmlFor={id}>{role}</label>
       <input
-        id={id}
         type="text"
+        aria-label={role}
         value={written ?? colour}
         spellCheck={false}
         autoComplete="off"

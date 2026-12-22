@@ -106,11 +106,11 @@ export function Editor() {
           </div>
         </div>
         {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a place that scrolls has to be reachable by keyboard */}
-        <div className="table" role="region" tabIndex={zoom || small ? 0 : undefined} aria-label={t("Pages {pages}", { pages: pagesOf(chosen) })} onKeyDown={(event) => zoom && event.key.startsWith("Arrow") && event.stopPropagation()}>
+        <section className="table" tabIndex={zoom || small ? 0 : undefined} aria-label={t("Pages {pages}", { pages: pagesOf(chosen) })} onKeyDown={(event) => zoom && event.key.startsWith("Arrow") && event.stopPropagation()}>
           <div key={chosen.id} className="table-spread" data-pages={chosen.pages.length} style={{ "--zoom": zooms[zoom], "--way": way } as CSSProperties}>
             <SpreadView spread={chosen} brand={brand} texts={texts} edit={small ? undefined : change} />
           </div>
-        </div>
+        </section>
       </div>
       <Strip brand={brand} texts={texts} chosen={chosen} onChoose={show} />
       <Contents open={open} onOpen={openPart}>

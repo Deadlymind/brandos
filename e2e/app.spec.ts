@@ -145,6 +145,8 @@ test("everything can be changed on the page and in the column, and taken back", 
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.type("Patient");
   await expect(page.locator(".contents").getByRole("textbox", { name: "Adjective 1" })).toHaveValue("Patient");
+  // The page around the column does not start to scroll.
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
   await page.keyboard.press("Enter");
   await settle(page, 300);
   await shoot(page, "brandos-of-the-voice");
@@ -183,8 +185,11 @@ test("everything can be changed on the page and in the column, and taken back", 
   await shoot(page, "brandos-of-the-type");
   await give(page, samples.font());
   await expect(page.locator(".table")).toContainText("Geist-Regular");
+  await expect(page.locator(".k-toast").filter({ hasText: "Headlines are now set in Geist-Regular" })).toBeVisible();
   await page.getByRole("button", { name: "Remove font" }).click();
   await expect(page.locator(".table")).not.toContainText("Geist-Regular");
+  // Its Undo would now bring the font back instead of taking it away.
+  await expect(page.locator(".k-toast")).toHaveCount(0);
 
   await part(page, "Name").click();
   await page.locator(".contents").getByRole("textbox", { name: "Brand name" }).fill("");
@@ -495,13 +500,14 @@ test("widths", async ({ page }) => {
   const widths = await page.locator(".contents .family .tile-face span").evaluateAll(async (names) => {
     const all: Record<string, unknown> = {};
     for (const name of names as HTMLElement[]) {
-      const family = getComputedStyle(name).fontFamily;
-      await document.fonts.load(`700 100px ${family}`);
+      const [family] = getComputedStyle(name).fontFamily.split(",");
+      await document.fonts.load(`700 100px ${family}`).catch(() => undefined);
       const context = document.createElement("canvas").getContext("2d") as CanvasRenderingContext2D;
       context.font = `700 100px ${family}`;
       const of = (text: string) => context.measureText(text).width / 100;
       all[name.textContent ?? ""] = Object.fromEntries(["Handgloves in the rain", "abcdefghijklmnopqrstuvwxyz", "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "Typography", "Never", "Clear space", "Колодец", "Äpfel", " ", "0123456789", "Zeichen"].map((text) => [text, of(text)]));
-      all[`${name.textContent} family`] = family;
+      const box = context.measureText("gyp");
+      Object.assign(all[name.textContent ?? ""] as object, { family, ascent: box.fontBoundingBoxAscent / 100, descent: box.fontBoundingBoxDescent / 100, below: box.actualBoundingBoxDescent / 100, cap: context.measureText("H").actualBoundingBoxAscent / 100 });
     }
     return all;
   });
