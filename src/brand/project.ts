@@ -112,7 +112,8 @@ function fromFirstVersion(file: Record<string, unknown>): Project {
     colours: colours(file.colors),
     ...type(file.font, file.body, file.weight, upload !== null),
     logo: file.logo === null ? { kind: "sample", id: "flower" } : { ...png(file.logo), raw: true },
-    font: upload,
+    // It kept the name of the file.
+    font: upload && { ...upload, name: upload.name.replace(/\.(ttf|otf|woff2?)$/i, "") || upload.name },
   };
 }
 

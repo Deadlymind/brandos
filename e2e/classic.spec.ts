@@ -94,7 +94,7 @@ test("a brand goes on in the other design, and each design keeps its own", async
   await expect(title(page)).toHaveText("Fern & Sons brand guide");
   await page.keyboard.press("Control+Shift+z");
   await expect(title(page)).toHaveText("Fern & Daughters brand guide");
-  expect(await project(page)).toMatchObject({ name: "Fern & Daughters", display: "Custom", font: { name: "Geist-Regular.ttf" } });
+  expect(await project(page)).toMatchObject({ name: "Fern & Daughters", display: "Custom", font: { name: "Geist-Regular" } });
   await page.keyboard.press("Control+z");
   await expect(title(page)).toHaveText("Fern & Sons brand guide");
 

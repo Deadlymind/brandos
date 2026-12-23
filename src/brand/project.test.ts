@@ -49,7 +49,7 @@ test("projects of the first version open", () => {
   const project = parseProject(JSON.stringify(old));
   expect(project).toMatchObject({ name: "彩り", tagline: "A\nB", notes: "Keep it.", display: "Space Grotesk", body: "Georgia", weight: 700, colours: palettes[0], logo: { kind: "sample", id: "flower" }, font: null });
   expect(project.voice).toHaveLength(9);
-  expect(parseProject(JSON.stringify({ ...old, logo: dot, face: { name: "Test.ttf", data: "AA==" }, font: "Custom" }))).toMatchObject({ display: "Custom", logo: { kind: "png", data: dot }, font: { name: "Test.ttf", data: "AA==" } });
+  expect(parseProject(JSON.stringify({ ...old, logo: dot, face: { name: "Test.ttf", data: "AA==" }, font: "Custom" }))).toMatchObject({ display: "Custom", logo: { kind: "png", data: dot }, font: { name: "Test", data: "AA==" } });
 });
 
 test("files that are not a project, or are one with something wrong in it, are refused", async () => {
