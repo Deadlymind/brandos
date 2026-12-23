@@ -11,11 +11,13 @@ import { useLocale } from "@/use-locale";
 /**
  * How much of its full size a heading keeps, so that it fits on three lines, and
  * the distance between these that its letters need. `room` is the width of its
- * column in hundredths of the full size.
+ * column in hundredths of the full size. Where the column can be narrower than
+ * that, the width of the longest word sets the limit.
  */
 export function headSize(text: string, brand: Brand, room: number): CSSProperties {
   const face = displayFace(brand);
-  return { "--head": fitType(text, room / face.scale, 100, 3, face, 385 / face.scale) / 100, "--line-of": lineOf(text, face) } as CSSProperties;
+  const longest = Math.max(...text.split(/\s+/).map((word) => roughWidth(word, face)));
+  return { "--head": fitType(text, room / face.scale, 100, 3, face, 385 / face.scale) / 100, "--line-of": lineOf(text, face), "--longest": (longest * 1.02).toFixed(3) } as CSSProperties;
 }
 
 /** The usual room is that of a narrow phone. On wide screens half of the page is as much. */
@@ -23,11 +25,8 @@ export function Headline({ as: Tag = "h1", id, room = 580, children }: { as?: "h
   useLocale();
   const { brand } = useBrand();
   const text = t(children);
-  // Pages to read give the heading their whole width, and only its longest word counts.
-  const face = displayFace(brand);
-  const longest = Math.max(...text.split(/\s+/).map((word) => roughWidth(word, face)));
   return (
-    <Tag id={id} className="display" data-words={text} style={{ ...headSize(text, brand, room), "--longest": (longest * 1.02).toFixed(3), "--hang": `${-hang(text, face)}em` } as CSSProperties}>
+    <Tag id={id} className="display" data-words={text} style={{ ...headSize(text, brand, room), "--hang": `${-hang(text, displayFace(brand))}em` } as CSSProperties}>
       {text}
     </Tag>
   );

@@ -6,7 +6,7 @@ import { toast } from "@/kit";
 import { describe } from "./errors";
 import { uploaded } from "./faces";
 import { logoFiles, readLogo } from "./logo";
-import { type Brand, ratioOf, withSample } from "./model";
+import { type Brand, spells, withSample } from "./model";
 import { replaced, useBrand } from "./state";
 import { fontFiles, readUpload } from "./upload";
 
@@ -44,8 +44,7 @@ export function useTake(): { take: (files: File[]) => Promise<void>; busy: boole
         } else {
           const { mark, colours, name, note } = await readLogo(file);
           if (late()) return;
-          // Long logos nearly always spell the name.
-          change((now) => ({ mark, colours: colours ?? now.colours, named: ratioOf(mark) > 2.6, ...(now.name === null || now.guessed ? { name: name || null, guessed: true } : {}) }));
+          change((now) => ({ mark, colours: colours ?? now.colours, named: spells(mark), ...(now.name === null || now.guessed ? { name: name || null, guessed: true } : {}) }));
           replaced(t("Your logo is in place"), undo, note ?? undefined);
         }
       } catch (error) {

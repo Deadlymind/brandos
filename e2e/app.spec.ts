@@ -442,12 +442,14 @@ test("the brand of the classic design opens here, and stays there as it is", asy
   expect(await classic()).toEqual(before);
 
   // Somebody went on in the classic design. That is offered, and the work here is one step away.
-  await put("Fern & Daughters");
+  await put("Fern & Daughters", `data:image/png;base64,${png(600, 120, (x) => (x % 60 < 40 ? [24, 63, 56, 255] : [255, 255, 255, 255])).buffer.toString("base64")}`);
   const after = await classic();
   await open(page, "/editor/");
   await expect(page.locator("h1")).toHaveText("Fern & Sons brand guide");
   await offer.getByRole("button", { name: "Open that version" }).click();
   await expect(page.locator("h1")).toHaveText("Fern & Daughters brand guide");
+  // A logo as long as this one spells the name, so nothing says it twice.
+  await expect(page.getByLabel("The logo already shows the name")).toBeChecked();
   await says(page, "Opened Fern & Daughters").getByRole("button", { name: "Undo" }).click();
   await expect(page.locator("h1")).toHaveText("Fern & Sons brand guide");
   await page.waitForTimeout(700);
@@ -806,7 +808,7 @@ test("every language finds its letters in the guide, and room for its titles", a
   await shoot(page, "brandos-of-the-kit-ar");
 });
 
-test("the bar of the first page has room for the way back, in every language", async ({ page }) => {
+test("the bar of the first page and the menu have room, in every language", async ({ page }) => {
   test.setTimeout(120_000);
   await open(page, "/");
   await page.getByRole("radio", { name: "Blue" }).check({ force: true });
@@ -821,6 +823,13 @@ test("the bar of the first page has room for the way back, in every language", a
       await settle(page, 120);
       wrong.push(...[...(await piled(page)), ...(await overflow(page))].map((one) => `${lang} ${width}: ${one}`));
       if (["en", "de", "uk", "ar"].includes(lang) && [1440, 1024, 390, 320].includes(width)) await shoot(page, `brandos-of-the-bar-${lang}-${width}`);
+      if (width > 390) continue;
+      // The names in the menu are as large as headings. None of them may break in the middle of a word.
+      await page.locator(".band-menu").click();
+      await settle(page, 60);
+      wrong.push(...(await crowded(page, ".drawer nav a:not(.drawer-design)")).map((one) => `${lang} ${width}, menu: ${one}`));
+      if (["de", "uk"].includes(lang) && width === 320) await shoot(page, `brandos-of-the-menu-${lang}`);
+      await page.locator(".drawer > .band-button").click();
     }
   }
   expect(wrong).toEqual([]);

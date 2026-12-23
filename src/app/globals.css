@@ -137,7 +137,7 @@ h1, .display {
 .drawer[open] { display: flex; flex-direction: column; }
 .drawer .band-button { margin-inline-start: auto; }
 .drawer nav { display: grid; gap: 10px; margin-block: auto; }
-.band .drawer nav a { padding: 0; font-family: var(--display); font-size: calc(3.1rem * var(--display-scale) * var(--head, 1)); font-weight: var(--display-weight); line-height: 1.05; letter-spacing: var(--display-tight); text-decoration: none; }
+.band .drawer nav a { padding: 0; font-family: var(--display); font-size: min(calc(3.1rem * var(--display-scale) * var(--head, 1)), calc((100vw - 2 * var(--gutter)) / var(--longest, 1))); font-weight: var(--display-weight); line-height: 1.05; letter-spacing: var(--display-tight); text-decoration: none; }
 .drawer nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 4px; }
 /* Not a page of its own, so it is smaller than the pages. */
 .band .drawer nav a.drawer-design { min-height: 48px; margin-top: 14px; font-family: inherit; font-size: 1.15rem; font-weight: 700; letter-spacing: normal; }
@@ -148,15 +148,22 @@ h1, .display {
 /* While the visitor's own brand is on its way from storage, the sample stays hidden. */
 [data-restoring] [data-wears], [data-restoring] .spread, [data-restoring] .art-frame { visibility: hidden; }
 
-@media (max-width: 900px) {
-  :root { --band: 58px; }
-  .band { gap: 8px; }
-  .band .band-pages a { padding-inline: 8px; }
-  /* Most languages have longer words than English. */
+/* Most languages have longer words than English. */
+@media (min-width: 1001px) and (max-width: 1100px) {
+  html:not([lang="en"]) .band { gap: 12px; }
+  html:not([lang="en"]) .band-pages { gap: 0; }
+  html:not([lang="en"]) .band .band-pages a { padding-inline: 8px; }
+}
+@media (max-width: 1000px) {
   html:not([lang="en"]) .band-pages { display: none; }
   html:not([lang="en"]) .band-tools { margin-inline-start: auto; }
   html:not([lang="en"]) .band-menu { display: inline-grid; }
   html:not([lang="en"]) .band-tools > .ld-design { display: none; }
+}
+@media (max-width: 900px) {
+  :root { --band: 58px; }
+  .band { gap: 8px; }
+  .band .band-pages a { padding-inline: 8px; }
 }
 @media (max-width: 740px) {
   .band-pages { display: none; }

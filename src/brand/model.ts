@@ -159,6 +159,9 @@ export function ratioOf(mark: Mark): number {
   return sample.width / sample.height;
 }
 
+/** Long logos nearly always spell the name, so it does not stand beside them once more. */
+export const spells = (mark: Mark): boolean => ratioOf(mark) > 2.6;
+
 /** Nothing of it could be recognised in one colour, as with a photograph. So there is no black or white version of it. */
 export const isSolid = (mark: Mark): boolean => (mark.kind === "picture" ? !mark.stencil : mark.kind === "shapes" && mark.look?.blank === true);
 /** It has one colour, and that follows the primary colour of the brand. */

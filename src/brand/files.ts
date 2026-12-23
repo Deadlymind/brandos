@@ -4,7 +4,7 @@ import { apart } from "./colour";
 import { ToolError } from "./errors";
 import type { ClassicSave } from "./kept";
 import { markFromPicture, measured, storedPicture } from "./logo";
-import type { Brand, Mark } from "./model";
+import { type Brand, type Mark, spells } from "./model";
 import { fromBase64, oldDraft, parseProject, type Project, projectText, toProject } from "./project";
 import { readUpload } from "./upload";
 
@@ -27,7 +27,8 @@ const asItWas = (mark: Mark, primary: string): Mark => (mark.kind === "picture" 
 
 export async function complete({ logo, font, ...rest }: Project): Promise<Brand> {
   const [mark, upload] = await Promise.all([markOf(logo), font ? readUpload(new File([fromBase64(font.data, "font/sfnt")], `${font.name}.ttf`)) : null]);
-  return { ...rest, mark: logo.kind === "png" && logo.raw ? asItWas(mark, rest.colours[0]) : mark, upload: upload && font ? { ...upload, name: font.name } : null };
+  const old = logo.kind === "png" && logo.raw === true;
+  return { ...rest, ...(old ? { mark: asItWas(mark, rest.colours[0]), named: spells(mark) } : { mark }), upload: upload && font ? { ...upload, name: font.name } : null };
 }
 
 export const openProject = async (text: string): Promise<Brand> => complete(parseProject(text));

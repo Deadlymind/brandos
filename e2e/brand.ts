@@ -118,11 +118,11 @@ export const serious = async (page: Page) => {
 };
 
 /** What does not fit: words of large type that are broken or cut, and pages of the strip with more lines than room. */
-export const crowded = (page: Page): Promise<string[]> =>
-  page.locator(":is(.strip, .book) .large, .contents .part-name").evaluateAll((titles) => {
+export const crowded = (page: Page, large = ":is(.strip, .book) .large, .contents .part-name"): Promise<string[]> =>
+  page.locator(large).evaluateAll((titles) => {
     const found = new Set<string>();
     for (const title of titles) {
-      const sheet = (title.closest(".page") ?? title.closest(".contents"))?.getBoundingClientRect();
+      const sheet = title.closest(".page, .contents, .drawer nav")?.getBoundingClientRect();
       const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         // Scripts without spaces may break anywhere.

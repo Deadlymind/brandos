@@ -65,7 +65,7 @@ function Header() {
           <X size={21} aria-hidden="true" />
         </button>
         <nav aria-label={t("Menu")}>
-          <Link href="/" aria-current={here === "/" ? "page" : undefined}>
+          <Link href="/" aria-current={here === "/" ? "page" : undefined} style={headSize(t("Home"), brand, 640)}>
             Home
           </Link>
           {links}

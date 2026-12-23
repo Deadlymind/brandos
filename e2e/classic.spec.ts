@@ -1,9 +1,12 @@
 // A brand that goes from the classic design to the new one and back. Runs with both designs behind the real web server.
+import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import { button, listen, open, shows, stored } from "./both/steps";
 import { brandColour, onPage3, part, pick, ring, saved, says } from "./brand";
-import { png, type Sample, samples } from "./samples";
+import { png, type Sample } from "./samples";
 
+/** The typeface that Next.js draws its pictures with. These tests run in the folder "both". */
+const font = (): Sample => ({ name: "Geist-Regular.ttf", mimeType: "font/ttf", buffer: readFileSync("../../node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf") });
 /** What the classic design has saved, letter by letter. */
 const draft = async (page: Page) => {
   const all = await stored(page);
@@ -74,7 +77,7 @@ test("a brand goes on in the other design, and each design keeps its own", async
   // Changed there once more: it is offered here, and the way back is one step long.
   await open(page, "/editor/", "classic");
   await expect(page.getByText("Draft restored")).toBeVisible();
-  await upload(page, "Upload font", samples.font());
+  await upload(page, "Upload font", font());
   await expect(page.getByRole("button", { name: "Remove font" })).toBeVisible();
   await name.fill("Fern & Daughters");
   await expect(page.getByText("Draft saved on this device")).toBeVisible();
@@ -91,7 +94,7 @@ test("a brand goes on in the other design, and each design keeps its own", async
   await expect(title(page)).toHaveText("Fern & Sons brand guide");
   await page.keyboard.press("Control+Shift+z");
   await expect(title(page)).toHaveText("Fern & Daughters brand guide");
-  expect(await project(page)).toMatchObject({ name: "Fern & Daughters", display: "Custom", font: { name: samples.font().name } });
+  expect(await project(page)).toMatchObject({ name: "Fern & Daughters", display: "Custom", font: { name: "Geist-Regular.ttf" } });
   await page.keyboard.press("Control+z");
   await expect(title(page)).toHaveText("Fern & Sons brand guide");
 
