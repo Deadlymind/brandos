@@ -61,9 +61,18 @@ body:has(.home) { --k-toast-bottom: 116px; }
 .own-logo { display: inline-flex; align-items: center; justify-content: center; gap: 8px; max-inline-size: 11em; height: 44px; margin-inline-start: 8px; padding: 0 11px; border: 1px solid var(--edge); font-weight: 700; }
 .own-logo svg { flex: none; }
 .own-logo:hover, .own-logo[data-chosen="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+/* The way back stands over the way on. */
+.picker-end { position: relative; display: flex; flex: 0 1 auto; min-inline-size: min-content; }
+.picker-reset { position: absolute; inset-inline-end: 0; bottom: calc(100% + 2px); display: inline-flex; align-items: center; gap: 6px; height: 26px; white-space: nowrap; }
+.picker-reset:hover span { text-decoration: underline; text-underline-offset: 0.2em; }
+.picker-reset svg { flex: none; }
 /* The choices keep their size. Where the words are long, the buttons take a second line. */
-.picker-go { flex: 0 1 auto; min-inline-size: min-content; min-height: 44px; padding-block: 0; }
+.picker-go { min-height: 44px; padding-block: 0; }
 .own-logo, .picker-go { line-height: 1.15 !important; }
+@media (max-width: 1359px) {
+  .picker-reset { min-inline-size: 44px; justify-content: flex-end; }
+  .picker-reset span { display: none; }
+}
 @media (min-width: 1024px) and (max-width: 1110px) {
   .own-logo { max-inline-size: 8.5em; }
   .own-logo svg { display: none; }
@@ -119,6 +128,9 @@ body:has(.home) { --k-toast-bottom: 116px; }
   .picker[data-open=""] { height: auto; padding-block-end: env(safe-area-inset-bottom); }
   .picker[data-open=""] .picker-go { display: none; }
   .picker-tabs { display: grid; grid-template-columns: repeat(3, auto); }
+  .picker[data-own] .picker-tabs { padding-inline-end: 52px; }
+  .picker-end { position: static; }
+  .picker-reset { inset-inline-end: 0; top: 0; bottom: auto; width: 52px; height: 50px; justify-content: center; }
   .picker .picker-tabs button { overflow: hidden; min-height: 50px; text-overflow: ellipsis; white-space: nowrap; padding: 6px 8px; border-block-start: 3px solid transparent; font-weight: 700; text-align: center; }
   .picker-tabs button[aria-expanded="true"] { border-block-start-color: var(--ink); }
   .pick { display: none; gap: 4px; padding-block: 4px 0; padding-inline: var(--gutter) 200px; }
@@ -177,7 +189,9 @@ body:has(.home) { --k-toast-bottom: 116px; }
   .hero-mark { --side: min(27vw, 50svh); }
   .picker { position: relative; height: var(--bar); }
   .picker[data-open=""] { padding-block-end: 0; }
-  .picker-tabs { padding-inline: var(--notch); }
+  .picker-tabs, .picker[data-own] .picker-tabs { padding-inline: var(--notch); }
+  .picker[data-own] .picker-tabs { padding-inline-end: calc(var(--notch) + 52px); }
+  .picker-reset { inset-inline-end: var(--notch); }
   .picker-go { bottom: 15px; }
   .own-logo svg { display: none; }
   html:has(.home) { scroll-padding-block-end: 12px; }

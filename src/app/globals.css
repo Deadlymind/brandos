@@ -68,7 +68,7 @@ html:is([lang="ja"], [lang="ko"], [lang="zh"]) { --display-tight: -0.02em !impor
    typeface stays, and "Loadout Script" lends only the letters it does not have. */
 html:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="bn"]) body { font-family: var(--body) !important; }
 html:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="bn"]) :is(h1, h2, h3, p, button, a, select, input, textarea, label, dt, dd, th, td) { font-family: inherit !important; }
-html:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="bn"]) :is(.display, .drawer nav a) { font-family: var(--display) !important; line-height: calc(var(--line-of, 1.3) * 1em) !important; }
+html:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="bn"]) :is(.display, .drawer nav a:not(.drawer-design)) { font-family: var(--display) !important; line-height: calc(var(--line-of, 1.3) * 1em) !important; }
 /* Korean words stay whole, and Japanese headings break between phrases. */
 html[lang="ko"] body { word-break: keep-all; }
 html[lang="ja"] .display { word-break: auto-phrase; }
@@ -112,8 +112,8 @@ h1, .display {
 .button.quiet:hover { border-color: var(--ink); }
 .button:is(:disabled, [aria-disabled="true"]) { background: transparent; border-color: var(--line); color: var(--quiet); }
 
-/* Paper has square corners, in the windows that all Loadout apps share as well. */
-[data-kit] :is(button, a, kbd, .k-row), .k-waiting.k-waiting { border-radius: 0; }
+/* Paper has square corners. The windows that all Loadout apps share take them from --k-radius, only this one is round by itself. */
+.k-waiting.k-waiting { border-radius: 0; }
 
 /* The band on top of every page */
 .band { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 28px; height: var(--band); padding-inline: var(--gutter); background: var(--brand); color: var(--on-brand); }
@@ -124,7 +124,7 @@ h1, .display {
 .band-tools { display: flex; align-items: center; gap: 2px; }
 .band-button { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; }
 .band-button:hover, .band .k-loadout:hover, .band .ld-lang:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
-.band .k-loadout { width: 44px; height: 44px; border-radius: 0; }
+.band .k-loadout { width: 44px; height: 44px; }
 .band .ld-lang { border-radius: 0; height: 44px; min-width: 44px; font: inherit; }
 .band-menu { display: none; }
 .when-dark { display: none; }
@@ -137,6 +137,8 @@ h1, .display {
 .drawer nav { display: grid; gap: 10px; margin-block: auto; }
 .band .drawer nav a { padding: 0; font-family: var(--display); font-size: calc(3.1rem * var(--display-scale) * var(--head, 1)); font-weight: var(--display-weight); line-height: 1.05; letter-spacing: var(--display-tight); text-decoration: none; }
 .drawer nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 4px; }
+/* Not a page of its own, so it is smaller than the pages. */
+.band .drawer nav a.drawer-design { min-height: 48px; margin-top: 14px; font-family: inherit; font-size: 1.15rem; font-weight: 700; letter-spacing: normal; }
 
 .small-print { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 40px; padding: 26px var(--gutter) 30px; border-top: 1px solid var(--line); }
 .small-print nav { display: flex; flex-wrap: wrap; gap: 8px 26px; }
@@ -152,11 +154,14 @@ h1, .display {
   html:not([lang="en"]) .band-pages { display: none; }
   html:not([lang="en"]) .band-tools { margin-inline-start: auto; }
   html:not([lang="en"]) .band-menu { display: inline-grid; }
+  html:not([lang="en"]) .band-tools > .ld-design { display: none; }
 }
 @media (max-width: 740px) {
   .band-pages { display: none; }
   .band-tools { margin-inline-start: auto; }
   .band-menu { display: inline-grid; }
+  /* The menu has a row for it. */
+  .band-tools > .ld-design { display: none; }
 }
 /* Large enough for a finger */
 @media (max-width: 1023px) {

@@ -3,7 +3,7 @@
 // drawn flat and in proportion, from the mark, the colours and the words above.
 import type { CSSProperties, ReactNode } from "react";
 import { inkOn } from "@/brand/colour";
-import { cut } from "@/brand/model";
+import { cut, toneOnWhite } from "@/brand/model";
 import { rtl, t } from "@/i18n";
 import { large, Lockup, MarkIn, type PageProps, Sheet, TitleLine, u } from "./parts";
 
@@ -25,7 +25,7 @@ export function Letterhead({ brand, texts }: PageProps) {
       </div>
       <div role="img" aria-label={t("A letterhead with the mark in the upper corner")}>
         <Box x={122} y={168} width={356} height={440} colour="#ffffff" ink={ink} className="letterhead">
-          <Lockup brand={brand} texts={texts} height={34} width={190} tone="own" ink={ink} />
+          <Lockup brand={brand} texts={texts} height={34} width={190} tone={toneOnWhite(brand)} ink={ink} />
           <p className="address" translate="no" style={{ position: "absolute", insetInlineEnd: u(30), top: u(30) }}>
             {texts.address}
             {"\n"}
@@ -52,7 +52,7 @@ export function Stationery({ brand, texts }: PageProps) {
       <div role="img" aria-label={t("An envelope and both sides of a business card")}>
         <Box x={122} y={60} width={478} height={230} colour="#ffffff" ink={ink}>
           <div style={{ position: "absolute", insetInlineStart: u(26), top: u(26), display: "flex" }}>
-            <Lockup brand={brand} texts={texts} height={34} width={210} tone="own" ink={ink} />
+            <Lockup brand={brand} texts={texts} height={34} width={210} tone={toneOnWhite(brand)} ink={ink} />
           </div>
           <p className="address" translate="no" style={{ position: "absolute", insetInlineStart: u(230), top: u(132) }}>
             {texts.address}
@@ -63,7 +63,7 @@ export function Stationery({ brand, texts }: PageProps) {
         </Box>
         <Box x={30} y={340} width={264} height={171} colour="#ffffff" ink={ink}>
           <div style={{ position: "absolute", insetInlineStart: u(18), top: u(18), display: "flex" }}>
-            <Lockup brand={brand} texts={texts} height={38} width={220} tone="own" ink={ink} />
+            <Lockup brand={brand} texts={texts} height={38} width={220} tone={toneOnWhite(brand)} ink={ink} />
           </div>
           <p className="address" translate="no" style={{ position: "absolute", insetInlineStart: u(18), bottom: u(15) }}>
             {texts.web}
@@ -95,7 +95,7 @@ export function Website({ brand, texts }: PageProps) {
             <span translate="no">{texts.web}</span>
           </Box>
           <Box x={0} y={34} width={570} height={62} className="site-head">
-            <Lockup brand={brand} texts={texts} height={30} width={220} tone="own" ink={ink} />
+            <Lockup brand={brand} texts={texts} height={30} width={220} tone={toneOnWhite(brand)} ink={ink} />
             <span className="bars">
               <i style={{ width: u(44) }} />
               <i style={{ width: u(58) }} />
@@ -164,7 +164,7 @@ export function Shopfront({ brand, texts }: PageProps) {
         <Box x={40} y={330} width={176} height={176} colour="var(--c2)" />
         <Box x={226} y={330} width={176} height={176} colour="var(--c2)" />
         <Box x={69} y={359} width={118} height={118}>
-          <MarkIn brand={brand} width={118} part={0.7} tone="var(--c0)" ground="var(--c2)" />
+          <MarkIn brand={brand} width={118} part={0.7} tone="var(--o2)" ground="var(--c2)" />
         </Box>
         <Box x={440} y={320} width={130} height={240} colour="var(--c3)" />
         <Box x={450} y={330} width={110} height={150} colour="var(--c1)" />
@@ -204,7 +204,7 @@ export function Street({ brand, texts }: PageProps) {
           </g>
         </svg>
         <Box x={212} y={346} width={238} height={158} ink={ink} className="van-side">
-          <Lockup brand={brand} texts={texts} height={64} width={226} tone="own" ink={ink} />
+          <Lockup brand={brand} texts={texts} height={64} width={226} tone={toneOnWhite(brand)} ink={ink} />
         </Box>
       </div>
     </Sheet>

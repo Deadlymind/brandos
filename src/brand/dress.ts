@@ -6,12 +6,15 @@ import { type Brand, displayFace } from "./model";
 export const paper = { light: "#ffffff", dark: "#161616" } as const;
 const storage = "brandos.wear";
 
+/** Like `inkOn`, with the softer black of this site where that is strong enough. */
+const wordsOn = (ground: string): string => (inkOn(ground) !== white && ratio(ground, soft) >= 4.5 ? soft : inkOn(ground));
+
 /** The contrast guard at work: a pale brand gets a darker tone for text on white, and a dark one a lighter tone on black. */
 export function dress({ colours: [main], display, body, weight, upload }: Pick<Brand, "colours" | "display" | "body" | "weight" | "upload">): Record<string, string> {
   const face = displayFace({ display, upload });
   return {
     "--brand": main,
-    "--on-brand": inkOn(main),
+    "--on-brand": wordsOn(main),
     // The right page of the app's sign: black, unless the band is too dark for it.
     "--second-page": inkOn(main) === white && ratio(main, soft) >= 1.9 ? soft : "color-mix(in srgb, var(--on-brand) 45%, var(--brand))",
     "--brand-text-light": readable(main, paper.light),

@@ -1,7 +1,7 @@
 // The small text files of the kit: a readme, and what a website needs to show
 // the icons.
 import { faceOf, uploaded } from "@/brand/faces";
-import { type Brand, cut, familyOf, isSolid, roles, type Texts } from "@/brand/model";
+import { type Brand, cut, familyOf, isSolid, roles, type Texts, toneOnWhite } from "@/brand/model";
 import { locale, t } from "@/i18n";
 import { bestPairs, onScreen, readableRatio } from "@/manual/measures";
 import { baseOf, fontFilesOf, hasLockup } from "./list";
@@ -33,11 +33,12 @@ export function readme(brand: Brand, texts: Texts, time = new Date()): string {
       [
         t("Keep {part} of its height free on every side.", { part: `${Math.round(brand.space * 100)} %` }),
         t("Never show it lower than {size} mm in print or {pixels} pixels on screen.", { size: brand.smallest, pixels: onScreen(brand.smallest) }),
+        ...(toneOnWhite(brand) === "own" ? [] : [t("On white take the black version. The colours of the mark are too weak there.")]),
         texts.notes,
       ],
     ],
-    [t("Colours"), brand.colours.map((colour, at) => `${colour}  ${t(roles[at])}`)],
-    [t("Colours that can carry text"), bestPairs(brand.colours, 5).map((pair) => t("{ink} on {ground}, {ratio} to 1", { ink: pair.ink, ground: pair.ground, ratio: readableRatio(pair.ratio) }))],
+    [t("Colours"), brand.colours.map((colour, at) => `${colour.toUpperCase()}  ${t(roles[at])}`)],
+    [t("Colours that can carry text"), bestPairs(brand.colours, 5).map((pair) => t("{ink} on {ground}, {ratio} to 1", { ink: pair.ink.toUpperCase(), ground: pair.ground.toUpperCase(), ratio: readableRatio(pair.ratio) }))],
     [
       t("Typefaces"),
       typefaces.map((id) => {
@@ -48,14 +49,21 @@ export function readme(brand: Brand, texts: Texts, time = new Date()): string {
     ],
   ];
   const title = [texts.name, t("Brand kit")].filter(Boolean).join(", ");
-  return `${title}\n${time.toLocaleDateString(locale(), { dateStyle: "long" })}\n\n${parts.map(([head, lines]) => `${head}\n${line}\n${lines.filter(Boolean).join("\n")}\n`).join("\n")}\n${t("Made in a browser with BrandOS. No file was uploaded.")}\nhttps://brandos.deadlymind.com\n`.replace(/\n/g, "\r\n");
+  return `${title}\n${time.toLocaleDateString(locale(), { dateStyle: "long" })}\n\n${parts.map(([head, lines]) => `${head}\n${line}\n${lines.filter(Boolean).join("\n")}\n`).join("\n")}\n${t("Made in a browser with BrandOS. No file was uploaded.")}\nhttps://brandos.deadlymind.com/?look=new\n`.replace(/\n/g, "\r\n");
+}
+
+/** A name for the place below an icon, where about twelve letters fit. It ends between two words where it can. */
+export function shortName(name: string, most = 12): string {
+  if (name.length <= most) return name;
+  const words = name.slice(0, most + 1).split(" ").slice(0, -1).join(" ").replace(/[\s,&+–-]+$/u, "");
+  return words.length > 2 ? words : cut(name, most).trim();
 }
 
 export function webManifest(brand: Brand, texts: Texts): string {
   const icon = (file: string, size: number, purpose = "any") => ({ src: `/${file}`, sizes: `${size}x${size}`, type: "image/png", purpose });
   const [main] = brand.colours;
   const name = texts.name || t("Your brand");
-  return `${JSON.stringify({ name, short_name: cut(name, 12).trim(), icons: [icon("icon-192.png", 192), icon("icon-512.png", 512), icon("icon-maskable-512.png", 512, "maskable")], theme_color: main, background_color: "#ffffff", display: "browser" }, null, 2)}\n`;
+  return `${JSON.stringify({ name, short_name: shortName(name), icons: [icon("icon-192.png", 192), icon("icon-512.png", 512), icon("icon-maskable-512.png", 512, "maskable")], theme_color: main, background_color: "#ffffff", display: "browser" }, null, 2)}\n`;
 }
 
 export const headHtml = (brand: Brand): string =>

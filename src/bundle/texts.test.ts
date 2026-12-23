@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { inkOn, ratio } from "@/brand/colour";
 import { type Brand, first, palettes, textsOf } from "@/brand/model";
-import { headHtml, readme, webManifest } from "./around";
+import { headHtml, readme, shortName, webManifest } from "./around";
 import { paletteJson, swatchesOf, tokensCss, tokensJson } from "./tokens";
 
 const brand: Brand = { ...first, name: "Kite & Co", colours: palettes[1], display: "Oswald", body: "DM Sans", weight: 600 };
@@ -38,7 +38,7 @@ test("the readme says what is where and which rules hold", () => {
   const text = readme(brand, texts, new Date(2026, 9, 6));
   expect(text.startsWith("Kite & Co, Brand kit\r\n")).toBe(true);
   expect(text.replaceAll("\r\n", "")).not.toContain("\n");
-  for (const part of ["kite-co-guide.pdf", "kite-co.brandos.json", "logo/", "social/", "favicon/", "colours/", "fonts/", "25 %", "8 mm", "30 pixels", "#183f38  Primary", "Oswald is under the SIL Open Font License"]) expect(text).toContain(part);
+  for (const part of ["kite-co-guide.pdf", "kite-co.brandos.json", "logo/", "social/", "favicon/", "colours/", "fonts/", "25 %", "8 mm", "30 pixels", "#183F38  Primary", "Oswald is under the SIL Open Font License"]) expect(text).toContain(part);
   expect(text).not.toContain("undefined");
   expect(text).not.toContain("{");
 });
@@ -60,6 +60,15 @@ test("the readme is honest about fonts that are not in the kit", () => {
   expect(text).toContain("Own is your own font.");
   expect(text).toContain("Georgia belongs to the device");
   expect(text).not.toContain("fonts/");
+});
+
+test("the name below an icon ends between two words", () => {
+  expect(["Kite & Co", "Stadtwerke Lüneburg", "Slow Post Office", "Brown, Black & Sons", "Donaudampfschiff", "Ab Cdefghijklmnop"].map((name) => shortName(name))).toEqual(["Kite & Co", "Stadtwerke", "Slow Post", "Brown, Black", "Donaudampfsc", "Ab Cdefghijk"]);
+});
+
+test("the readme says which version belongs on white", () => {
+  expect(readme(brand, texts)).not.toContain("On white take the black version");
+  expect(readme({ ...brand, colours: ["#ffc800", ...brand.colours.slice(1)] }, texts)).toContain("On white take the black version");
 });
 
 test("a website finds its icons", () => {

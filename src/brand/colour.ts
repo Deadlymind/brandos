@@ -28,10 +28,8 @@ const linear = (value: number): number => (value <= 0.04045 ? value / 12.92 : ((
 const encoded = (value: number): number => (value <= 0.0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055);
 
 /** Relative luminance, 0 for black and 1 for white. */
-export function luminance(colour: string): number {
-  const [red, green, blue] = rgb(colour).map((value) => linear(value / 255));
-  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-}
+export const luminanceOf = ([red, green, blue]: Rgb): number => 0.2126 * linear(red / 255) + 0.7152 * linear(green / 255) + 0.0722 * linear(blue / 255);
+export const luminance = (colour: string): number => luminanceOf(rgb(colour));
 
 /** Contrast ratio of two colours, from 1 to 21. */
 export function ratio(a: string, b: string): number {
@@ -40,10 +38,14 @@ export function ratio(a: string, b: string): number {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
-/** The black of this site, a little softer than pure black. */
+/** The black of this site, a little softer than the pure black of the guide. */
 export const soft = "#141414";
+/** Below this contrast a colour is white to the eye. */
+export const faint = 1.12;
+export const isWhite = (colour: string): boolean => ratio(colour, white) < faint;
+
 /** White where white can carry text, else black. One of them always reaches 4.5:1. */
-export const inkOn = (ground: string): string => [white, soft].find((ink) => ratio(ground, ink) >= 4.5) ?? black;
+export const inkOn = (ground: string): string => (ratio(ground, white) >= 4.5 ? white : black);
 
 /* OKLCH: lightness 0 to 1, chroma 0 to about 0.32, hue in degrees. */
 
@@ -112,24 +114,28 @@ export function readable(colour: string, ground: string, wanted = 4.5): string {
 
 /* Notations */
 
+/** Rounds a fraction of two whole numbers, with a half going up. Calculated in whole numbers, because 42.5 is easily 42.49999 otherwise. */
+const share = (part: number, whole: number): number => Math.floor((2 * part + whole) / (2 * whole));
+
 /** Hue in degrees, saturation and lightness in percent. */
 export function hsl(colour: string): [number, number, number] {
-  const [r, g, b] = rgb(colour).map((value) => value / 255);
+  const [r, g, b] = rgb(colour);
   const top = Math.max(r, g, b);
   const low = Math.min(r, g, b);
   const spread = top - low;
-  const light = (top + low) / 2;
-  if (!spread) return [0, 0, Math.round(light * 100)];
-  const hue = top === r ? ((g - b) / spread + 6) % 6 : top === g ? (b - r) / spread + 2 : (r - g) / spread + 4;
-  return [Math.round(hue * 60) % 360, Math.round((spread / (1 - Math.abs(2 * light - 1))) * 100), Math.round(light * 100)];
+  const light = share((top + low) * 100, 510);
+  if (!spread) return [0, 0, light];
+  const hue = top === r ? 60 * (g - b) + (g < b ? 360 * spread : 0) : top === g ? 60 * (b - r) + 120 * spread : 60 * (r - g) + 240 * spread;
+  return [share(hue, spread) % 360, share(spread * 100, 255 - Math.abs(top + low - 255)), light];
 }
 
 /** Plain arithmetic, without a print profile: a starting point for the printer, not a promise. */
 export function cmyk(colour: string): [number, number, number, number] {
-  const [r, g, b] = rgb(colour).map((value) => value / 255);
-  const key = 1 - Math.max(r, g, b);
-  if (key === 1) return [0, 0, 0, 100];
-  return [...[r, g, b].map((value) => Math.round(((1 - value - key) / (1 - key)) * 100)), Math.round(key * 100)] as [number, number, number, number];
+  const channels = rgb(colour);
+  const top = Math.max(...channels);
+  if (!top) return [0, 0, 0, 100];
+  const [c, m, y] = channels.map((value) => share((top - value) * 100, top));
+  return [c, m, y, share((255 - top) * 100, 255)];
 }
 
 /** How far two colours are from each other, from 0 to 441. */

@@ -120,7 +120,7 @@ class Reader {
         path,
         rule: style.fillRule === "evenodd" ? "evenodd" : undefined,
         fill: element.localName === "line" ? undefined : (tintOf(style.fill) ?? undefined),
-        ...(stroke ? { stroke, line: Number.parseFloat(style.strokeWidth) * scale, dash, cap: style.strokeLinecap as "butt", join: style.strokeLinejoin as "miter" } : {}),
+        ...(stroke ? { stroke, line: Number.parseFloat(style.strokeWidth) * scale, dash, cap: style.strokeLinecap as "butt", join: style.strokeLinejoin as "miter", miter: Number.parseFloat(style.strokeMiterlimit) || undefined } : {}),
       });
     }
     if (cut) this.ops.push({ kind: "end" });

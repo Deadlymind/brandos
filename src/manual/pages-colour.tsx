@@ -1,13 +1,19 @@
 "use client";
 // The palette in the proportions it is meant for, and which colours may stand on which.
+import type { CSSProperties } from "react";
 import { cmyk, hsl, inkOn, rgb } from "@/brand/colour";
 import { roles, shares } from "@/brand/model";
 import { plural, t } from "@/i18n";
 import { bestPairs, pairsOf, readableRatio } from "./measures";
 import { type PageProps, Sheet, Title } from "./parts";
 
-function Values({ hex, full = false }: { hex: string; full?: boolean }) {
-  const rows = [["HEX", hex.toUpperCase()], ["RGB", rgb(hex).join(" ")], ...(full ? [["HSL", hsl(hex).join(" ")]] : []), ["CMYK", cmyk(hex).join(" ")]];
+function Values({ hex }: { hex: string }) {
+  const rows = [
+    ["HEX", hex.toUpperCase()],
+    ["RGB", rgb(hex).join(" ")],
+    ["HSL", hsl(hex).join(" ")],
+    ["CMYK", cmyk(hex).join(" ")],
+  ];
   return (
     <dl className="values" translate="no">
       {rows.map(([name, value]) => (
@@ -32,7 +38,8 @@ export function ColourPlate({ brand }: PageProps) {
           <br />
           {t("{part} % of a layout", { part: shares[0] })}
         </p>
-        <Values hex={brand.colours[0]} full />
+        <Values hex={brand.colours[0]} />
+        <p>{t("The CMYK values are worked out without a print profile. Agree on the exact inks with your printer.")}</p>
       </div>
     </Sheet>
   );
@@ -63,14 +70,14 @@ export function PairMatrix({ brand }: PageProps) {
   };
   return (
     <Sheet ground="white" className="matrix">
-      <table>
+      <table style={{ "--inks": all.length } as CSSProperties}>
         <thead>
           <tr>
             <td />
             {all.map((ink) => (
-              <th key={ink} scope="col" aria-label={`${name(ink)} ${ink}`} style={{ background: ink, color: inkOn(ink) }}>
+              <th key={ink} scope="col" aria-label={`${name(ink)} ${ink.toUpperCase()}`} style={{ background: ink, color: inkOn(ink) }}>
                 <bdi dir="ltr" translate="no">
-                  {ink}
+                  {ink.toUpperCase()}
                 </bdi>
               </th>
             ))}
@@ -79,9 +86,10 @@ export function PairMatrix({ brand }: PageProps) {
         <tbody>
           {rows.map((row, index) => (
             <tr key={all[index]}>
-              <th scope="row" aria-label={`${name(all[index])} ${all[index]}`} style={{ background: all[index], color: inkOn(all[index]) }}>
+              <th scope="row" aria-label={`${name(all[index])} ${all[index].toUpperCase()}`} style={{ background: all[index], color: inkOn(all[index]) }}>
+                <span className="ground-name">{name(all[index])}</span>
                 <bdi dir="ltr" translate="no">
-                  {all[index]}
+                  {all[index].toUpperCase()}
                 </bdi>
               </th>
               {row.map((pair, at) =>
@@ -124,7 +132,7 @@ export function PairText({ brand, texts }: PageProps) {
           {t("Colour pairs")}
         </Title>
         <p className="narrow">
-          {plural(text, "{count} of {all} pairs can carry text.", "{count} of {all} pairs can carry text.", { all: count })} {t("They reach a contrast of 4.5 to 1. Those with a coloured corner reach 3 to 1, enough for shapes and very large type. The crossed ones are never used together.")}
+          {plural(text, "{count} of {all} pairs can carry text.", "{count} of {all} pairs can carry text.", { all: count })} {t("They reach a contrast of 4.5 to 1. Those with a coloured corner reach 3 to 1, enough for shapes and very large type. The crossed ones carry nothing that has to be read.")}
         </p>
       </div>
       <div className="pair-bands">
@@ -132,7 +140,7 @@ export function PairText({ brand, texts }: PageProps) {
           <p key={pair.ground} style={{ background: pair.ground, color: pair.ink }}>
             <strong>{texts.tagline || texts.name}</strong>
             <bdi dir="ltr" translate="no">
-              {pair.ink} / {pair.ground}
+              {pair.ink.toUpperCase()} / {pair.ground.toUpperCase()}
             </bdi>
           </p>
         ))}

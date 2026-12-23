@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { pageCount, pagesOf, sections, spreadOf, spreads } from "./manual";
-import { tied } from "./parts";
+import { halves, tied } from "./parts";
 
 test("the pages of the guide are counted like those of a book", () => {
   expect(pageCount).toBe(22);
@@ -19,6 +19,13 @@ test("the pages of the guide are counted like those of a book", () => {
 
 test("the parts follow each other without a gap", () => {
   expect(sections.map(({ id, pages }) => `${id} ${pages}`)).toEqual(["name 1", "mark 2–7", "colour 8–11", "type 12–13", "voice 14–15", "work 16–22"]);
+});
+
+test("a long name is broken where both lines are about equally wide", () => {
+  const letters = (text: string) => text.length;
+  expect(halves("Stadtwerke Lüneburg Netzgesellschaft mbH", letters)).toEqual(["Stadtwerke Lüneburg", "Netzgesellschaft mbH"]);
+  expect(halves("Kite & Co", letters)).toEqual(["Kite", "& Co"]);
+  expect(halves("Donaudampfschifffahrtsgesellschaft", letters)).toBeNull();
 });
 
 test("numbers and their units stay on one line", () => {

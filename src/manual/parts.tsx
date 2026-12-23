@@ -4,7 +4,8 @@
 // and on paper.
 import type { CSSProperties, ReactNode } from "react";
 import { fitType, hang, lineOf, roughWidth, tightOf } from "@/brand/faces";
-import { type Brand, displayFace, fitMark, isCut, type Mark, ratioOf, shapesOf, type Texts } from "@/brand/model";
+import { inOne } from "@/brand/drawn";
+import { type Brand, displayFace, fitMark, isSolid, type Mark, ratioOf, shapesOf, type Texts } from "@/brand/model";
 import { addressOfBlob } from "@/files/pictures";
 import { joined } from "@/files/sheet";
 
@@ -19,21 +20,18 @@ export const u = (value: number): string => `calc(${+value.toFixed(3)} * var(--u
 
 /**
  * The mark, filling its box. `tone` is "own" for its colours, or one colour
- * for everything; light details then take the colour of the ground.
+ * for everything; what is left out then takes the colour of the ground.
  */
 export function MarkArt({ mark, tone, ground = "#ffffff", main = "var(--c0)", className, style }: { mark: Mark; tone: string; ground?: string; main?: string; className?: string; style?: CSSProperties }) {
   const drawing = shapesOf(mark);
   if (drawing) {
-    const paint = (colour: string | null | undefined) => {
-      if (!colour) return "none";
-      if (tone === "own") return colour === "brand" ? main : colour;
-      return isCut(colour, drawing.shapes) ? ground : tone;
-    };
+    const own = (colour: string | null | undefined) => (colour === "brand" ? main : (colour ?? null));
+    const parts = drawing.shapes.flatMap((shape) => (tone === "own" || isSolid(mark) ? { shape, fill: own(shape.fill), stroke: own(shape.stroke) } : inOne(shape, tone, ground)));
     return (
       <svg className={className} style={style} viewBox={`0 0 ${drawing.width} ${drawing.height}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true" data-wears="">
-        {drawing.shapes.map((shape, index) => (
+        {parts.map(({ shape, fill, stroke }, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: the outlines of a logo never change places
-          <path key={index} d={shape.d} fill={paint(shape.fill)} fillRule={shape.rule} stroke={paint(shape.stroke)} strokeWidth={shape.line} strokeLinecap={shape.cap} strokeLinejoin={shape.join} />
+          <path key={index} d={shape.d} fill={fill ?? "none"} fillRule={shape.rule} stroke={stroke ?? "none"} strokeWidth={shape.line} strokeLinecap={shape.cap} strokeLinejoin={shape.join} strokeMiterlimit={shape.miter} />
         ))}
       </svg>
     );
@@ -57,6 +55,14 @@ export function MarkIn({ brand, width, height = width, part, tone, ground, main,
   );
 }
 
+/** A long name in two lines, broken between two words so that both are about equally wide. */
+export function halves(name: string, widthOf: (text: string) => number): [string, string] | null {
+  const words = name.trim().split(/\s+/);
+  const ways = words.slice(1).map((_, at): [string, string] => [words.slice(0, at + 1).join(" "), words.slice(at + 1).join(" ")]);
+  const wider = (way: [string, string]) => Math.max(...way.map(widthOf));
+  return ways.length ? ways.reduce((a, b) => (wider(b) < wider(a) ? b : a)) : null;
+}
+
 /** The mark with the name beside it, no higher than `height` and no wider than `width`. The script of the name decides on which side, so that the logo is the same in every language of the site. */
 export function Lockup({ brand, texts, height, width, tone, ground, ink }: { brand: Brand; texts: Texts; height: number; width: number; tone: string; ground?: string; ink?: string }) {
   const ratio = ratioOf(brand.mark);
@@ -67,12 +73,25 @@ export function Lockup({ brand, texts, height, width, tone, ground, ink }: { bra
   const size = fitMark(ratio, width * 0.45, height, 1);
   const gap = height * 0.32;
   const spacing = joined.test(texts.name) ? 0 : -0.02;
-  const type = Math.min(height * 0.72, (width - size.width - gap) / roughWidth(texts.name, displayFace(brand), spacing));
+  const room = width - size.width - gap;
+  const widthOf = (text: string) => roughWidth(text, displayFace(brand), spacing);
+  const whole = Math.min(height * 0.72, room / widthOf(texts.name));
+  const parts = halves(texts.name, widthOf);
+  const line = Math.max(1.1, lineOf(texts.name, displayFace(brand)));
+  const half = parts ? Math.min((height * 0.97) / (2 * line), room / Math.max(...parts.map(widthOf))) : 0;
+  // Two lines only where they make the letters clearly larger.
+  const two = parts && half > whole * 1.2 ? parts : null;
   return (
     <span className="lockup" dir="auto" style={{ gap: u(gap) }}>
       <MarkArt mark={brand.mark} tone={tone} ground={ground} style={{ flex: "none", width: u(size.width), height: u(size.height) }} />
-      <span className="lockup-name" translate="no" style={{ fontSize: u(type), letterSpacing: `${spacing}em`, color: ink ?? (tone === "own" ? undefined : tone) }}>
-        {texts.name}
+      <span className="lockup-name" translate="no" style={{ fontSize: u(two ? half : whole), lineHeight: two ? line : undefined, letterSpacing: `${spacing}em`, color: ink ?? (tone === "own" ? undefined : tone) }}>
+        {two ? (
+          <>
+            <span>{two[0]}</span> <span>{two[1]}</span>
+          </>
+        ) : (
+          texts.name
+        )}
       </span>
     </span>
   );

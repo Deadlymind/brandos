@@ -77,6 +77,7 @@ export function paintSheet(sheet: Sheet, width: number): HTMLCanvasElement {
         context.lineWidth = op.line ?? 1;
         context.lineCap = op.cap ?? "butt";
         context.lineJoin = op.join ?? "miter";
+        context.miterLimit = op.miter ?? 4;
         context.setLineDash(op.dash ?? []);
         context.stroke(outline);
       }

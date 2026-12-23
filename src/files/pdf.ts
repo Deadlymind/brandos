@@ -173,7 +173,7 @@ export async function writePdf(sheets: readonly Sheet[], options: PdfOptions): P
     let text = alpha ? `q ${alpha}` : "";
     if (fill) text += `${colour(fill)} rg `;
     if (stroke) {
-      text += `${colour(stroke)} RG ${n(line)} w ${["butt", "round", "square"].indexOf(op.cap ?? "butt")} J ${["miter", "round", "bevel"].indexOf(op.join ?? "miter")} j [${all(op.dash ?? [])}] 0 d `;
+      text += `${colour(stroke)} RG ${n(line)} w ${["butt", "round", "square"].indexOf(op.cap ?? "butt")} J ${["miter", "round", "bevel"].indexOf(op.join ?? "miter")} j ${(op.join ?? "miter") === "miter" ? `${n(op.miter ?? 4)} M ` : ""}[${all(op.dash ?? [])}] 0 d `;
     }
     const rule = op.rule ? "*" : "";
     text += `${outline(op.path)}${fill && stroke ? `B${rule}` : fill ? `f${rule}` : "S"}\n`;

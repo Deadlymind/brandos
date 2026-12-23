@@ -16,6 +16,27 @@ export function clearSpace(shape: number, space: number, room = 470): { width: n
   return { width: size.width * scale, height: size.height * scale, gap: size.height * scale * space };
 }
 
+/** The widest row on a page, between its margins. */
+export const widest = 540;
+
+/**
+ * Where a mark lies that is cut off by its cell, in units from the corner of
+ * the drawing. The cell shows 30 units before that corner and 270 to the
+ * right of it, and 190 below is the rule. Around two thirds of the mark can be seen.
+ */
+export function cutOff(shape: number): { left: number; top: number; width: number; height: number } {
+  if (shape > 1.5) {
+    const width = 370;
+    return { left: 0, top: 95 - width / shape / 2, width, height: width / shape };
+  }
+  if (shape < 0.7) {
+    const height = 330;
+    return { left: 120 - (height * shape) / 2, top: -140, width: height * shape, height };
+  }
+  const { width, height } = fitMark(shape, 330, 330, 0.7);
+  return { left: 84, top: 190 - height, width, height };
+}
+
 /** How many times the smallest size: that size itself, and two larger ones when the row has room for them. */
 export function sizeSteps(shape: number, smallest: number): number[] {
   const most = Math.min(3, 170 / smallest, (480 / (smallest * shape) - 1.5) / 1.5);
@@ -54,8 +75,8 @@ export function pairsOf(colours: readonly string[]): { all: string[]; rows: (Pai
   return { all, rows, count: pairs.length, text: pairs.filter((pair) => pair.use === "text").length };
 }
 
-/** Rounded down, so that 4.46 never looks like a pass. */
-export const readableRatio = (value: number): string => (Math.floor(value * 10) / 10).toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+/** Rounded down, so that 4.499 never looks like a pass. The tiny part more is for 21, which a computer gets as 20.999999. */
+export const readableRatio = (value: number): string => (Math.floor(value * 100 + 1e-6) / 100).toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** The strongest pairs of the palette itself, without repeating a ground. */
 export function bestPairs(colours: readonly string[], most = 3): Pair[] {

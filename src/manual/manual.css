@@ -74,6 +74,7 @@
 .lockup { display: inline-flex; align-items: center; max-inline-size: 100%; }
 .lockup > :first-child { display: block; }
 .lockup-name { font-family: var(--p-display); font-weight: var(--p-weight); font-variation-settings: var(--p-axes); line-height: 1; white-space: nowrap; }
+.lockup-name > span { display: block; }
 .address { white-space: pre-line; }
 
 /* Words that are changed where they stand */
@@ -98,6 +99,7 @@
 .space-plate .line { position: absolute; display: block; background: var(--line-on-white); height: max(1px, calc(0.8 * var(--u))); inset-inline: 0; }
 .space-plate .line-down { height: auto; width: max(1px, calc(0.8 * var(--u))); inset-inline: auto; inset-block: 0; }
 .space-plate .letter { position: absolute; display: grid; place-items: center; color: var(--ink-on-white); }
+.space-plate .letter-beside { width: calc(26 * var(--u)); height: calc(24 * var(--u)); background: #ffffff; line-height: 1; }
 .scale-row { display: flex; align-items: flex-end; gap: calc(30 * var(--u)); padding: calc(24 * var(--u)) calc(30 * var(--u)) calc(28 * var(--u)); min-height: calc(200 * var(--u)); box-shadow: inset 0 calc(1 * var(--u)) 0 var(--p-line); }
 .scale-row > span { display: grid; gap: calc(8 * var(--u)); }
 
@@ -108,6 +110,7 @@
 .mistake-art { position: relative; height: calc(190 * var(--u)); display: grid; place-items: center; }
 .mistake .cross { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mistake p { position: relative; }
+.pattern { position: absolute; inset: 0; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: calc(9 * var(--u)) calc(10 * var(--u)); }
 .crowd { position: relative; display: block; }
 .crowd i { position: absolute; display: block; background: var(--c3); }
 
@@ -123,6 +126,7 @@
 .matrix table { width: 100%; height: 100cqw; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
 .matrix th, .matrix td { padding: 0; text-align: center; vertical-align: middle; font-weight: 400; overflow: hidden; position: relative; }
 .matrix th { font-size: calc(12.5 * var(--u)); }
+.matrix .ground-name { display: none; }
 .matrix svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .matrix .weak-none { color: var(--p-quiet); }
 .matrix .weak-none span { position: relative; background: #ffffff; padding: 0 calc(3 * var(--u)); }
@@ -170,8 +174,14 @@
 .flowing .cover-page .foot-row { max-inline-size: calc(230 * var(--u)); }
 @media (max-width: 760px) {
   .flowing.spread { grid-template-columns: 1fr; }
-  /* The colours are named on the page before. */
-  .flowing .matrix th bdi { display: none; }
+  /* The name of the ground stands above its row, and the inks are the colours at the top. */
+  .flowing .matrix :is(table, thead, tbody) { display: block; height: auto; min-height: 0; }
+  .flowing .matrix tr { display: grid; grid-template-columns: repeat(var(--inks), minmax(0, 1fr)); }
+  .flowing .matrix thead td, .flowing .matrix thead bdi { display: none; }
+  .flowing .matrix thead th { height: 34px; }
+  .flowing .matrix tbody th { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 6px 16px; font-size: 13px; }
+  .flowing .matrix .ground-name { display: inline; }
+  .flowing .matrix tbody td { display: grid; place-items: center; min-height: 46px; font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .spread { transition: none; }

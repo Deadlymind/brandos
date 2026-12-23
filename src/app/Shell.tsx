@@ -8,6 +8,7 @@ import { ThemeProvider, useTheme } from "next-themes";
 import { type ReactNode, useEffect, useRef } from "react";
 import { BrandProvider, useBrand } from "@/brand/state";
 import { Tab } from "@/brand/Tab";
+import { DesignSwitch } from "@/design/DesignSwitch";
 import { t } from "@/i18n";
 import { Kit, LoadoutButton } from "@/kit";
 import { useLocale } from "@/use-locale";
@@ -48,6 +49,7 @@ function Header() {
         {links}
       </nav>
       <div className="band-tools">
+        <DesignSwitch here="new" />
         <LanguageMenu />
         <button type="button" className="band-button" aria-label={t("Toggle theme")} title={t("Toggle theme")} onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
           <Sun className="when-dark" size={19} aria-hidden="true" />
@@ -67,6 +69,7 @@ function Header() {
             Home
           </Link>
           {links}
+          <DesignSwitch here="new" row className="drawer-design" />
         </nav>
       </dialog>
     </header>

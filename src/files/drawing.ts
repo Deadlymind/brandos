@@ -58,9 +58,9 @@ export async function writeSvg(sheet: Sheet, options: SvgOptions): Promise<strin
         body += await image(pixels, matrix, coloured.test(op.text) ? undefined : op.tint);
       }
     } else if (op.path.length && (op.fill || op.stroke)) {
-      const { path, rule, fill, stroke, line = 1, cap, join, dash } = op;
+      const { path, rule, fill, stroke, line = 1, cap, join, miter = 4, dash } = op;
       body += `<path d="${writeSegments(path)}"${fill ? shown("fill", fill) : ' fill="none"'}${rule ? ' fill-rule="evenodd"' : ""}${
-        stroke ? `${shown("stroke", stroke)} stroke-width="${near(line)}"${cap && cap !== "butt" ? ` stroke-linecap="${cap}"` : ""}${join && join !== "miter" ? ` stroke-linejoin="${join}"` : ""}${dash?.length ? ` stroke-dasharray="${dash.map(near).join(" ")}"` : ""}` : ""
+        stroke ? `${shown("stroke", stroke)} stroke-width="${near(line)}"${cap && cap !== "butt" ? ` stroke-linecap="${cap}"` : ""}${join && join !== "miter" ? ` stroke-linejoin="${join}"` : miter !== 4 ? ` stroke-miterlimit="${miter}"` : ""}${dash?.length ? ` stroke-dasharray="${dash.map(near).join(" ")}"` : ""}` : ""
       }/>`;
     }
   }

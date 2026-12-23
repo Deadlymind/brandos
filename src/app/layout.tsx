@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { wearScript } from "@/brand/dress";
+import { DesignArrives } from "@/design/arrive";
 import { Arrive } from "@/kit/Arrive";
 import { fontVariables } from "./fonts";
 import { LanguageRuntime } from "./language";
@@ -24,6 +25,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={fontVariables} suppressHydrationWarning>
       <head>
+        <DesignArrives here="new" />
         <script
           // biome-ignore lint/security/noDangerouslySetInnerHtml: a constant of this project, see brand/dress.ts
           dangerouslySetInnerHTML={{ __html: wearScript }}

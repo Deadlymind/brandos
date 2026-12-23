@@ -14,6 +14,21 @@ test("everything comes back from a saved project", async () => {
   expect(parseProject(projectText(project))).toEqual(project);
   const withFont: Project = { ...project, display: "Custom", font: { name: "Own", data: "AAEAAA==" }, logo: { kind: "png", data: dot } };
   expect(parseProject(projectText(withFont))).toEqual(withFont);
+  // Sharp corners may reach further than usual.
+  const sharp: Project = { ...project, logo: { ...outline, shapes: [{ d: "M0 0L9 1L0 2", fill: null, stroke: "brand", line: 1, miter: 10 }] } };
+  expect(parseProject(projectText(sharp))).toEqual(sharp);
+});
+
+test("whatever can be saved can be opened, also a logo of 1600 by 1600 pixels that hardly shrinks", () => {
+  // Such a picture takes up to 10 MB, and a third more as text.
+  const large = JSON.stringify({ ...old, logo: `data:image/png;base64,iVBORw0KGgo${"A".repeat(14e6)}`, face: { name: "Test.ttf", data: "A".repeat(5.4e6) }, font: "Custom" });
+  expect(parseProject(large).logo).toMatchObject({ kind: "png", raw: true });
+});
+
+test("what was measured about a logo is no part of its file", async () => {
+  const shapes = [{ d: "M0 0H9V9H0Z", fill: "#d8101f" }, { d: "M3 3H6V6H3Z", fill: "#ffc800", out: true as const, apart: 0.4 }];
+  const { logo } = await toProject({ ...first, mark: { kind: "shapes", width: 100, height: 100, shapes, look: { most: "#d8101f" } } });
+  expect(logo).toEqual({ kind: "svg", width: 100, height: 100, shapes: [shapes[0], { d: "M3 3H6V6H3Z", fill: "#ffc800" }] });
 });
 
 test("the sample stays open for the language of the next visitor", async () => {
@@ -33,7 +48,7 @@ test("files that are not a project, or are one with something wrong in it, are r
   const wrong: Record<string, unknown>[] = [
     { format: "other" },
     { name: 1 },
-    { name: "x".repeat(37) },
+    { name: "x".repeat(61) },
     { notes: "x".repeat(201) },
     { voice: ["one"] },
     { colours: ["#123456"] },
@@ -56,9 +71,11 @@ test("files that are not a project, or are one with something wrong in it, are r
   expect(() => parseProject(JSON.stringify({ ...good, version: 3 }))).toThrow("newer BrandOS");
 });
 
-test("a draft of the first version is only kept when somebody had worked on it", () => {
-  const untouched = JSON.stringify({ ...old, brand: "Northfold" });
-  expect(oldDraft(untouched, "brand,tagline,notes")).toBeNull();
+test("the draft of the classic design only counts when somebody has worked on it", () => {
+  const sample = { ...old, brand: "Solera", font: "Georgia", body: "DM Sans Variable", weight: 700 };
+  expect(oldDraft(JSON.stringify(sample), "brand,tagline,notes")).toBeNull();
+  // Another typeface is work as well.
+  expect(oldDraft(JSON.stringify({ ...sample, font: "Verdana" }), "brand,tagline,notes")).toMatchObject({ display: "Verdana", name: null });
   expect(() => oldDraft("{", null)).toThrow("Choose a valid");
   expect(oldDraft(JSON.stringify(old), "tagline,notes")).toMatchObject({ name: "彩り", tagline: null, notes: null });
   expect(oldDraft(JSON.stringify({ ...old, colors: palettes[1] }), "brand,tagline,notes")).toMatchObject({ name: null, colours: palettes[1] });

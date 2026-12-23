@@ -9,7 +9,7 @@ export type Op =
   /** Opens a group: everything up to its end is moved by the matrix and cut at the outline. */
   | { kind: "begin"; matrix?: Matrix; clip?: Segment[] }
   | { kind: "end" }
-  | { kind: "path"; path: Segment[]; rule?: "evenodd"; fill?: Tint; stroke?: Tint; line?: number; dash?: number[]; cap?: "butt" | "round" | "square"; join?: "miter" | "round" | "bevel" }
+  | { kind: "path"; path: Segment[]; rule?: "evenodd"; fill?: Tint; stroke?: Tint; line?: number; dash?: number[]; cap?: "butt" | "round" | "square"; join?: "miter" | "round" | "bevel"; miter?: number }
   /** A picture. The matrix takes the unit square, y pointing down, to its place. */
   | { kind: "image"; pixels: Pixels; matrix: Matrix }
   /** The same, but only its opacity counts and everything is painted in one colour. */

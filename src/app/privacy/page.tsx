@@ -1,3 +1,4 @@
+import { DesignNote } from "@/design/DesignSwitch";
 import { Headline } from "../Headline";
 import { pageMetadata } from "../product";
 import { SavedWork } from "./SavedWork";
@@ -22,7 +23,10 @@ export default function Page() {
         </section>
         <section>
           <h2>What the server sees</h2>
-          <p>As with every website, the server that delivers these pages sees that somebody asked for them. There are no cookies, no advertising and no analytics. The typefaces come from this site as well.</p>
+          <div>
+            <p>As with every website, the server that delivers these pages sees that somebody asked for them. There are no tracking or advertising cookies and no analytics. The typefaces come from this site as well.</p>
+            <DesignNote />
+          </div>
         </section>
         <section>
           <h2>Other Loadout apps</h2>

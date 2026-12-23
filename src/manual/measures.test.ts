@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { ratio } from "@/brand/colour";
 import { palettes, spaces } from "@/brand/model";
-import { bestPairs, clearSpace, drowning, foreign, millimetre, onScreen, pairsOf, readableRatio, sizeSteps } from "./measures";
+import { bestPairs, clearSpace, cutOff, drowning, foreign, millimetre, onScreen, pairsOf, readableRatio, sizeSteps } from "./measures";
 
 test("the drawing of the clear space always fits on its page", () => {
   for (const shape of [0.3, 1, 1.4, 4, 12]) {
@@ -42,8 +42,23 @@ test("every colour meets every other one once in each direction", () => {
 });
 
 test("a ratio is rounded down, so that nothing passes by rounding", () => {
-  expect(readableRatio(4.499)).toBe("4.4");
-  expect(readableRatio(21)).toBe("21.0");
+  expect(readableRatio(4.499)).toBe("4.49");
+  expect(readableRatio(4.5)).toBe("4.50");
+  expect(readableRatio(21)).toBe("21.00");
+  // Known pairs, as other tools show them: #767676 on white passes with 4.54, #777777 fails with 4.47.
+  expect([ratio("#767676", "#ffffff"), ratio("#777777", "#ffffff"), ratio("#000000", "#ffffff")].map(readableRatio)).toEqual(["4.54", "4.47", "21.00"]);
+});
+
+test("a mark that is cut off shows most of itself, and is clearly cut, whatever its shape", () => {
+  for (const shape of [0.12, 0.3, 0.69, 0.7, 1, 1.49, 1.51, 3, 8, 24]) {
+    const { left, top, width, height } = cutOff(shape);
+    expect(width / height).toBeCloseTo(shape, 6);
+    // The cell reaches from -30 to 270 and from the upper edge down to the rule.
+    const seen = (from: number, size: number, low: number, high: number) => Math.max(0, Math.min(high, from + size) - Math.max(low, from)) / size;
+    const part = seen(left, width, -30, 270) * seen(top, height, -20, 190);
+    expect(part).toBeGreaterThan(0.45);
+    expect(part).toBeLessThan(0.85);
+  }
 });
 
 test("the recommended pairs can be read and begin with the main colour", () => {

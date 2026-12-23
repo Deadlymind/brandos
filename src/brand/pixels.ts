@@ -1,154 +1,127 @@
-// What a logo file needs before it can stand on any page: the white ground
-// goes away, empty margins are cut off, and a stencil is made for versions in
-// one colour.
+// The colours of a logo: which flat ones it has, and which of them every pixel
+// belongs to. Soft edges, shadows and the noise of a JPEG are no colours.
 import type { Pixels } from "@/files/sheet";
+import { type ColourMap, similar } from "./areas";
+import type { Rgb } from "./colour";
 
-type Colour = [number, number, number];
-const apart = (data: Uint8ClampedArray, at: number, [r, g, b]: Colour): number => Math.hypot(data[at] - r, data[at + 1] - g, data[at + 2] - b);
+/** How far a pixel is from a colour. */
+export const apart = (data: Uint8ClampedArray, at: number, [r, g, b]: Rgb): number => Math.hypot(data[at] - r, data[at + 1] - g, data[at + 2] - b);
 
-/** The one colour around the edge of a picture, or null when the edge is empty or mixed. */
-export function groundOf({ width, height, data }: Pixels): Colour | null {
-  const edge: number[] = [];
-  for (let x = 0; x < width; x += 1) edge.push(x, x + (height - 1) * width);
-  for (let y = 1; y < height - 1; y += 1) edge.push(y * width, y * width + width - 1);
-  const solid = edge.filter((at) => data[at * 4 + 3] > 250);
-  if (solid.length < edge.length * 0.98) return null;
-  const middle = (channel: number): number => solid.map((at) => data[at * 4 + channel]).sort((a, b) => a - b)[solid.length >> 1];
-  const ground: Colour = [middle(0), middle(1), middle(2)];
-  const same = solid.filter((at) => apart(data, at * 4, ground) < 20);
-  return same.length >= solid.length * 0.96 ? ground : null;
-}
+/** From this opacity on a pixel counts. Fainter ones are the ends of soft edges and shadows. */
+export const visible = 40;
+/** How far two pixels are apart, squared: this one is asked for millions of times. */
+export const step = (data: Uint8ClampedArray, a: number, b: number): number => (data[a] - data[b]) ** 2 + (data[a + 1] - data[b + 1]) ** 2 + (data[a + 2] - data[b + 2]) ** 2;
 
-/** Only light grounds are paper. A white sign on a red square is a logo with a red square. */
-const isPaper = ([r, g, b]: Colour): boolean => 0.2126 * r + 0.7152 * g + 0.0722 * b > 205;
-
-/**
- * Makes the paper around a logo transparent, starting at the edge, so that a
- * white eye inside of it stays white. Returns whether there was any.
- */
-export function removeGround(pixels: Pixels): boolean {
-  const ground = groundOf(pixels);
-  if (!ground || !isPaper(ground)) return false;
-  const { width, height, data } = pixels;
-  const near = 26;
-  const seen = new Uint8Array(width * height);
+/** Soft shadows and glows: see-through pixels whose neighbours are a little more or less so. The soft edge of a shape is a step instead. */
+function shadowsOf({ width, height, data }: Pixels): Uint8Array {
+  const total = width * height;
+  const found = new Uint8Array(total);
   const queue: number[] = [];
-  const visit = (at: number) => {
-    if (seen[at]) return;
-    const distance = apart(data, at * 4, ground);
-    if (distance < near) {
-      seen[at] = 1;
-      queue.push(at);
-    } else seen[at] = 2;
-  };
-  for (let x = 0; x < width; x += 1) {
-    visit(x);
-    visit(x + (height - 1) * width);
+  const isFaint = (at: number) => data[at * 4 + 3] > 0 && data[at * 4 + 3] < 250;
+  const nextTo = (at: number) => [at % width ? at - 1 : -1, at % width < width - 1 ? at + 1 : -1, at - width, at + width < total ? at + width : -1].filter((one) => one >= 0);
+  for (let at = 0; at < total; at += 1) {
+    if (!isFaint(at)) continue;
+    const steps = nextTo(at).map((one) => Math.abs(data[one * 4 + 3] - data[at * 4 + 3]));
+    if (steps.filter((one) => one < 34).length < 3 || steps.every((one) => one < 2) || steps.some((one) => one > 90)) continue;
+    found[at] = 1;
+    queue.push(at);
   }
-  for (let y = 0; y < height; y += 1) {
-    visit(y * width);
-    visit(y * width + width - 1);
-  }
-  let removed = 0;
+  // The dense middle of a shadow is even, and belongs to it all the same. A few pixels alone are no shadow.
+  if (queue.length < total * 0.002) return new Uint8Array(total);
   while (queue.length) {
     const at = queue.pop() as number;
-    removed += 1;
-    data[at * 4 + 3] = 0;
+    for (const one of nextTo(at)) {
+      if (found[one] || !isFaint(one) || Math.abs(data[one * 4 + 3] - data[at * 4 + 3]) >= 34) continue;
+      found[one] = 1;
+      queue.push(one);
+    }
+  }
+  return found;
+}
+
+/** The flat colours of a logo, with a pixel count each, and which of them every pixel has. */
+export function coloursIn(pixels: Pixels): ColourMap & { flat: { colour: Rgb; pixels: number }[]; strays: number; shadows: Uint8Array } {
+  const { width, height, data } = pixels;
+  const total = width * height;
+  const shadows = shadowsOf(pixels);
+  const isFlat = new Uint8Array(total);
+  const bins = new Map<number, [number, number, number, number]>();
+  const binOf = (at: number) => (data[at] >> 4) * 256 + (data[at + 1] >> 4) * 16 + (data[at + 2] >> 4);
+  const isSeen = (at: number) => data[at * 4 + 3] >= visible && !shadows[at];
+  const like = (at: number, other: number) => isSeen(other) && step(data, at * 4, other * 4) < 200;
+  for (let at = 0; at < total; at += 1) {
+    if (!isSeen(at)) continue;
     const x = at % width;
-    if (x > 0) visit(at - 1);
-    if (x < width - 1) visit(at + 1);
-    if (at >= width) visit(at - width);
-    if (at < width * (height - 1)) visit(at + width);
+    const same = Number(!x || like(at, at - 1)) + Number(x === width - 1 || like(at, at + 1)) + Number(at < width || like(at, at - width)) + Number(at >= total - width || like(at, at + width));
+    if (same < 3) continue;
+    isFlat[at] = 1;
+    const key = binOf(at * 4);
+    const bin = bins.get(key) ?? [0, 0, 0, 0];
+    for (let channel = 0; channel < 3; channel += 1) bin[channel] += data[at * 4 + channel];
+    bin[3] += 1;
+    bins.set(key, bin);
   }
-  // Nothing left would mean that the file was an empty sheet.
-  if (removed === width * height) {
-    for (let at = 3; at < data.length; at += 4) data[at] = 255;
-    return false;
+  const flat: { colour: Rgb; pixels: number }[] = [];
+  let strays = 0;
+  for (const [r, g, b, pixels] of [...bins.values()].sort((one, other) => other[3] - one[3])) {
+    const colour: Rgb = [r / pixels, g / pixels, b / pixels];
+    const near = flat.find((one) => Math.hypot(...one.colour.map((value, at) => value - colour[at])) < 44);
+    if (near) {
+      // A soft gradient drifts away from the colour that it started with.
+      if (near === flat[0] && Math.hypot(...near.colour.map((value, at) => value - colour[at])) > 24) strays += pixels;
+      near.pixels += pixels;
+    } else if (flat.length < 40 && pixels >= Math.max(5, total * 0.00002)) flat.push({ colour, pixels });
   }
-  // The soft edge is a mixture of logo and paper. The strongest pixel close by
-  // shows how much of each: take the paper out of the colour and make the rest clear.
-  const source = data.slice();
-  const strength = (x: number, y: number): number => {
-    let most = 0;
-    for (let v = Math.max(0, y - 2); v <= Math.min(height - 1, y + 2); v += 1) {
-      for (let u = Math.max(0, x - 2); u <= Math.min(width - 1, x + 2); u += 1) most = Math.max(most, apart(source, (v * width + u) * 4, ground));
+  // Tiny and very thin drawings have no flat place at all.
+  if (!flat.length) for (let at = 0; at < total && flat.length < 1; at += 1) if (isSeen(at)) flat.push({ colour: [data[at * 4], data[at * 4 + 1], data[at * 4 + 2]], pixels: 1 });
+
+  const known = new Map<number, number>();
+  const nearest = (at: number): number => {
+    const key = binOf(at);
+    let best = known.get(key);
+    if (best === undefined) {
+      best = 0;
+      for (let one = 1; one < flat.length; one += 1) if (apart(data, at, flat[one].colour) < apart(data, at, flat[best].colour)) best = one;
+      known.set(key, best);
     }
-    return most;
+    return best;
   };
-  for (let at = 0; at < seen.length; at += 1) {
-    if (seen[at] !== 2) continue;
-    const cover = apart(source, at * 4, ground) / strength(at % width, Math.floor(at / width));
-    if (cover > 0.92) continue;
-    for (let channel = 0; channel < 3; channel += 1) data[at * 4 + channel] = ground[channel] + (source[at * 4 + channel] - ground[channel]) / cover;
-    data[at * 4 + 3] = Math.round(cover * 255);
-  }
-  return true;
-}
-
-/** The part of a picture that is not empty. */
-export function contentOf({ width, height, data }: Pixels): { x: number; y: number; width: number; height: number } | null {
-  let left = width;
-  let top = height;
-  let right = -1;
-  let bottom = -1;
-  for (let y = 0; y < height; y += 1) {
-    for (let x = 0; x < width; x += 1) {
-      if (data[(y * width + x) * 4 + 3] < 14) continue;
-      if (x < left) left = x;
-      if (x > right) right = x;
-      if (y < top) top = y;
-      bottom = y;
+  const map = new Int16Array(total).fill(-1);
+  for (let at = 0; at < total; at += 1) if (isFlat[at]) map[at] = nearest(at * 4);
+  const around = new Set<number>();
+  for (let at = 0; at < total; at += 1) {
+    if (isFlat[at] || !isSeen(at)) continue;
+    // A soft edge lies between the colours on its two sides, even when it looks like a third colour of the logo.
+    const x = at % width;
+    const y = (at - x) / width;
+    around.clear();
+    for (let v = Math.max(0, y - 2); v <= Math.min(height - 1, y + 2); v += 1) for (let u = Math.max(0, x - 2); u <= Math.min(width - 1, x + 2); u += 1) if (isFlat[v * width + u]) around.add(map[v * width + u]);
+    const sides = [...around];
+    let best = nearest(at * 4);
+    // Beside a single colour it is the end of that one, though a JPEG makes it look a little different.
+    if (sides.length === 1 && apart(data, at * 4, flat[sides[0]].colour) < similar) best = sides[0];
+    let far = 30;
+    for (let one = 0; one < sides.length; one += 1) {
+      for (let other = one + 1; other < sides.length; other += 1) {
+        const a = flat[sides[one]].colour;
+        const b = flat[sides[other]].colour;
+        const way = shareOf(data, at * 4, a, b);
+        if (way <= 0 || way >= 1) continue;
+        const off = apart(data, at * 4, [a[0] + way * (b[0] - a[0]), a[1] + way * (b[1] - a[1]), a[2] + way * (b[2] - a[2])]);
+        if (off < far) {
+          far = off;
+          best = way < 0.5 ? sides[one] : sides[other];
+        }
+      }
     }
+    map[at] = best;
   }
-  return right < 0 ? null : { x: left, y: top, width: right - left + 1, height: bottom - top + 1 };
+  return { width, height, at: map, flat, strays, shadows };
 }
 
-/**
- * The logo as a cut-out, white where there is colour and empty where there was
- * none. Light details inside, such as white letters on a red sign, are cut out
- * too. Null when nothing recognisable would be left, as with a photograph.
- */
-export function stencilOf({ width, height, data }: Pixels): Pixels | null {
-  const depth = new Float32Array(width * height);
-  const steps = new Uint32Array(442);
-  let seen = 0;
-  for (let at = 0; at < depth.length; at += 1) {
-    if (data[at * 4 + 3] < 128) continue;
-    depth[at] = apart(data, at * 4, [255, 255, 255]);
-    steps[Math.min(441, Math.floor(depth[at]))] += 1;
-    seen += 1;
-  }
-  if (!seen) return null;
-  // Compared with the strong parts of the logo, not with black: a yellow logo counts as well.
-  let strong = 441;
-  for (let rest = seen * 0.12; strong > 0 && rest > 0; strong -= 1) rest -= steps[strong];
-  if (strong < 24) {
-    // A white logo on nothing: all of it is the logo.
-    depth.fill(1);
-    strong = 1;
-  }
-  const out = new Uint8ClampedArray(data.length).fill(255);
-  let kept = 0;
-  let solid = 0;
-  for (let at = 0; at < depth.length; at += 1) {
-    const share = Math.min(1, Math.max(0, (depth[at] / strong - 0.14) / 0.2));
-    const alpha = data[at * 4 + 3] >= 128 ? data[at * 4 + 3] * share : data[at * 4 + 3];
-    out[at * 4 + 3] = alpha;
-    if (alpha > 128) kept += 1;
-    if (data[at * 4 + 3] > 250) solid += 1;
-  }
-  const area = width * height;
-  return solid > area * 0.985 && kept > area * 0.93 ? null : { width, height, data: out };
-}
-
-/** Whether a logo is drawn in one colour, give or take the softness of its edges. */
-export function isOneColour({ data }: Pixels, main: Colour): boolean {
-  let seen = 0;
-  let same = 0;
-  for (let at = 0; at < data.length; at += 4) {
-    if (data[at + 3] < 200) continue;
-    seen += 1;
-    if (apart(data, at, main) < 48) same += 1;
-  }
-  return seen > 0 && same / seen > 0.97;
+/** Where a colour lies on the way from `a` to `b`: 0 is the first, 1 the second. */
+export function shareOf(data: Uint8ClampedArray, at: number, a: Rgb, b: Rgb): number {
+  const way = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const long = way[0] ** 2 + way[1] ** 2 + way[2] ** 2;
+  return long ? ((data[at] - a[0]) * way[0] + (data[at + 1] - a[1]) * way[1] + (data[at + 2] - a[2]) * way[2]) / long : 0;
 }

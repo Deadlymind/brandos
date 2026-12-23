@@ -57,6 +57,29 @@ test("other notations", () => {
   expect(cmyk("#ffffff")).toEqual([0, 0, 0, 0]);
 });
 
+test("exact halves are rounded up, as on paper", () => {
+  // #052e50: 1 - 46 / 80 is 42.5 percent. A computer that adds up fractions gets a little less and shows 42.
+  expect(cmyk("#052e50")).toEqual([94, 43, 0, 69]);
+  expect(cmyk("#ae7cf0")).toEqual([28, 48, 0, 6]);
+  // #faf1b4: 70 / 80 is 87.5 percent.
+  expect(hsl("#faf1b4")).toEqual([52, 88, 84]);
+  // Compared with fractions of whole numbers for every fifth step of all three channels.
+  for (let r = 0; r < 256; r += 51) {
+    for (let g = 0; g < 256; g += 51) {
+      for (let b = 0; b < 256; b += 51) {
+        const colour = `#${[r, g, b].map((one) => one.toString(16).padStart(2, "0")).join("")}`;
+        const [h, s, l] = hsl(colour);
+        const top = Math.max(r, g, b);
+        const low = Math.min(r, g, b);
+        expect(Math.abs(l - ((top + low) * 100) / 510)).toBeLessThanOrEqual(0.5);
+        if (top !== low) expect(Math.abs(s - ((top - low) * 100) / (255 - Math.abs(top + low - 255)))).toBeLessThanOrEqual(0.5);
+        expect(h).toBeGreaterThanOrEqual(0);
+        expect(h).toBeLessThan(360);
+      }
+    }
+  }
+});
+
 test("one colour gets four companions that differ and do their job", () => {
   for (const main of many) {
     const colours = derive(main);

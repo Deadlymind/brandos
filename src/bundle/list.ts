@@ -1,5 +1,6 @@
 // Which files a brand kit holds. The page shows this list before the kit is
 // made, and the kit is made from it, so the two cannot disagree.
+import { black, white } from "@/brand/colour";
 import { faceOf } from "@/brand/faces";
 import { type Brand, isSolid, type Mark, shapesOf, slug, type Texts } from "@/brand/model";
 
@@ -41,8 +42,8 @@ export const tonesOf = (mark: Mark): { ending: string; tone: string }[] => [
   ...(isSolid(mark)
     ? []
     : [
-        { ending: "-black", tone: "#141414" },
-        { ending: "-white", tone: "#ffffff" },
+        { ending: "-black", tone: black },
+        { ending: "-white", tone: white },
       ]),
 ];
 

@@ -1,14 +1,15 @@
 "use client";
 // The bar at the bottom of the first page: three choices that restyle
 // everything at once, and the way into the editor.
-import { Pipette, Upload } from "lucide-react";
+import { Pipette, RotateCcw, Upload } from "lucide-react";
 import Link from "next/link";
 import { type CSSProperties, type KeyboardEvent, type ReactNode, useState } from "react";
 import { derive, inkOn } from "@/brand/colour";
 import { chosen } from "@/brand/faces";
-import { familyOf, starters, withFace, withSample } from "@/brand/model";
+import { familyOf, starters, withFace } from "@/brand/model";
 import { sampleOf, samples } from "@/brand/samples";
 import { useBrand } from "@/brand/state";
+import { useSample } from "@/brand/take";
 import { t } from "@/i18n";
 import { MarkArt } from "@/manual/parts";
 import { useLocale } from "@/use-locale";
@@ -30,9 +31,10 @@ function Choice({ name, label, checked, onPick, children, style }: { name: strin
   );
 }
 
-export function Picker({ onLogo, busy }: { onLogo: () => void; busy: boolean }) {
+export function Picker({ onLogo, busy, onReset }: { onLogo: () => void; busy: boolean; onReset: () => void }) {
   useLocale();
-  const { brand, change } = useBrand();
+  const { brand, change, own } = useBrand();
+  const pickSample = useSample();
   // On a phone one group is open at a time.
   const [open, setOpen] = useState<Part | null>("mark");
   const [main] = brand.colours;
@@ -59,7 +61,7 @@ export function Picker({ onLogo, busy }: { onLogo: () => void; busy: boolean }) 
     </button>
   );
   return (
-    <section className="picker" aria-label={t("Your brand")} data-open={open ?? ""}>
+    <section className="picker" aria-label={t("Your brand")} data-open={open ?? ""} data-own={own || undefined}>
       <div className="picker-tabs">
         {tab("mark", t("Mark"))}
         {tab("colour", t("Colour"))}
@@ -70,7 +72,7 @@ export function Picker({ onLogo, busy }: { onLogo: () => void; busy: boolean }) 
           {t("Mark")} {name("mark")}
         </legend>
         {samples.map((sample) => (
-          <Choice key={sample.id} name="mark" label={sample.name} checked={brand.mark.kind === "sample" && brand.mark.id === sample.id} onPick={() => change((now) => withSample(now, sample.id))}>
+          <Choice key={sample.id} name="mark" label={sample.name} checked={brand.mark.kind === "sample" && brand.mark.id === sample.id} onPick={() => pickSample(sample.id)}>
             <MarkArt mark={{ kind: "sample", id: sample.id }} tone="currentColor" />
           </Choice>
         ))}
@@ -109,9 +111,17 @@ export function Picker({ onLogo, busy }: { onLogo: () => void; busy: boolean }) 
         ))}
         {name("type")}
       </fieldset>
-      <Link href="/editor/" className="button picker-go">
-        {t("Open editor")}
-      </Link>
+      <div className="picker-end">
+        {own ? (
+          <button type="button" className="picker-reset" onClick={onReset} aria-label={t("Restore sample")} title={t("Restore sample")}>
+            <RotateCcw size={18} aria-hidden="true" />
+            <span aria-hidden="true">{t("Restore sample")}</span>
+          </button>
+        ) : null}
+        <Link href="/editor/" className="button picker-go">
+          {t("Open editor")}
+        </Link>
+      </div>
     </section>
   );
 }

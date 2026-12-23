@@ -1,17 +1,33 @@
 // What a brand is here: a mark, five colours, two typefaces and some words.
 import { t } from "@/i18n";
-import { derive, luminance } from "./colour";
+import { black, derive, ratio, white } from "./colour";
 import { type Face, faceOf, uploaded, type Weight } from "./faces";
 import { sampleOf, samples } from "./samples";
+import type { Look } from "./stencil";
 
 /** One outline of a logo. The colour "brand" stands for the main colour of the palette. */
-export type Shape = { d: string; fill: string | null; rule?: "evenodd"; stroke?: string; line?: number; cap?: "round" | "square"; join?: "round" | "bevel" };
+export type Shape = {
+  d: string;
+  fill: string | null;
+  rule?: "evenodd";
+  stroke?: string;
+  line?: number;
+  cap?: "round" | "square";
+  join?: "round" | "bevel";
+  /** How far a sharp corner may reach out, when it is not the usual 4. */
+  miter?: number;
+  /** In a version with one colour the filled part, or the line, is a hole. */
+  out?: true;
+  lineOut?: true;
+  /** There, a line as wide as this keeps it apart from its neighbour. */
+  apart?: number;
+};
 export type Mark =
   | { kind: "sample"; id: string }
   /** Outlines, from an SVG file. `main` is the colour that the file had where the shapes now say "brand". */
-  | { kind: "shapes"; width: number; height: number; shapes: Shape[]; main?: string }
+  | { kind: "shapes"; width: number; height: number; shapes: Shape[]; main?: string; look?: Look }
   /** Pixels: the picture in its colours, and a stencil for one-colour versions unless it is a photograph. */
-  | { kind: "picture"; width: number; height: number; image: Blob; stencil: Blob | null; plain: boolean };
+  | { kind: "picture"; width: number; height: number; image: Blob; stencil: Blob | null; plain: boolean; look?: Look };
 /** `wide`, `low` and `edge` are measured, see Face. They are missing in work from before that. `drawn`: a PDF cannot hold this file, so its words become pictures there. */
 export type Upload = { name: string; file: Blob; wide?: number; low?: number; edge?: Face["edge"]; drawn?: boolean };
 
@@ -47,7 +63,7 @@ export const roles = ["Primary", "Accent", "Light", "Ink", "Support"] as const;
 /** How much of a layout each colour takes, in percent. */
 export const shares = [50, 9, 24, 12, 5] as const;
 
-export const limits = { name: 36, tagline: 66, notes: 200, word: 18, sentence: 90, web: 40, address: 90 } as const;
+export const limits = { name: 60, tagline: 66, notes: 200, word: 18, sentence: 90, web: 40, address: 90 } as const;
 export const spaces = { least: 0.1, most: 1 } as const;
 export const sizes = { least: 4, most: 40 } as const;
 
@@ -132,12 +148,22 @@ export function ratioOf(mark: Mark): number {
   return sample.width / sample.height;
 }
 
-/** A picture that fills its frame, like a photograph. There is no black or white version of it. */
-export const isSolid = (mark: Mark): boolean => mark.kind === "picture" && !mark.stencil;
+/** Nothing of it could be recognised in one colour, as with a photograph. So there is no black or white version of it. */
+export const isSolid = (mark: Mark): boolean => (mark.kind === "picture" ? !mark.stencil : mark.kind === "shapes" && mark.look?.blank === true);
+/** It has one colour, and that follows the primary colour of the brand. */
+export const isPlain = (mark: Mark): boolean => mark.kind === "sample" || (mark.kind === "shapes" ? mark.main !== undefined : mark.plain);
+/** It looks the same when it is turned a little. */
+export const isRound = (mark: Mark): boolean => (mark.kind === "sample" ? sampleOf(mark.id)?.round === true : mark.look?.round === true);
+/** The mark on white paper: in its own colours, or in black where those are too weak. */
+export function toneOnWhite({ mark, colours }: Pick<Brand, "mark" | "colours">): "own" | typeof black {
+  if (mark.kind !== "sample" && isSolid(mark)) return "own";
+  const weak = isPlain(mark) ? ratio(colours[0], white) < 2 : mark.kind !== "sample" && mark.look?.pale === true;
+  return weak ? black : "own";
+}
+/** The colour that most of the mark has. */
+export const mostOf = ({ mark, colours }: Pick<Brand, "mark" | "colours">): string => (isPlain(mark) || mark.kind === "sample" ? colours[0] : (mark.look?.most ?? colours[0]));
 
 export type Drawing = { width: number; height: number; shapes: readonly Shape[] };
-/** Light details of a logo in several colours. In a version with one colour they take the colour of the ground. */
-export const isCut = (colour: string, shapes: readonly Shape[]): boolean => colour !== "brand" && shapes.length > 1 && luminance(colour) > 0.8;
 
 /** The mark as outlines, or null when it is made of pixels. */
 export function shapesOf(mark: Mark): Drawing | null {

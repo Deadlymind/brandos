@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCallback, useRef } from "react";
 import { Headline } from "@/app/Headline";
 import { logoFiles } from "@/brand/logo";
-import { useBrand } from "@/brand/state";
+import { replaced, useBrand } from "@/brand/state";
 import { useTake } from "@/brand/take";
 import { t } from "@/i18n";
 import { useCommands, useIntake } from "@/kit";
@@ -23,7 +23,7 @@ const goTo = (top: number) => scrollTo({ top, behavior: matchMedia("(prefers-red
 
 export function Home() {
   useLocale();
-  const { brand, texts } = useBrand();
+  const { brand, texts, own, restore, undo, redo, canUndo, canRedo } = useBrand();
   const { take, busy } = useTake();
   const book = useRef<HTMLDivElement>(null);
   const intake = useIntake({ accept: logoFiles, dropText: t("Drop your logo to put it on every page"), onFiles: (files) => void take(files).then(() => goTo(0)) });
@@ -37,7 +37,14 @@ export function Home() {
     if (next !== undefined) goTo(next);
   }, []);
   const across = (step: 1 | -1) => () => turn(document.dir === "rtl" ? (-step as 1 | -1) : step);
+  const reset = () => {
+    restore();
+    replaced(t("The sample is back"), undo);
+  };
   useCommands([
+    { id: "undo", title: t("Undo"), group: t("Guide"), keys: "mod+z", run: undo, when: canUndo },
+    { id: "redo", title: t("Redo"), group: t("Guide"), keys: ["mod+shift+z", "mod+y"], run: redo, when: canRedo },
+    { id: "restore", title: t("Restore sample"), group: t("Guide"), when: own, run: reset },
     { id: "next-spread", title: t("Next spread"), group: t("Guide"), keys: "right", run: across(1) },
     { id: "previous-spread", title: t("Previous spread"), group: t("Guide"), keys: "left", run: across(-1) },
     { id: "open-logo", title: t("Use my logo"), group: t("Guide"), keys: "mod+o", run: intake.pick },
@@ -46,7 +53,7 @@ export function Home() {
   return (
     <div className="home">
       <Hero />
-      <Picker onLogo={intake.pick} busy={busy} />
+      <Picker onLogo={intake.pick} busy={busy} onReset={reset} />
       <section className="book" aria-label={t("Pages of the guide")}>
         <p className="book-note">
           <span>{t("Below are {some} of the {all} pages of the guide.", { some: shownPages, all: pageCount })}</span> <span className="for-keys">{t("The left and right arrow keys turn them.")}</span>

@@ -6,9 +6,10 @@ import { derive, hex, inkOn } from "@/brand/colour";
 import { describe } from "@/brand/errors";
 import { borrows, type Face, faceOf, faces, uploaded, weights } from "@/brand/faces";
 import { coloursOf } from "@/brand/logo";
-import { familyOf, isSolid, limits, makePrimary, palettes, roles, sizes, spaces, withFace, withSample } from "@/brand/model";
+import { familyOf, isPlain, isSolid, limits, makePrimary, palettes, ratioOf, roles, sizes, spaces, withFace } from "@/brand/model";
 import { samples } from "@/brand/samples";
 import { useBrand } from "@/brand/state";
+import { useSample } from "@/brand/take";
 import type { Files } from "@/bundle/useFiles";
 import { t } from "@/i18n";
 import { toast } from "@/kit";
@@ -17,7 +18,9 @@ import { RangeField, TextField, Tile } from "./fields";
 
 export function MarkPart({ onOpen, busy }: { onOpen: () => void; busy: boolean }) {
   const { brand, texts, change } = useBrand();
+  const pickSample = useSample();
   const { mark } = brand;
+  const shape = ratioOf(mark);
   return (
     <>
       <button type="button" className="button quiet wide" onClick={onOpen} disabled={busy}>
@@ -28,7 +31,7 @@ export function MarkPart({ onOpen, busy }: { onOpen: () => void; busy: boolean }
       <fieldset className="group tiles">
         <legend>{t("Or a sample")}</legend>
         {samples.map((sample) => (
-          <Tile key={sample.id} group="sample" label={sample.name} checked={mark.kind === "sample" && mark.id === sample.id} onPick={() => change((now) => withSample(now, sample.id))}>
+          <Tile key={sample.id} group="sample" label={sample.name} checked={mark.kind === "sample" && mark.id === sample.id} onPick={() => pickSample(sample.id)}>
             <MarkArt mark={{ kind: "sample", id: sample.id }} tone="currentColor" />
           </Tile>
         ))}
@@ -39,7 +42,8 @@ export function MarkPart({ onOpen, busy }: { onOpen: () => void; busy: boolean }
           {t("The logo already shows the name")}
         </label>
       )}
-      {isSolid(mark) ? <p className="hint">{t("This picture has no transparent background, so there is no black or white version of it. An SVG would have both.")}</p> : null}
+      {isSolid(mark) ? <p className="hint">{t("In one colour nothing of this logo could be recognised, so there is no black or white version of it.")}</p> : null}
+      {shape > 3 || shape < 1 / 3 ? <p className="hint">{t("This logo is long, so little of it can be seen in a browser tab and in the smallest icons of the kit. A short sign of the brand would do better there.")}</p> : null}
       <RangeField label={t("Clear space")} value={Math.round(brand.space * 100)} least={spaces.least * 100} most={spaces.most * 100} step={5} unit="%" onChange={(space) => change({ space: space / 100 }, "space")} />
       <RangeField label={t("Smallest height")} value={brand.smallest} least={sizes.least} most={sizes.most} step={1} unit="mm" onChange={(smallest) => change({ smallest }, "smallest")} />
       <TextField label={t("Logo usage")} value={texts.notes} most={limits.notes} lines={4} onChange={(notes) => change({ notes }, "notes")} />
@@ -66,7 +70,7 @@ function ColourRow({ at }: { at: number }) {
         type="text"
         dir="ltr"
         aria-label={role}
-        value={written ?? colour}
+        value={written ?? colour.toUpperCase()}
         spellCheck={false}
         autoComplete="off"
         aria-invalid={wrong}
@@ -105,7 +109,9 @@ export function ColourPart({ files }: { files: Files }) {
   const { brand, change } = useBrand();
   const resample = async () => {
     try {
-      change({ colours: await coloursOf(brand.mark) });
+      const colours = await coloursOf(brand.mark);
+      if (colours) change({ colours });
+      else toast(t("Your logo is white, so there is no colour to take from it."));
     } catch (error) {
       toast.error(describe(error, t("The colours of this logo could not be read.")));
     }
@@ -117,6 +123,7 @@ export function ColourPart({ files }: { files: Files }) {
           <ColourRow key={roles[at]} at={at} />
         ))}
       </ul>
+      {brand.mark.kind !== "sample" && isPlain(brand.mark) ? <p className="hint">{t("Your logo has one colour. It follows the primary colour.")}</p> : null}
       <div className="stack">
         <button type="button" className="plain" onClick={() => change((now) => ({ colours: derive(now.colours[0]) }))}>
           <WandSparkles size={17} aria-hidden="true" />

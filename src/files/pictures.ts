@@ -1,4 +1,5 @@
 // Pictures as files, as pixels and as addresses for the page.
+import { picture } from "@/kit/picture";
 import type { Pixels } from "./sheet";
 
 export function canvasOf(width: number, height: number): CanvasRenderingContext2D {
@@ -34,7 +35,7 @@ export function canvasFrom({ width, height, data }: Pixels): HTMLCanvasElement {
   return context.canvas;
 }
 
-export const toPng = (canvas: HTMLCanvasElement): Promise<Blob> => new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("The picture could not be made."))), "image/png"));
+export const toPng = (canvas: HTMLCanvasElement): Promise<Blob> => picture(canvas);
 
 const addresses = new Map<Blob, string>();
 /** An address for a file in memory. The same file keeps its address; the oldest are given back. */

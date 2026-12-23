@@ -3,10 +3,14 @@
 import { hex } from "./colour";
 import { ToolError } from "./errors";
 import { currentName, faceOf, faces, uploaded, type Weight, weights } from "./faces";
-import { type Brand, first, limits, type Shape, sizes, spaces } from "./model";
+import { type Brand, first, limits, type Mark, type Shape, sizes, spaces } from "./model";
 import { sampleOf } from "./samples";
 
-export type StoredLogo = { kind: "sample"; id: string } | { kind: "svg"; width: number; height: number; shapes: Shape[]; main?: string } | { kind: "png"; data: string };
+export type StoredLogo =
+  | { kind: "sample"; id: string }
+  | { kind: "svg"; width: number; height: number; shapes: Shape[]; main?: string }
+  /** `raw` when it still has the ground of its file, as in the classic design. */
+  | { kind: "png"; data: string; raw?: true };
 export type StoredFont = { name: string; data: string };
 /** A brand with its files as text. */
 export type Project = Omit<Brand, "mark" | "upload"> & { logo: StoredLogo; font: StoredFont | null };
@@ -37,13 +41,16 @@ function colours(value: unknown): string[] {
 function font(value: unknown): StoredFont | null {
   if (value === null || value === undefined) return null;
   if (!isRecord(value)) throw wrong();
-  const data = text(value.data, 6e6);
+  const data = text(value.data, longest.font);
   if (!/^[\w+/]+={0,2}$/.test(data)) throw wrong();
   return { name: text(value.name, 70), data };
 }
 
+/** The most letters a logo of 1600 by 1600 pixels can take, and a font of 4 MB. Whatever can be saved has to open again. */
+const longest = { logo: 24e6, font: 6e6, file: 48e6 } as const;
+
 const png = (value: unknown): StoredLogo => {
-  const data = text(value, 9e6);
+  const data = text(value, longest.logo);
   if (!/^data:image\/png;base64,iVBORw0KGgo[\w+/]+={0,2}$/.test(data)) throw wrong();
   return { kind: "png", data };
 };
@@ -66,6 +73,7 @@ function shape(value: unknown): Shape {
     one.line = amount(value.line, 0, 1e5);
     if (value.cap === "round" || value.cap === "square") one.cap = value.cap;
     if (value.join === "round" || value.join === "bevel") one.join = value.join;
+    if (value.miter !== undefined) one.miter = amount(value.miter, 1, 1e5);
   }
   return one;
 }
@@ -103,13 +111,13 @@ function fromFirstVersion(file: Record<string, unknown>): Project {
     notes: text(file.notes, limits.notes),
     colours: colours(file.colors),
     ...type(file.font, file.body, file.weight, upload !== null),
-    logo: file.logo === null ? { kind: "sample", id: "flower" } : png(file.logo),
+    logo: file.logo === null ? { kind: "sample", id: "flower" } : { ...png(file.logo), raw: true } as StoredLogo,
     font: upload,
   };
 }
 
 export function parseProject(content: string): Project {
-  if (content.length > 16e6) throw wrong();
+  if (content.length > longest.file) throw wrong();
   let file: unknown;
   try {
     file = JSON.parse(content);
@@ -142,9 +150,9 @@ export function parseProject(content: string): Project {
 export const projectText = (project: Project): string => `${JSON.stringify({ format: "brandos", version: 2, ...project })}\n`;
 
 /**
- * The draft that the first version left in localStorage, or null when it is
- * nothing but the sample. Its marker names the texts that nobody had changed;
- * they stay open for the visitor's language.
+ * The brand that is open in the classic design, or null when it is nothing but
+ * the sample. Its marker names the texts that nobody has changed there; they
+ * stay open for the visitor's language.
  */
 export function oldDraft(stored: string, marker: string | null): Project | null {
   const project = parseProject(stored);
@@ -152,8 +160,9 @@ export function oldDraft(stored: string, marker: string | null): Project | null 
   if (untouched.includes("brand")) project.name = null;
   if (untouched.includes("tagline")) project.tagline = null;
   if (untouched.includes("notes")) project.notes = null;
-  const changed = untouched.length < 3 || project.logo.kind !== "sample" || project.font || project.colours.join() !== "#ad3d2b,#f49a65,#f5e8ce,#313832,#aaba96";
-  return changed ? project : null;
+  const { colours, display, body, weight } = project;
+  const isSample = untouched.length === 3 && project.logo.kind === "sample" && !project.font && [colours, display, body, weight].join() === "#ad3d2b,#f49a65,#f5e8ce,#313832,#aaba96,Georgia,DM Sans,700";
+  return isSample ? null : project;
 }
 
 export async function toBase64(blob: Blob): Promise<string> {
@@ -165,13 +174,14 @@ export async function toBase64(blob: Blob): Promise<string> {
 }
 export const fromBase64 = (data: string, type: string): Blob => new Blob([Uint8Array.from(atob(data), (letter) => letter.charCodeAt(0))], { type });
 
-/** Turns the files of a brand into text, for saving. */
-export async function toProject({ mark, upload, ...brand }: Brand): Promise<Project> {
-  const kept: StoredLogo =
-    mark.kind === "sample"
-      ? { kind: "sample", id: mark.id }
-      : mark.kind === "shapes"
-        ? { ...mark, kind: "svg" }
-        : { kind: "png", data: `data:image/png;base64,${await toBase64(mark.image)}` };
-  return { ...brand, logo: kept, font: upload && { name: upload.name, data: await toBase64(upload.file) } };
+/** What was measured about a logo is measured again when the project is opened. */
+const bare = ({ out: _out, lineOut: _lineOut, apart: _apart, ...shape }: Shape): Shape => shape;
+async function stored(mark: Mark): Promise<StoredLogo> {
+  if (mark.kind === "sample") return { kind: "sample", id: mark.id };
+  if (mark.kind === "picture") return { kind: "png", data: `data:image/png;base64,${await toBase64(mark.image)}` };
+  const { width, height, shapes, main } = mark;
+  return { kind: "svg", width, height, shapes: shapes.map(bare), ...(main === undefined ? {} : { main }) };
 }
+
+/** Turns the files of a brand into text, for saving. */
+export const toProject = async ({ mark, upload, ...brand }: Brand): Promise<Project> => ({ ...brand, logo: await stored(mark), font: upload && { name: upload.name, data: await toBase64(upload.file) } });

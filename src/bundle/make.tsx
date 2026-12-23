@@ -1,5 +1,6 @@
 // Makes the files: the guide as a PDF, spreads as pictures, and the brand kit.
-import type { Brand, Texts } from "@/brand/model";
+import { type Brand, type Texts, toneOnWhite } from "@/brand/model";
+import { white } from "@/brand/colour";
 import { iconCanvas, iconSvg, logoCanvas, logoSvg } from "@/brand/drawn";
 import { projectFile } from "@/brand/files";
 import { ase } from "@/files/ase";
@@ -60,11 +61,12 @@ export async function makeSpread(brand: Brand, texts: Texts, spread: Spread, for
   return toPng(paintSheet(whole, whole.width * 2));
 }
 
-/** The mark with the name, 1600 pixels wide or 320 high, whichever comes first. */
+/** The mark with the name, 1600 pixels wide or 320 high, whichever comes first. A mark that is too weak for white belongs on dark grounds, and so does its name. */
 async function lockup(brand: Brand, texts: Texts, tone: string): Promise<Sheet> {
+  const ink = toneOnWhite(brand) === "own" ? "var(--ink-on-white)" : white;
   const node = (
     <Bare brand={brand}>
-      <Lockup brand={brand} texts={texts} height={320} width={1600} tone={tone} ink={tone === "own" ? "var(--ink-on-white)" : undefined} />
+      <Lockup brand={brand} texts={texts} height={320} width={1600} tone={tone} ink={tone === "own" ? ink : undefined} />
     </Bare>
   );
   const [sheet] = await sheetsOf([{ title: texts.name, width: 1600, pixels: 1600, part: ".lockup", node }]);

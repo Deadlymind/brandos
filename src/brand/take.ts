@@ -1,12 +1,12 @@
 "use client";
 // Puts a logo, a font or a project into the brand, whichever way the files came.
 import { useCallback, useRef, useState } from "react";
-import { t } from "@/i18n";
+import { plural, t } from "@/i18n";
 import { toast } from "@/kit";
 import { describe } from "./errors";
 import { uploaded } from "./faces";
 import { logoFiles, readLogo } from "./logo";
-import { ratioOf } from "./model";
+import { type Brand, ratioOf, withSample } from "./model";
 import { replaced, useBrand } from "./state";
 import { fontFiles, readUpload } from "./upload";
 
@@ -45,7 +45,7 @@ export function useTake(): { take: (files: File[]) => Promise<void>; busy: boole
           const { mark, colours, name, note } = await readLogo(file);
           if (late()) return;
           // Long logos nearly always spell the name.
-          change((now) => ({ mark, colours, named: ratioOf(mark) > 2.6, ...(now.name === null || now.guessed ? { name: name || null, guessed: true } : {}) }));
+          change((now) => ({ mark, colours: colours ?? now.colours, named: ratioOf(mark) > 2.6, ...(now.name === null || now.guessed ? { name: name || null, guessed: true } : {}) }));
           replaced(t("Your logo is in place"), undo, note ?? undefined);
         }
       } catch (error) {
@@ -62,8 +62,24 @@ export function useTake(): { take: (files: File[]) => Promise<void>; busy: boole
       const project = files.find((file) => kindOf(file) === "project");
       const chosen = project ? [project] : kinds.flatMap((kind) => files.find((file) => kindOf(file) === kind) ?? []);
       await Promise.all(chosen.map(takeOne));
+      const left = files.length - chosen.length;
+      if (left) toast(plural(left, "{count} file was left out. A guide takes one logo and one font, or one project.", "{count} files were left out. A guide takes one logo and one font, or one project."), { id: "left-out" });
     },
     [takeOne],
   );
   return { take, busy: jobs > 0 };
+}
+
+/** Puts a sample mark in place. The visitor's own logo stays within reach, also when several samples are tried after it. */
+export function useSample(): (id: string) => void {
+  const { brand, change } = useBrand();
+  const before = useRef<Brand | null>(null);
+  return (id) => {
+    if (brand.mark.kind !== "sample") before.current = brand;
+    change((now) => withSample(now, id), "sample");
+    const own = before.current;
+    if (!own) return;
+    // Only the logo comes back, and the name that was read from its file unless somebody has written one since.
+    replaced(t("A sample has taken the place of your logo"), () => change((now) => ({ mark: own.mark, named: own.named, ...(own.guessed && now.name === null ? { name: own.name, guessed: true } : {}) })));
+  };
 }

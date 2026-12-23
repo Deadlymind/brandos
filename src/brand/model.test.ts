@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { type Brand, cut, displayFace, first, fitMark, isCut, makePrimary, nameFrom, palettes, slug, textsOf, withFace, withSample } from "./model";
+import { type Brand, cut, displayFace, first, fitMark, isPlain, isSolid, type Mark, makePrimary, mostOf, nameFrom, palettes, slug, textsOf, toneOnWhite, withFace, withSample } from "./model";
 import { samples } from "./samples";
 
 const picture: Brand["mark"] = { kind: "picture", width: 400, height: 100, image: new Blob(), stencil: null, plain: false };
@@ -87,13 +87,27 @@ test("file names hold no signs that a system refuses", () => {
   expect(slug("!?")).toBe("");
 });
 
-test("light details count as holes only where there is something to cut them from", () => {
-  const eye = { d: "M0 0", fill: "#ffffff" };
-  const body = { d: "M0 0", fill: "brand" };
-  expect(isCut("#ffffff", [body, eye])).toBe(true);
-  expect(isCut("#ffffff", [eye])).toBe(false);
-  expect(isCut("brand", [body, eye])).toBe(false);
-  expect(isCut("#0b57d0", [body, eye])).toBe(false);
+test("a mark that is too weak for white is black there", () => {
+  const on = (primary: string, mark: Mark = first.mark) => toneOnWhite({ mark, colours: [primary, ...first.colours.slice(1)] });
+  expect(["#d8101f", "#ff6a13", "#0b57d0", "#000000"].map((colour) => on(colour))).toEqual(["own", "own", "own", "own"]);
+  // Yellow reaches 1.5 to 1 on white, neon green 1.3 and pale pink 2.1.
+  expect(["#ffc800", "#39ff14", "#ffffff", "#f59ac0"].map((colour) => on(colour))).toEqual(["#000000", "#000000", "#000000", "own"]);
+  // The colours of a logo with several of them do not change with the palette.
+  const sign: Mark = { kind: "shapes", width: 10, height: 10, shapes: [], look: { most: "#0b57d0" } };
+  expect(on("#ffff00", sign)).toBe("own");
+  expect(on("#000000", { ...sign, look: { most: "#ffffff", pale: true } })).toBe("#000000");
+  // A photograph has no black version.
+  expect(on("#ffff00", picture)).toBe("own");
+});
+
+test("what most of a mark looks like, and whether it can follow the palette", () => {
+  const colours = palettes[2];
+  const outlines: Mark = { kind: "shapes", width: 10, height: 10, shapes: [], main: "#d8101f", look: { most: "#d8101f" } };
+  const { main: _, ...several } = outlines;
+  expect([isPlain(first.mark), isPlain(outlines), isPlain(several)]).toEqual([true, true, false]);
+  expect([first.mark, outlines, several].map((mark) => mostOf({ mark, colours }))).toEqual([colours[0], colours[0], "#d8101f"]);
+  expect([first.mark, outlines, picture].map(isSolid)).toEqual([false, false, true]);
+  expect(isSolid({ ...several, look: { most: "#d8101f", blank: true } })).toBe(true);
 });
 
 test("samples differ and are drawn from known commands", () => {
