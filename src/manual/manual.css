@@ -120,6 +120,8 @@
 .values dt { font-weight: 700; }
 .bands { display: flex; flex-direction: column; }
 .bands > div { flex-basis: 0; padding: calc(11 * var(--u)) calc(30 * var(--u)); display: flex; flex-wrap: wrap; justify-content: space-between; align-content: flex-start; gap: calc(4 * var(--u)) calc(24 * var(--u)); min-height: max(calc(60 * var(--u)), calc(4.2 * var(--small))); }
+/* Where the numbers need a second line, the lowest band is as high as they are. */
+html:not([lang="en"]) .bands > div { min-height: min-content; }
 .bands .values { gap: calc(4 * var(--u)) calc(18 * var(--u)); }
 
 /* Colour pairs */
