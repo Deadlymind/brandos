@@ -349,6 +349,7 @@ test("a long name stands in two lines and stays on its page", async ({ page }) =
     expect(await page.locator(".strip .lockup-name > span").count()).toBeGreaterThan(5);
   }
   // On the letter there is room for the name and for the address beside it, also when that is long.
+  await part(page, "At work").click();
   const website = page.locator(".contents").getByRole("textbox", { name: "Website" });
   for (const address of [await website.inputValue(), "stadtwerke-luedenscheid-altena.example"]) {
     await website.fill(address);

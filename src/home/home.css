@@ -66,6 +66,10 @@ body:has(.home) { --k-toast-bottom: 116px; }
 .picker-reset { position: absolute; inset-inline-end: 0; bottom: calc(100% + 2px); display: inline-flex; align-items: center; gap: 6px; height: 26px; white-space: nowrap; }
 .picker-reset:hover span { text-decoration: underline; text-underline-offset: 0.2em; }
 .picker-reset svg { flex: none; }
+/* A finger needs more room than the line of the names has. */
+@media (min-width: 1024px) and (pointer: coarse) {
+  .picker-reset::before { content: ""; position: absolute; inset: -14px -6px -2px; }
+}
 /* The choices keep their size. Where the words are long, the buttons take a second line. */
 .picker-go { min-height: 44px; padding-block: 0; }
 .own-logo, .picker-go { line-height: 1.15 !important; }
