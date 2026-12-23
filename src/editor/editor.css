@@ -216,3 +216,9 @@ body:has(.workspace) { --k-toast-bottom: 112px; }
   .table { position: relative; top: 0; }
   html:has(.workspace) { scroll-padding-block-start: 12px; }
 }
+/* The smallest phones: “Markenleitfaden” and “Завантажити” stay whole. */
+@media (max-width: 350px) {
+  html:not([lang="en"]) .desk-top h1 { font-size: 15px; overflow-wrap: normal; hyphens: manual; }
+  html:not([lang="en"]) .kit-button { padding-inline: 8px; }
+  html:not([lang="en"]) .kit-button strong { font-size: 16px; overflow-wrap: normal; hyphens: manual; }
+}

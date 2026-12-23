@@ -205,3 +205,10 @@ body:has(.home) { --k-toast-bottom: 116px; }
 @media (hover: none) {
   .for-keys { display: none; }
 }
+/* The smallest phones: “Mein Logo verwenden” stays whole. */
+@media (max-width: 350px) {
+  .yours { --in: 14px; }
+  .yours-buttons .button { padding-inline: 12px; overflow-wrap: normal; hyphens: manual; }
+  html:not([lang="en"]) .own-logo { font-size: 15px; overflow-wrap: normal; hyphens: manual; }
+  .own-logo span { overflow-wrap: normal; hyphens: manual; }
+}
