@@ -124,6 +124,17 @@ export const slug = (text: string): string =>
 
 export type Texts = { name: string; tagline: string; notes: string; words: string[]; write: string[]; avoid: string[]; web: string; address: string };
 
+/** An address for a website, made from a name. Of a long one only the first words are used. */
+function siteOf(name: string): string {
+  const [first = "", ...words] = slug(name).split("-");
+  let site = first;
+  for (const word of words) {
+    if (site.length + word.length > 24) break;
+    site += word;
+  }
+  return `${site || "brand"}.example`;
+}
+
 /** All words of the brand, with the sample's where the visitor has not written any. */
 export function textsOf(brand: Brand): Texts {
   const sample = brand.mark.kind === "sample" ? sampleOf(brand.mark.id) : undefined;
@@ -136,7 +147,7 @@ export function textsOf(brand: Brand): Texts {
     words: said.slice(0, 3),
     write: said.slice(3, 6),
     avoid: said.slice(6, 9),
-    web: brand.web ?? `${slug(name).replaceAll("-", "") || "brand"}.example`,
+    web: brand.web ?? siteOf(name),
     address: brand.address ?? address,
   };
 }
@@ -173,14 +184,23 @@ export function shapesOf(mark: Mark): Drawing | null {
   return { width, height, shapes: [{ d, fill: "brand" }] };
 }
 
+/** What stays empty around a mark that stands on a ground of its own, such as a card, a sign or an icon. */
+export type Air = {
+  /** The clear space on every side, as a part of the height of the mark. */
+  free: number;
+  /** The largest part of the width and of the height of the ground that the mark may take. */
+  most: number;
+};
+
 /**
  * The size of a logo in a box. Wide logos get more width and tall ones more
  * height, so that all of them look equally large.
  */
-export function fitMark(ratio: number, width: number, height = width, part = 0.62): { width: number; height: number } {
+export function fitMark(ratio: number, width: number, height = width, part = 0.62, { free, most }: Air = { free: 0, most: 1 }): { width: number; height: number } {
   const wide = Math.sqrt(width * height * part * ratio);
-  const scale = Math.min(1, width / wide, (height * ratio) / wide);
-  return { width: wide * scale, height: (wide * scale) / ratio };
+  const high = wide / ratio;
+  const scale = Math.min(1, (width * most) / wide, (height * most) / high, width / (wide + 2 * free * high), height / (high + 2 * free * high));
+  return { width: wide * scale, height: high * scale };
 }
 
 /** Takes a sample mark, with its name unless the visitor has written one. */

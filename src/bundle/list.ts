@@ -17,15 +17,18 @@ export const social = [
 ] as const;
 export type SocialFile = (typeof social)[number]["file"];
 
-/** `part` is the share of the square that the mark covers: more where there are few pixels, less where a circle is cut out. */
+/**
+ * `part` is the share of the square that the mark covers: more where there are few pixels, less where a circle is cut
+ * out. `most` keeps long marks away from the edge, and `free` is the clear space, for which small icons have no room.
+ */
 export const icons = [
-  { file: "favicon-16.png", size: 16, part: 0.72 },
-  { file: "favicon-32.png", size: 32, part: 0.62 },
-  { file: "favicon-48.png", size: 48, part: 0.56 },
-  { file: "apple-touch-icon.png", size: 180, part: 0.42 },
-  { file: "icon-192.png", size: 192, part: 0.42 },
-  { file: "icon-512.png", size: 512, part: 0.42 },
-  { file: "icon-maskable-512.png", size: 512, part: 0.28 },
+  { file: "favicon-16.png", size: 16, part: 0.72, most: 0.88, free: 0 },
+  { file: "favicon-32.png", size: 32, part: 0.62, most: 0.88, free: 0 },
+  { file: "favicon-48.png", size: 48, part: 0.56, most: 0.88, free: 0 },
+  { file: "apple-touch-icon.png", size: 180, part: 0.42, most: 0.8, free: 0.25 },
+  { file: "icon-192.png", size: 192, part: 0.42, most: 0.8, free: 0.25 },
+  { file: "icon-512.png", size: 512, part: 0.42, most: 0.8, free: 0.25 },
+  { file: "icon-maskable-512.png", size: 512, part: 0.28, most: 0.68, free: 0.25 },
 ] as const;
 
 const logoSizes = [256, 512, 1024, 2048];

@@ -25,12 +25,14 @@ export function Letterhead({ brand, texts }: PageProps) {
       </div>
       <div role="img" aria-label={t("A letterhead with the mark in the upper corner")}>
         <Box x={122} y={168} width={356} height={440} colour="#ffffff" ink={ink} className="letterhead">
-          <Lockup brand={brand} texts={texts} height={34} width={190} tone={toneOnWhite(brand)} ink={ink} />
-          <p className="address" translate="no" style={{ position: "absolute", insetInlineEnd: u(30), top: u(30) }}>
-            {texts.address}
-            {"\n"}
-            {texts.web}
-          </p>
+          <div className="letter-head">
+            <Lockup brand={brand} texts={texts} height={34} width={190} tone={toneOnWhite(brand)} ink={ink} />
+            <p className="address" translate="no">
+              {texts.address}
+              {"\n"}
+              {texts.web}
+            </p>
+          </div>
           <div className="letter-text">
             <p>{t("Good morning,")}</p>
             <p>{t("This sheet shows how our letters are laid out. The mark stands in the upper corner with nothing around it, the text begins a third of the way down, and nobody has to search for the address.")}</p>
@@ -58,7 +60,7 @@ export function Stationery({ brand, texts }: PageProps) {
             {texts.address}
           </p>
           <Box x={404} y={26} width={44} height={54} colour="var(--c0)">
-            <MarkIn brand={brand} width={44} height={54} part={0.42} tone="var(--o0)" ground="var(--c0)" />
+            <MarkIn brand={brand} width={44} height={54} part={0.42} most={0.84} tone="var(--o0)" ground="var(--c0)" />
           </Box>
         </Box>
         <Box x={30} y={340} width={264} height={171} colour="#ffffff" ink={ink}>
@@ -72,7 +74,7 @@ export function Stationery({ brand, texts }: PageProps) {
           </p>
         </Box>
         <Box x={306} y={340} width={264} height={171} colour="var(--c0)">
-          <MarkIn brand={brand} width={264} height={171} part={0.4} tone="var(--o0)" ground="var(--c0)" />
+          <MarkIn brand={brand} width={264} height={171} part={0.4} most={0.84} tone="var(--o0)" ground="var(--c0)" />
         </Box>
       </div>
     </Sheet>
@@ -133,7 +135,7 @@ export function PhoneScreen({ brand, texts }: PageProps) {
             const y = 66 + Math.floor(index / 4) * 92;
             return index === own ? (
               <Box key={index} x={x} y={y} width={54} height={54} colour="var(--c0)" radius={13}>
-                <MarkIn brand={brand} width={54} part={0.44} tone="var(--o0)" ground="var(--c0)" />
+                <MarkIn brand={brand} width={54} part={0.44} most={0.84} tone="var(--o0)" ground="var(--c0)" />
               </Box>
             ) : (
               <Box key={index} x={x} y={y} width={54} height={54} colour={inkOn(brand.colours[2]) === "#ffffff" ? "rgb(255 255 255 / 0.16)" : "rgb(20 20 20 / 0.1)"} radius={13} />
@@ -186,7 +188,7 @@ export function Street({ brand, texts }: PageProps) {
         <Box x={226} y={94} width={4} height={18} colour="var(--c3)" />
         <Box x={330} y={94} width={4} height={18} colour="var(--c3)" />
         <Box x={210} y={112} width={140} height={140} colour="var(--c0)">
-          <MarkIn brand={brand} width={140} part={0.5} tone="var(--o0)" ground="var(--c0)" />
+          <MarkIn brand={brand} width={140} part={0.5} most={0.84} tone="var(--o0)" ground="var(--c0)" />
         </Box>
         <Box x={30} y={320} width={130} height={160} colour="var(--c3)" />
         <Box x={40} y={330} width={110} height={140} colour="var(--c1)" />

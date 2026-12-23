@@ -84,8 +84,8 @@ function makers(brand: Brand, texts: Texts, step: Step): Map<string, () => Conte
     ["readme.txt", () => readme(brand, texts)],
     [`${base}-guide.pdf`, () => makePdf(brand, texts, step)],
     [`${base}.brandos.json`, () => projectFile(brand)],
-    ["favicon/favicon.ico", async () => ico(await Promise.all(icons.slice(0, 3).map(async ({ size, part }) => ({ size, png: await bytesOf(await toPng(await iconCanvas(brand.mark, main, size, part))) }))))],
-    ["favicon/favicon.svg", () => iconSvg(brand.mark, main, icons[1].part) ?? ""],
+    ["favicon/favicon.ico", async () => ico(await Promise.all(icons.slice(0, 3).map(async (icon) => ({ size: icon.size, png: await bytesOf(await toPng(await iconCanvas(brand.mark, main, icon))) }))))],
+    ["favicon/favicon.svg", () => iconSvg(brand.mark, main, icons[1]) ?? ""],
     ["favicon/site.webmanifest", () => webManifest(brand, texts)],
     ["favicon/head.html", () => headHtml(brand)],
     ["colours/tokens.css", () => tokensCss(brand)],
@@ -110,7 +110,7 @@ function makers(brand: Brand, texts: Texts, step: Step): Map<string, () => Conte
       return toPng(paintSheet(sheet, width));
     });
   }
-  for (const { file, size, part } of icons) all.set(`favicon/${file}`, async () => toPng(await iconCanvas(brand.mark, main, size, part)));
+  for (const icon of icons) all.set(`favicon/${icon.file}`, async () => toPng(await iconCanvas(brand.mark, main, icon)));
   for (const file of fontFilesOf(brand)) all.set(`fonts/${file}`, () => fontFile(file));
   return all;
 }

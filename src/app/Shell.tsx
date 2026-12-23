@@ -43,7 +43,7 @@ function Header() {
     <header className="band">
       <Link href="/" className="band-name" translate="no">
         <AppMark />
-        {product.name}
+        <span>{product.name}</span>
       </Link>
       <nav className="band-pages" aria-label={t("Main")}>
         {links}

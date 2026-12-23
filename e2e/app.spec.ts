@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { decodePDFRawStream, PDFDocument, PDFRawStream } from "pdf-lib";
-import { brandColour, crowded, give, keep, kite, open, part, pick, ring, saved, says, serious, sizeOf, unzip } from "./brand";
+import { brandColour, crowded, give, keep, kite, onPage3, open, part, pick, ring, saved, says, serious, sizeOf, unzip } from "./brand";
 import { png, samples } from "./samples";
 import { overflow, settle, shoot, sizes, watch } from "./site";
 
@@ -400,13 +400,14 @@ test("of different work in two tabs the later one counts, and the other one can 
 test("the brand of the classic design opens here, and stays there as it is", async ({ page }) => {
   await page.goto("/privacy/");
   const classic = () => page.evaluate(() => [localStorage.getItem("brandos.draft.v1"), localStorage.getItem("brandos.draft.v1.defaults")]);
-  const put = (brand: string) =>
-    page.evaluate((name) => {
-      const draft = { format: "brandos", version: 1, brand: name, tagline: "Since Tuesday", notes: "Keep it upright.", colors: ["#183f38", "#d4f46f", "#e6ede0", "#314842", "#30ae82"], logo: null, face: null, font: "Space Grotesk Variable", body: "Georgia", weight: 700 };
+  const put = (brand: string, logo: string | null = null) =>
+    page.evaluate(([name, logo]) => {
+      const draft = { format: "brandos", version: 1, brand: name, tagline: "Since Tuesday", notes: "Keep it upright.", colors: ["#183f38", "#d4f46f", "#e6ede0", "#314842", "#30ae82"], logo, face: null, font: "Space Grotesk Variable", body: "Georgia", weight: 700 };
       localStorage.setItem("brandos.draft.v1", JSON.stringify(draft));
       localStorage.setItem("brandos.draft.v1.defaults", "notes");
-    }, brand);
-  await put("Fern & Sons");
+    }, [brand, logo] as const);
+  // A red logo in a brand whose primary colour is a dark green.
+  await put("Fern & Sons", `data:image/png;base64,${ring.buffer.toString("base64")}`);
   const before = await classic();
   // The connection breaks after the page itself has arrived: what is needed to read the old work is missing.
   const known = await (await page.request.get("/editor/")).text();
@@ -421,6 +422,14 @@ test("the brand of the classic design opens here, and stays there as it is", asy
   await expect(page.locator("h1")).toHaveText("Fern & Sons brand guide");
   await expect.poll(() => brandColour(page)).toBe("rgb(24, 63, 56)");
   await expect(page.locator(".saved")).toHaveText("Saved on this device");
+  // The classic design never touches the colour of a logo. It stays red here as well, also in a project file.
+  const red: [number, number][] = [[0.5, 0.06], [0.5, 0.5]];
+  expect(await onPage3(page, 0, red)).toEqual(["#d8101f", "#ffffff"]);
+  const project = await saved(page, () => pick(page, "Save project"));
+  await give(page, { name: project.name, mimeType: "application/json", buffer: project.bytes });
+  await expect(says(page, "Opened")).toBeVisible();
+  await expect(page.locator("h1")).toHaveText("Fern & Sons brand guide");
+  expect(await onPage3(page, 0, red)).toEqual(["#d8101f", "#ffffff"]);
   // What changes here does not change there, and nothing is offered a second time.
   await part(page, "Name").click();
   await page.locator(".contents").getByRole("textbox", { name: "Tagline" }).fill("Since Monday");

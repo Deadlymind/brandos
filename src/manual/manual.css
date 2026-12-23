@@ -151,6 +151,10 @@
 /* The brand at work */
 .sheet .letterhead { padding: calc(28 * var(--u)) calc(30 * var(--u)); }
 .letterhead .address, .letter-text, .on-light .address { font-size: calc(8.6 * var(--u)); }
+/* The address gives way to a long name. It takes no height, so that the letter begins where it always does. */
+.letter-head { display: flex; align-items: flex-start; justify-content: space-between; gap: calc(14 * var(--u)); }
+.letter-head > :first-child { flex: none; }
+.letter-head .address { min-width: 0; height: 0; margin-block-start: calc(2 * var(--u)); overflow-wrap: anywhere; }
 .letter-text { margin-block-start: calc(64 * var(--u)); display: grid; gap: calc(9 * var(--u)); padding-inline-end: calc(70 * var(--u)); }
 .browser { display: flex; align-items: center; gap: calc(6 * var(--u)); padding-inline: calc(14 * var(--u)); font-size: calc(10 * var(--u)); }
 .browser i { width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: 50%; background: currentColor; }

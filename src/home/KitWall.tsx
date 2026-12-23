@@ -5,7 +5,7 @@ import { Download } from "lucide-react";
 import type { CSSProperties } from "react";
 import { Headline } from "@/app/Headline";
 import { ArtView, artOf } from "@/bundle/art";
-import { kitCount, kitFolders, type SocialFile } from "@/bundle/list";
+import { icons, kitCount, kitFolders, type SocialFile } from "@/bundle/list";
 import { useFiles } from "@/bundle/useFiles";
 import { roles } from "@/brand/model";
 import { useBrand } from "@/brand/state";
@@ -14,12 +14,12 @@ import { MarkIn } from "@/manual/parts";
 import { useLocale } from "@/use-locale";
 
 /** The favicon at its true sizes, one pixel for one pixel. */
-function Icon({ size, part }: { size: number; part: number }) {
+function Icon({ size, part, most }: (typeof icons)[number]) {
   const { brand } = useBrand();
   return (
     <figure>
       <span className="true-size" style={{ "--u": `${size / 100}px`, width: size, height: size } as CSSProperties}>
-        <MarkIn brand={brand} width={100} part={part} tone="var(--on-brand)" ground="var(--brand)" />
+        <MarkIn brand={brand} width={100} part={part} most={most} free={0} tone="var(--on-brand)" ground="var(--brand)" />
       </span>
       <figcaption>{size}</figcaption>
     </figure>
@@ -57,9 +57,9 @@ export function KitWall() {
           {art("facebook-cover")}
           {art("linkedin-cover")}
           <div className="wall-icons">
-            <Icon size={16} part={0.72} />
-            <Icon size={32} part={0.62} />
-            <Icon size={48} part={0.56} />
+            {icons.slice(0, 3).map((icon) => (
+              <Icon key={icon.file} {...icon} />
+            ))}
           </div>
           <div className="wall-colours">
             {brand.colours.map((colour, at) => (

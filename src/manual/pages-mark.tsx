@@ -1,7 +1,7 @@
 "use client";
 // Cover, the mark, its clear space, and what never to do with it.
 import type { CSSProperties, ReactNode } from "react";
-import { inkOn, ratio, white } from "@/brand/colour";
+import { faint, inkOn, ratio, white } from "@/brand/colour";
 import { type Brand, fitMark, isPlain, isRound, isSolid, limits, mostOf, ratioOf, roles, toneOnWhite } from "@/brand/model";
 import { t } from "@/i18n";
 import { clearSpace, cutOff, drowning, foreign, millimetre, onScreen, sizeSteps, widest } from "./measures";
@@ -34,7 +34,7 @@ export function Cover({ brand, texts, edit }: PageProps) {
 export function MarkPlate({ brand }: PageProps) {
   return (
     <Sheet ground="main" className="centred">
-      <MarkIn brand={brand} width={430} tone="var(--o0)" ground="var(--c0)" />
+      <MarkIn brand={brand} width={600} part={0.318} most={0.717} tone="var(--o0)" ground="var(--c0)" />
     </Sheet>
   );
 }
@@ -71,7 +71,7 @@ export function MarkText({ brand, texts, edit }: PageProps) {
       <div className="panels">
         {panels.map((panel) => (
           <div key={panel.ground} style={{ background: panel.ground }}>
-            <MarkIn brand={brand} width={130} tone={panel.tone} ground={panel.ground} />
+            <MarkIn brand={brand} width={200} part={0.262} most={0.65} tone={panel.tone} ground={panel.ground} />
           </div>
         ))}
       </div>
@@ -84,7 +84,7 @@ export function SpacePlate({ brand }: PageProps) {
   const lines = (size: number) => [300 - size / 2 - gap, 300 - size / 2, 300 + size / 2, 300 + size / 2 + gap];
   return (
     <Sheet ground="white" className="space-plate">
-      <span className="zone" style={{ left: u(300 - width / 2 - gap), top: u(300 - height / 2 - gap), width: u(width + 2 * gap), height: u(height + 2 * gap) }} />
+      <span className="zone" style={{ background: ratio(brand.colours[2], white) < faint ? "#ededed" : undefined, left: u(300 - width / 2 - gap), top: u(300 - height / 2 - gap), width: u(width + 2 * gap), height: u(height + 2 * gap) }} />
       <span className="zone core" style={{ left: u(300 - width / 2), top: u(300 - height / 2), width: u(width), height: u(height) }} />
       {lines(width).map((at) => (
         <i key={at} className="line line-down" style={{ left: u(at) }} />

@@ -9,8 +9,8 @@ import { sampleOf } from "./samples";
 export type StoredLogo =
   | { kind: "sample"; id: string }
   | { kind: "svg"; width: number; height: number; shapes: Shape[]; main?: string }
-  /** `raw` when it still has the ground of its file, as in the classic design. */
-  | { kind: "png"; data: string; raw?: true };
+  /** `raw` when it still has the ground of its file, as in the classic design. `plain` is false when it does not follow the primary colour. */
+  | { kind: "png"; data: string; raw?: true; plain?: false };
 export type StoredFont = { name: string; data: string };
 /** A brand with its files as text. */
 export type Project = Omit<Brand, "mark" | "upload"> & { logo: StoredLogo; font: StoredFont | null };
@@ -49,7 +49,7 @@ function font(value: unknown): StoredFont | null {
 /** The most letters a logo of 1600 by 1600 pixels can take, and a font of 4 MB. Whatever can be saved has to open again. */
 const longest = { logo: 24e6, font: 6e6, file: 48e6 } as const;
 
-const png = (value: unknown): StoredLogo => {
+const png = (value: unknown): Extract<StoredLogo, { kind: "png" }> => {
   const data = text(value, longest.logo);
   if (!/^data:image\/png;base64,iVBORw0KGgo[\w+/]+={0,2}$/.test(data)) throw wrong();
   return { kind: "png", data };
@@ -80,7 +80,7 @@ function shape(value: unknown): Shape {
 
 function logo(value: unknown): StoredLogo {
   if (!isRecord(value)) throw wrong();
-  if (value.kind === "png") return png(value.data);
+  if (value.kind === "png") return { ...png(value.data), ...(value.plain === false ? { plain: false } : {}) };
   if (value.kind === "svg" && Array.isArray(value.shapes) && value.shapes.length <= 4000) {
     const main = value.main === undefined ? null : paint(value.main);
     return { kind: "svg", width: amount(value.width, 1e-3, 1e6), height: amount(value.height, 1e-3, 1e6), shapes: value.shapes.map(shape), ...(main && main !== "brand" ? { main } : {}) };
@@ -111,7 +111,7 @@ function fromFirstVersion(file: Record<string, unknown>): Project {
     notes: text(file.notes, limits.notes),
     colours: colours(file.colors),
     ...type(file.font, file.body, file.weight, upload !== null),
-    logo: file.logo === null ? { kind: "sample", id: "flower" } : { ...png(file.logo), raw: true } as StoredLogo,
+    logo: file.logo === null ? { kind: "sample", id: "flower" } : { ...png(file.logo), raw: true },
     font: upload,
   };
 }
@@ -178,7 +178,7 @@ export const fromBase64 = (data: string, type: string): Blob => new Blob([Uint8A
 const bare = ({ out: _out, lineOut: _lineOut, apart: _apart, ...shape }: Shape): Shape => shape;
 async function stored(mark: Mark): Promise<StoredLogo> {
   if (mark.kind === "sample") return { kind: "sample", id: mark.id };
-  if (mark.kind === "picture") return { kind: "png", data: `data:image/png;base64,${await toBase64(mark.image)}` };
+  if (mark.kind === "picture") return { kind: "png", data: `data:image/png;base64,${await toBase64(mark.image)}`, ...(mark.plain ? {} : { plain: false }) };
   const { width, height, shapes, main } = mark;
   return { kind: "svg", width, height, shapes: shapes.map(bare), ...(main === undefined ? {} : { main }) };
 }

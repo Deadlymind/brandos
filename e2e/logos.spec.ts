@@ -2,7 +2,7 @@
 // do is to show a logo that was changed, or to say something about it that is
 // not so.
 import { expect, type Page, test } from "@playwright/test";
-import { badge, brandColour, crowded, dotted, give, keep, kite, landscape, look, open, part, pick, reversed, ring, saved, says, serious, sizeOf, svg, unzip, white } from "./brand";
+import { badge, brandColour, crowded, dotted, give, keep, kite, landscape, look, onPage3, open, part, pick, reversed, ring, saved, says, serious, sizeOf, svg, unzip, white } from "./brand";
 import { png, type Sample, samples } from "./samples";
 import { overflow, settle, shoot, watch } from "./site";
 
@@ -11,8 +11,6 @@ const become = async (page: Page, file: Sample, name: string) => {
   await expect(page.locator("h1")).toHaveText(`${name} brand guide`);
   await settle(page, 300);
 };
-/** The mark on the three grounds of page 3: on white, on the ink and on the accent colour. */
-const onPage3 = async (page: Page, at: number, places: [number, number][]) => look(page, await page.locator(".table .panels [data-wears]").nth(at).screenshot(), places);
 
 /** Takes the brand kit along. What holds for every kit is checked here: no file is empty, and none speaks of another one that is not there. */
 async function kitOf(page: Page): Promise<Map<string, Buffer>> {
@@ -21,7 +19,7 @@ async function kitOf(page: Page): Promise<Map<string, Buffer>> {
   const names = [...files.keys()];
   const text = (path: string) => files.get(path)?.toString() ?? "";
   for (const [path, content] of files) expect(content.length, path).toBeGreaterThan(20);
-  const icons = [...text("favicon/head.html").matchAll(/(?:href)="\/([^"]+)"/g)].map(([, file]) => file);
+  const icons = [...text("favicon/head.html").matchAll(/href="\/([^"]+)"/g)].map(([, file]) => file);
   const listed = (JSON.parse(text("favicon/site.webmanifest")) as { icons: { src: string }[] }).icons.map(({ src }) => src.slice(1));
   expect(icons.length).toBeGreaterThan(2);
   for (const file of [...icons, ...listed]) expect(names, name).toContain(`favicon/${file}`);
@@ -64,7 +62,7 @@ test("a figure on a coloured ground can be seen in one colour as well", async ({
   expect(problems).toEqual([]);
 });
 
-test("a photograph of a logo with all the noise of a small JPEG is read as well", async ({ page }) => {
+test("a small JPEG full of noise is read as well", async ({ page }) => {
   await open(page, "/editor/");
   for (const [name, source, wanted] of [["Badge", badge, ["#000000", "#ffffff"]], ["Ring", ring, ["#000000", "#ffffff"]]] as const) {
     const noisy = await page.evaluate(async (address) => {
@@ -192,6 +190,18 @@ test("clear space and wrong uses can be recognised with logos of every shape", a
     // Every size of the row stays on the page.
     const row = await page.locator(".table .scale-row [data-wears]").evaluateAll((marks) => marks.map((mark) => mark.getBoundingClientRect().right - (mark.closest(".page")?.getBoundingClientRect().right ?? 0)));
     expect(Math.max(...row), name).toBeLessThanOrEqual(0);
+    // Wherever a ground ends beside the mark, as on a card, a sign or an icon, it keeps that space as well.
+    const close = await page.locator(".strip .page:is([data-page='2'], [data-page='3'], [data-page='17'], [data-page='19'], [data-page='21']) .mark-in").evaluateAll((boxes) =>
+      boxes.flatMap((box) => {
+        const sheet = box.closest(".page") as HTMLElement;
+        const mark = (box.querySelector("[data-wears]") as HTMLElement).getBoundingClientRect();
+        const ground = (box.parentElement as HTMLElement).getBoundingClientRect();
+        const room = Math.min(mark.left - ground.left, ground.right - mark.right, mark.top - ground.top, ground.bottom - mark.bottom);
+        const unit = sheet.getBoundingClientRect().width / 600;
+        return room > 0.25 * mark.height - unit ? [] : [`page ${sheet.dataset.page}: ${(room / unit).toFixed(1)} beside a mark that is ${(mark.height / unit).toFixed(1)} high`];
+      }),
+    );
+    expect(close, name).toEqual([]);
     const space = await saved(page, () => pick(page, "Save pages 4–5 as PNG"));
     keep(`space-${name.toLowerCase()}.png`, space.bytes);
     await page.locator(".strip").getByRole("button", { name: "Never" }).click();
@@ -199,6 +209,15 @@ test("clear space and wrong uses can be recognised with logos of every shape", a
     await expect(page.locator(".table .mistake")).toHaveCount(7);
     const never = await saved(page, () => pick(page, "Save pages 6–7 as PNG"));
     keep(`never-${name.toLowerCase()}.png`, never.bytes);
+    if (name !== "Wide" && name !== "Tall") continue;
+    // In the icons, nothing touches the edge or leaves the circle that some phones cut out.
+    const files = await kitOf(page);
+    for (const [path, near] of [["favicon/favicon-32.png", 0.02], ["favicon/icon-512.png", 0.07], ["favicon/icon-maskable-512.png", 0.13]] as const) {
+      const icon = file(files, path);
+      const [corner, ...edges] = await look(page, icon, [[0.01, 0.01], [near, 0.5], [1 - near, 0.5], [0.5, near], [0.5, 1 - near]]);
+      expect(new Set(edges), `${name} ${path}`).toEqual(new Set([corner]));
+      keep(`icon-${name.toLowerCase()}-${path.split("-").at(-1)}`, icon);
+    }
   }
 });
 
@@ -328,6 +347,15 @@ test("a long name stands in two lines and stays on its page", async ({ page }) =
     );
     expect(outside).toEqual([]);
     expect(await page.locator(".strip .lockup-name > span").count()).toBeGreaterThan(5);
+  }
+  // On the letter there is room for the name and for the address beside it, also when that is long.
+  const website = page.locator(".contents").getByRole("textbox", { name: "Website" });
+  for (const address of [await website.inputValue(), "stadtwerke-luedenscheid-altena.example"]) {
+    await website.fill(address);
+    await settle(page, 400);
+    const [mark, words, sheet] = await page.locator(".strip .letter-head").evaluate((head) => [...head.children, head.parentElement as HTMLElement].map((one) => one.getBoundingClientRect()).map(({ left, right }) => ({ left, right })));
+    expect(words.left, address).toBeGreaterThan(mark.right);
+    expect(words.right, address).toBeLessThan(sheet.right);
   }
   const files = await kitOf(page);
   const [first] = [...files.keys()].filter((path) => /with-name\.png$/.test(path));

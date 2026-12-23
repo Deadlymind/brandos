@@ -66,6 +66,26 @@ test("wide, square and tall logos cover the same area of a box", () => {
   expect(height).toBeCloseTo(25, 6);
 });
 
+test("on a ground of its own a mark keeps its clear space, whatever its shape", () => {
+  for (const ratio of [0.2, 0.61, 1, 3, 12]) {
+    for (const free of [0.1, 0.25, 1]) {
+      const { width, height } = fitMark(ratio, 264, 171, 0.4, { free, most: 0.84 });
+      expect(width / height).toBeCloseTo(ratio, 6);
+      expect(264 - width + 1e-9).toBeGreaterThanOrEqual(2 * free * height);
+      expect(171 - height + 1e-9).toBeGreaterThanOrEqual(2 * free * height);
+      expect(Math.max(width / 264, height / 171)).toBeLessThanOrEqual(0.84 + 1e-9);
+    }
+  }
+});
+
+test("a made-up website has a name of a length that somebody would choose", () => {
+  const siteOf = (name: string) => textsOf({ ...first, name }).web;
+  expect(siteOf("Slow Post")).toBe("slowpost.example");
+  expect(siteOf("Café Müller")).toBe("cafemuller.example");
+  expect(siteOf("Stadtwerke Lüdenscheid-Altena Nord GmbH & Co. KG")).toBe("stadtwerkeludenscheid.example");
+  expect(siteOf("!?")).toBe("brand.example");
+});
+
 test("names of companies come from names of files", () => {
   expect(nameFrom("acme_logo-final2.svg")).toBe("Acme");
   expect(nameFrom("SlowPost-logo-white-1024x512.png")).toBe("Slow Post");

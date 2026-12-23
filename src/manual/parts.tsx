@@ -45,9 +45,12 @@ export function MarkArt({ mark, tone, ground = "#ffffff", main = "var(--c0)", cl
   return <img className={className} style={style} src={addressOfBlob(mark.image)} alt="" data-wears="" />;
 }
 
-/** The mark at a size that looks right in a box of this many units, in the middle of it. */
-export function MarkIn({ brand, width, height = width, part, tone, ground, main, style }: { brand: Brand; width: number; height?: number; part?: number; tone: string; ground?: string; main?: string; style?: CSSProperties }) {
-  const size = fitMark(ratioOf(brand.mark), width, height, part);
+/**
+ * The mark at a size that looks right in a box of this many units, in the middle of it. With `most` the box is a ground
+ * of its own: the mark takes no larger part of its width or height, and keeps its clear space on it.
+ */
+export function MarkIn({ brand, width, height = width, part, most, free = brand.space, tone, ground, main, style }: { brand: Brand; width: number; height?: number; part?: number; most?: number; free?: number; tone: string; ground?: string; main?: string; style?: CSSProperties }) {
+  const size = fitMark(ratioOf(brand.mark), width, height, part, most ? { most, free } : undefined);
   return (
     <span className="mark-in" style={{ width: u(width), height: u(height), ...style }}>
       <MarkArt mark={brand.mark} tone={tone} ground={ground} main={main} style={{ width: u(size.width), height: u(size.height) }} />

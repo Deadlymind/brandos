@@ -109,6 +109,9 @@ export function look(page: Page, picture: Buffer, places: [number, number][], ty
   );
 }
 
+/** The mark on the three grounds of page 3: on white, on the ink and on the accent colour. A message may stand in front of them. */
+export const onPage3 = async (page: Page, at: number, places: [number, number][]) => look(page, await page.locator(".table .panels [data-wears]").nth(at).screenshot({ style: ".k-toast { visibility: hidden !important; }" }), places);
+
 export const serious = async (page: Page) => {
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   return violations.filter(({ impact }) => impact === "serious" || impact === "critical").map((found) => `${found.id}: ${found.nodes.slice(0, 3).map((node) => `${node.target.join(" ")} ${node.any[0]?.message ?? ""}`).join(" | ")}`);

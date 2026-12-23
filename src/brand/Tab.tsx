@@ -8,13 +8,13 @@ import { useBrand } from "./state";
 
 const usual = "/icon.svg";
 /** As much of the square as in the small icons of the kit. */
-const part = 0.62;
+const small = { size: 64, part: 0.62, most: 0.88, free: 0 };
 
 async function iconOf(mark: Mark, main: string): Promise<string> {
-  const svg = iconSvg(mark, main, part);
+  const svg = iconSvg(mark, main, small);
   // A very detailed drawing is quicker as pixels, and nobody can see the difference at this size.
   if (svg && svg.length < 60_000) return `data:image/svg+xml,${encodeURIComponent(svg)}`;
-  return (await iconCanvas(mark, main, 64, part)).toDataURL("image/png");
+  return (await iconCanvas(mark, main, small)).toDataURL("image/png");
 }
 
 function put(icon: string, colour: string): void {

@@ -31,6 +31,15 @@ test("what was measured about a logo is no part of its file", async () => {
   expect(logo).toEqual({ kind: "svg", width: 100, height: 100, shapes: [shapes[0], { d: "M3 3H6V6H3Z", fill: "#ffc800" }] });
 });
 
+test("whether a picture follows the primary colour is kept", async () => {
+  const image = fromBase64(dot.slice(dot.indexOf(",") + 1), "image/png");
+  for (const plain of [true, false]) {
+    const project = await toProject({ ...first, mark: { kind: "picture", width: 1, height: 1, image, stencil: image, plain, look: { most: "#d8101f" } } });
+    expect(project.logo).toEqual({ kind: "png", data: dot, ...(plain ? {} : { plain: false }) });
+    expect(parseProject(projectText(project)).logo).toEqual(project.logo);
+  }
+});
+
 test("the sample stays open for the language of the next visitor", async () => {
   const project = parseProject(projectText(await toProject(first)));
   expect(project).toMatchObject({ name: null, tagline: null, notes: null, logo: { kind: "sample", id: "snail" } });

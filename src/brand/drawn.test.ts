@@ -3,6 +3,7 @@ import { iconSvg, logoSvg } from "./drawn";
 import type { Mark } from "./model";
 
 const face: Mark = { kind: "shapes", width: 40, height: 20, main: "#0b57d0", shapes: [{ d: "M0 0H40V20H0Z", fill: "brand" }, { d: "M10 5H20V15H10Z", fill: "#ffffff", out: true }, { d: "M25 5L35 15", fill: null, stroke: "#ffc800", line: 2, cap: "round", lineOut: true }] };
+const icon = { part: 0.6, most: 1, free: 0 };
 const photo: Mark = { kind: "picture", width: 10, height: 10, image: new Blob(), stencil: null, plain: false };
 
 test("the logo keeps its colours, and follows the main colour where it had that", () => {
@@ -33,7 +34,7 @@ test("a line keeps two parts of the same colour apart", () => {
 
 test("a logo that would be a blank square in one colour keeps its colours", () => {
   const full: Mark = { ...face, look: { most: "#0b57d0", blank: true } };
-  for (const svg of [logoSvg(full, "#000000", "#d8101f"), iconSvg(full, "#d8101f", 0.6)]) {
+  for (const svg of [logoSvg(full, "#000000", "#d8101f"), iconSvg(full, "#d8101f", icon)]) {
     expect(svg).toContain('stroke="#ffc800"');
     expect(svg).not.toContain("mask");
   }
@@ -46,10 +47,10 @@ test("logos in one colour need no mask", () => {
 });
 
 test("an icon is a square of the main colour with readable ink", () => {
-  expect(iconSvg({ kind: "sample", id: "snail" }, "#ffc800", 0.6)).toMatch(/^<svg[^>]+viewBox="0 0 100 100"><path d="M0 0H100V100H0Z" fill="#ffc800"\/>.*fill="#000000"/);
+  expect(iconSvg({ kind: "sample", id: "snail" }, "#ffc800", icon)).toMatch(/^<svg[^>]+viewBox="0 0 100 100"><path d="M0 0H100V100H0Z" fill="#ffc800"\/>.*fill="#000000"/);
 });
 
 test("pictures have no outlines", () => {
   expect(logoSvg(photo, "own", "#d8101f")).toBeNull();
-  expect(iconSvg(photo, "#d8101f", 0.6)).toBeNull();
+  expect(iconSvg(photo, "#d8101f", icon)).toBeNull();
 });

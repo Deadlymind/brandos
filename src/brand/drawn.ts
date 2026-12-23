@@ -2,7 +2,7 @@
 // black, in white, and as an icon on a square of the main colour.
 import { addressOfBlob, canvasOf, loadImage } from "@/files/pictures";
 import { inkOn } from "./colour";
-import { type Drawing, fitMark, isSolid, type Mark, ratioOf, type Shape, shapesOf } from "./model";
+import { type Air, type Drawing, fitMark, isSolid, type Mark, ratioOf, type Shape, shapesOf } from "./model";
 
 /** "own" for the colours of the mark, or one colour for everything. */
 export type Tone = "own" | string;
@@ -95,12 +95,15 @@ export async function logoCanvas(mark: Mark, tone: Tone, main: string, size: num
   return context.canvas;
 }
 
-/** A square of the main colour with the mark on it. `part` is the share of the area that the mark covers. */
-export async function iconCanvas(mark: Mark, main: string, size: number, part: number): Promise<HTMLCanvasElement> {
+/** `part` is the share of the square that the mark covers. */
+export type Icon = Air & { size: number; part: number };
+
+/** A square of the main colour with the mark on it. */
+export async function iconCanvas(mark: Mark, main: string, { size, part, ...air }: Icon): Promise<HTMLCanvasElement> {
   const context = canvasOf(size, size);
   context.fillStyle = main;
   context.fillRect(0, 0, size, size);
-  const fit = fitMark(ratioOf(mark), size, size, part);
+  const fit = fitMark(ratioOf(mark), size, size, part, air);
   // Drawn larger first, because small pictures are where thin lines get lost.
   const logo = await logoCanvas(mark, inkOn(main), main, Math.max(fit.width, fit.height) * (size < 200 ? 4 : 1));
   context.imageSmoothingQuality = "high";
@@ -108,10 +111,10 @@ export async function iconCanvas(mark: Mark, main: string, size: number, part: n
   return context.canvas;
 }
 
-export function iconSvg(mark: Mark, main: string, part: number): string | null {
+export function iconSvg(mark: Mark, main: string, { part, ...air }: Omit<Icon, "size">): string | null {
   const drawing = shapesOf(mark);
   if (!drawing) return null;
-  const fit = fitMark(ratioOf(mark), 100, 100, part);
+  const fit = fitMark(ratioOf(mark), 100, 100, part, air);
   const near = (value: number) => +value.toFixed(3);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M0 0H100V100H0Z" fill="${main}"/><g transform="translate(${near((100 - fit.width) / 2)} ${near((100 - fit.height) / 2)}) scale(${near(fit.width / drawing.width)})">${outlines(drawing, isSolid(mark) ? "own" : inkOn(main), main)}</g></svg>\n`;
 }
