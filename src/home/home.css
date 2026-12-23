@@ -77,6 +77,11 @@ body:has(.home) { --k-toast-bottom: 116px; }
   .picker-reset { min-inline-size: 44px; justify-content: flex-end; }
   .picker-reset span { display: none; }
 }
+/* “Beispiel wiederherstellen” would lie on the name of the typeface. */
+@media (max-width: 1439px) {
+  html:not([lang="en"]) .picker-reset { min-inline-size: 44px; justify-content: flex-end; }
+  html:not([lang="en"]) .picker-reset span { display: none; }
+}
 @media (min-width: 1024px) and (max-width: 1110px) {
   .own-logo { max-inline-size: 8.5em; }
   .own-logo svg { display: none; }
