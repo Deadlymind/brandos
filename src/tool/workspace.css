@@ -213,6 +213,10 @@ body:has(.bench) .site-top .site-mode:is(:hover, :focus-visible) {
   align-items: end;
   gap: 10px;
 }
+/* The name of a colour has its line for itself: a long one goes on over the end of the field instead of breaking. */
+html:not([lang="en"]) .brand-color .bench-field {
+  white-space: nowrap;
+}
 .brand-color .field {
   direction: ltr;
   font-family: var(--mono);
