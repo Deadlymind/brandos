@@ -1,0 +1,3 @@
+# Things that the check "Words" may find, because they are right as they are.
+# The strip of pages below the guide shows the beginning of each name.
+^new /editor/ .*over the edge (Das|Het|Знак)
