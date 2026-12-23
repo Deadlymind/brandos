@@ -334,3 +334,17 @@
     }
   }
 }
+
+/* On a phone the four parts of the guide have the whole row, so that their names stay whole. "Enlarge" stands below them. */
+@media (max-width: 440px) {
+  html:not([lang="en"]) .bench .bench-space {
+    flex-wrap: wrap;
+  }
+  html:not([lang="en"]) .bench .bench-space > .seg {
+    flex: 1 1 100%;
+  }
+  html:not([lang="en"]) .bench .bench-space > .seg + .btn {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+}
